@@ -188,7 +188,13 @@ describe("Hono 4 Cloudflare Worker API", () => {
     const svg = await res.text();
     expect(svg).toContain("<svg");
     expect(svg).toContain("Sienna.");
-    expect(svg).toContain("sienna.ichim.me");
+    expect(svg).toContain("sienna.iglustar.io");
+
+    const legacyRedirect = await api.request("https://sienna.ichim.me/i/ghostty?h=-8&w=10");
+    expect(legacyRedirect.status).toBe(301);
+    expect(legacyRedirect.headers.get("Location")).toBe(
+      "https://sienna.iglustar.io/i/ghostty?h=-8&w=10"
+    );
 
     const flippedOg = await api.request("/api/og.svg", {}, { SITE_URL: "https://siennatheme.com" });
     expect(await flippedOg.text()).toContain("siennatheme.com");
@@ -387,7 +393,7 @@ describe("SEO/AEO & Agent-Ready Layer (OpenAPI 3.1, llms.txt, Streamable HTTP MC
           registerTool: (tool) => registeredTools.push(tool),
         },
       },
-      "https://sienna.ichim.me"
+      "https://sienna.iglustar.io"
     );
 
     expect(names).toEqual(["generate_sienna_palette", "export_terminal_theme"]);

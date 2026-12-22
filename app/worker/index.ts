@@ -21,7 +21,8 @@ interface Env {
   SITE_URL?: string;
 }
 
-const DEFAULT_SITE_URL = "https://sienna.ichim.me";
+const DEFAULT_SITE_URL = "https://sienna.iglustar.io";
+const LEGACY_HOSTS = new Set(["sienna.ichim.me"]);
 const API_CSP = "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; frame-ancestors 'none'";
 const HSTS = "max-age=31536000; includeSubDomains";
 
@@ -30,7 +31,11 @@ function getPublicOrigin(c: Context<{ Bindings: Env }>): string {
   if (configured) return configured;
   try {
     const url = new URL(c.req.url);
-    if (url.hostname === "localhost" || url.hostname === "127.0.0.1") {
+    if (
+      url.hostname === "localhost" ||
+      url.hostname === "127.0.0.1" ||
+      LEGACY_HOSTS.has(url.hostname)
+    ) {
       return DEFAULT_SITE_URL;
     }
     return url.origin;
@@ -58,6 +63,22 @@ function applySecurityHeaders(c: Context<{ Bindings: Env }>) {
 }
 
 export const api = new Hono<{ Bindings: Env }>();
+
+// Permanently redirect legacy host to the canonical SITE_URL preserving path & query
+api.use("*", async (c, next) => {
+  try {
+    const url = new URL(c.req.url);
+    if (LEGACY_HOSTS.has(url.hostname)) {
+      const canonical = new URL(getPublicOrigin(c));
+      if (canonical.hostname !== url.hostname) {
+        return c.redirect(`${canonical.origin}${url.pathname}${url.search}`, 301);
+      }
+    }
+  } catch {
+    // Ignore malformed request URLs and fall through to route handling
+  }
+  await next();
+});
 
 // Request timing, Sienna version, security headers, and CORS across API + agent endpoints
 for (const pattern of [

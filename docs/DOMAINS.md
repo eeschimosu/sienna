@@ -6,10 +6,10 @@ Sienna Studio runs as a single Cloudflare Worker (`app/`) serving both the stati
 
 | Surface | Live URL | Purpose |
 |---|---|---|
-| Studio & Docs | `https://sienna.ichim.me` | Interactive Workbench, Light/Dark preview, Pigment Lab |
-| Edge Export API | `https://sienna.ichim.me/api/*` | Same-origin Hono 4 Worker (`/api/export/:id`, `/api/palette`, `/api/og.svg`) |
-| Vanity Curl Alias | `https://sienna.ichim.me/i/<app>` | `302` redirect to `/api/export/<app>` preserving `?h=&w=&p=` |
-| Agent Discovery | `https://sienna.ichim.me/openapi.json` | OpenAPI 3.1 spec, `/llms.txt`, `/.well-known/mcp.json`, and read-only `POST /mcp` |
+| Studio & Docs | `https://sienna.iglustar.io` | Interactive Workbench, Light/Dark preview, Pigment Lab |
+| Edge Export API | `https://sienna.iglustar.io/api/*` | Same-origin Hono 4 Worker (`/api/export/:id`, `/api/palette`, `/api/og.svg`) |
+| Vanity Curl Alias | `https://sienna.iglustar.io/i/<app>` | `302` redirect to `/api/export/<app>` preserving `?h=&w=&p=` |
+| Agent Discovery | `https://sienna.iglustar.io/openapi.json` | OpenAPI 3.1 spec, `/llms.txt`, `/.well-known/mcp.json`, and read-only `POST /mcp` |
 | Homebrew Tap | `github.com/eeschimosu/homebrew-sienna` | Canonical tap repository & release tarballs |
 
 ## Cloudflare Workers Configuration (`app/cloudflare.config.ts`)

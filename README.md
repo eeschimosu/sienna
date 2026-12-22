@@ -9,18 +9,18 @@
 Light by default (`#FAF9F5` parchment, `#1a1a1a` ink at 16.5:1 WCAG AAA, `#D77757` terracotta).  
 Deterministic builds from a single [`palette.json`](palette.json) — zero theme drift, zero clobbered dotfiles.
 
-[![Live Studio](https://img.shields.io/badge/Live%20Workbench-sienna.ichim.me-B85535?style=flat-square)](https://sienna.ichim.me)
+[![Live Studio](https://img.shields.io/badge/Live%20Workbench-sienna.iglustar.io-B85535?style=flat-square)](https://sienna.iglustar.io)
 [![Targets](https://img.shields.io/badge/Targets-30%20Compiled-D77757?style=flat-square)](#30-compiled-integrations)
 [![CI](https://img.shields.io/github/actions/workflow/status/eeschimosu/homebrew-sienna/ci.yml?style=flat-square&label=CI)](https://github.com/eeschimosu/homebrew-sienna/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-8BAF80?style=flat-square)](LICENSE)
 
 <br />
 
-<a href="https://sienna.ichim.me">
-  <img src="docs/assets/sienna-studio-preview.png" alt="Sienna Studio — live parchment & terracotta Ghostty workbench at sienna.ichim.me" width="100%" />
+<a href="https://sienna.iglustar.io">
+  <img src="docs/assets/sienna-studio-preview.png" alt="Sienna Studio — live parchment & terracotta Ghostty workbench at sienna.iglustar.io" width="100%" />
 </a>
 
-[Try the Live Workbench](https://sienna.ichim.me) · [Palette Reference](docs/PALETTE.md) · [The Story](docs/STORY.md) · [Edge API & MCP](https://sienna.ichim.me/openapi.json)
+[Try the Live Workbench](https://sienna.iglustar.io) · [Palette Reference](docs/PALETTE.md) · [The Story](docs/STORY.md) · [Edge API & MCP](https://sienna.iglustar.io/openapi.json)
 
 </div>
 
@@ -38,13 +38,13 @@ brew tap eeschimosu/sienna && brew install --HEAD sienna && sienna install all
 
 ```bash
 # Ghostty
-curl -fsSL https://sienna.ichim.me/i/ghostty -o ~/.config/ghostty/themes/sienna
+curl -fsSL https://sienna.iglustar.io/i/ghostty -o ~/.config/ghostty/themes/sienna
 
 # Neovim
-curl -fsSL https://sienna.ichim.me/i/neovim -o ~/.config/nvim/colors/sienna.lua
+curl -fsSL https://sienna.iglustar.io/i/neovim -o ~/.config/nvim/colors/sienna.lua
 
 # Tuned shade from Pigment Lab (?h=hue, ?w=warmth, ?p=paper)
-curl -fsSL "https://sienna.ichim.me/i/ghostty?h=-8&w=10&p=-1"
+curl -fsSL "https://sienna.iglustar.io/i/ghostty?h=-8&w=10&p=-1"
 ```
 
 ---
@@ -107,7 +107,7 @@ sienna uninstall all                   # restores backups and preserves user-mod
 
 ## Sienna Studio & Edge API
 
-**[sienna.ichim.me](https://sienna.ichim.me)** is an open-source interactive workbench built with Vite 8, React 19, Tailwind CSS v4, and Hono 4 on Cloudflare Workers (`app/`):
+**[sienna.iglustar.io](https://sienna.iglustar.io)** is an open-source interactive workbench built with Vite 8, React 19, Tailwind CSS v4, and Hono 4 on Cloudflare Workers (`app/`):
 
 - **Light-mode default + Dark preview**: Opens in Sienna Light regardless of OS setting, with a header Light/Dark toggle and a draggable *"Same pigment, two lights"* comparison divider. (All 30 shipped downloads remain Sienna Light.)
 - **Live Workbench**: Interactive Ghostty shell, syntax Token Inspector with live WCAG contrast readouts, animated `btop` & `lazygit` panes.

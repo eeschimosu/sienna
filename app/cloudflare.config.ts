@@ -1,6 +1,6 @@
 import { bindings, defineConfig } from "cf/config";
 
-const SITE_URL = (process.env.SITE_URL || "https://sienna.ichim.me").replace(/\/+$/, "");
+const SITE_URL = (process.env.SITE_URL || "https://sienna.iglustar.io").replace(/\/+$/, "");
 
 export default defineConfig({
 	worker: {
@@ -8,13 +8,14 @@ export default defineConfig({
 		compatibilityDate: "2026-12-01",
 		entrypoint: "./worker/index.ts",
 		workersDev: false,
-		domains: ["sienna.ichim.me"],
+		domains: ["sienna.iglustar.io", "sienna.ichim.me"],
 		observability: {
 			enabled: true,
 		},
 		assets: {
 			notFoundHandling: "single-page-application",
 			runWorkerFirst: [
+				"/",
 				"/api/*",
 				"/i/*",
 				"/openapi.json",

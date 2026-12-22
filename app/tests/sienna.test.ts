@@ -203,7 +203,9 @@ describe("Hono 4 Cloudflare Worker API", () => {
     expect(await flippedRobots.text()).toContain("https://siennatheme.com/sitemap.xml");
 
     const flippedSitemap = await api.request("/sitemap.xml", {}, { SITE_URL: "https://siennatheme.com" });
-    expect(await flippedSitemap.text()).toContain("https://siennatheme.com/llms.txt");
+    const sitemapXml = await flippedSitemap.text();
+    expect(sitemapXml).toContain("https://siennatheme.com/llms.txt");
+    expect(sitemapXml).toContain("https://siennatheme.com/privacy");
   });
 
   it("returns 404 JSON + HSTS/CSP/nosniff/DENY headers for unknown /api/* and /i/* paths", async () => {

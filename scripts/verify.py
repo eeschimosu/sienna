@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import plistlib
 import re
+import struct
 import sys
 import zipfile
 from pathlib import Path
@@ -143,6 +144,32 @@ if app_palette_path.exists():
     app_palette = json.loads(app_palette_path.read_text(encoding="utf-8"))
     if app_palette != PALETTE:
         fail("app/src/data/palette.json is out of sync with palette.json (run scripts/sync-app-data.py)")
+
+# 8. Validate iOS App Store privacy manifest, encryption exemption, and opaque 1024x1024 icon
+ios_root = ROOT / "ios/SiennaStudio"
+ios_info = plistlib.loads((ios_root / "Info.plist").read_bytes())
+if ios_info.get("ITSAppUsesNonExemptEncryption") is not False:
+    fail("ios/SiennaStudio/Info.plist must set ITSAppUsesNonExemptEncryption = false")
+
+ios_privacy_path = ios_root / "PrivacyInfo.xcprivacy"
+if not ios_privacy_path.is_file():
+    fail("Missing ios/SiennaStudio/PrivacyInfo.xcprivacy")
+else:
+    ios_privacy = plistlib.loads(ios_privacy_path.read_bytes())
+    if ios_privacy.get("NSPrivacyTracking") is not False:
+        fail("PrivacyInfo.xcprivacy must set NSPrivacyTracking = false")
+    if ios_privacy.get("NSPrivacyCollectedDataTypes") != []:
+        fail("PrivacyInfo.xcprivacy must declare empty NSPrivacyCollectedDataTypes")
+
+ios_icon = (ios_root / "Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png").read_bytes()
+if ios_icon[:8] != b"\x89PNG\r\n\x1a\n":
+    fail("ios AppIcon-1024.png is not a valid PNG")
+else:
+    iw, ih, _depth, color_type = struct.unpack(">IIBB", ios_icon[16:26])
+    if (iw, ih) != (1024, 1024):
+        fail(f"ios AppIcon-1024.png must be 1024x1024, got {iw}x{ih}")
+    if color_type in (4, 6) or b"tRNS" in ios_icon:
+        fail("ios AppIcon-1024.png must be opaque (no alpha channel) for App Store Connect")
 
 if errors:
     print(f"\n{len(errors)} verification error(s) found.", file=sys.stderr)

@@ -16,6 +16,7 @@ export default defineConfig({
 			notFoundHandling: "single-page-application",
 			runWorkerFirst: [
 				"/",
+				"/privacy",
 				"/api/*",
 				"/i/*",
 				"/openapi.json",

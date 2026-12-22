@@ -11,6 +11,7 @@
 		AA0000020000000000000001 /* PaletteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000020000000000000001 /* PaletteModel.swift */; };
 		AA0000030000000000000001 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000030000000000000001 /* ContentView.swift */; };
 		AA0000040000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB0000040000000000000001 /* Assets.xcassets */; };
+		AA0000050000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BB0000070000000000000001 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -20,6 +21,7 @@
 		BB0000040000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BB0000050000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		BB0000060000000000000001 /* SiennaStudio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SiennaStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BB0000070000000000000001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -39,6 +41,7 @@
 				DD0000020000000000000001 /* Sources */,
 				BB0000040000000000000001 /* Assets.xcassets */,
 				BB0000050000000000000001 /* Info.plist */,
+				BB0000070000000000000001 /* PrivacyInfo.xcprivacy */,
 				DD0000030000000000000001 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -115,6 +118,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000040000000000000001 /* Assets.xcassets in Resources */,
+				AA0000050000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

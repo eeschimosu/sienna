@@ -8,6 +8,7 @@ import { PigmentLab } from "./components/PigmentLab";
 import { IntegrationExplorer } from "./components/IntegrationExplorer";
 import { DeployStrip } from "./components/DeployStrip";
 import { ClosingWordmark } from "./components/ClosingWordmark";
+import { PrivacyPage } from "./components/PrivacyPage";
 import { SITE_CONTENT } from "./content";
 import {
   DEFAULT_CONTROLS,
@@ -44,7 +45,13 @@ function readInitialControls(): PigmentControls {
   };
 }
 
+function readInitialRoute(): "home" | "privacy" {
+  if (typeof window === "undefined") return "home";
+  return window.location.pathname.replace(/\/+$/, "") === "/privacy" ? "privacy" : "home";
+}
+
 export default function App() {
+  const [route, setRoute] = useState<"home" | "privacy">(readInitialRoute);
   const [controls, setControls] = useState<PigmentControls>(readInitialControls);
   const [mode, setMode] = useState<ThemeMode>(readInitialMode);
   const [scrolled, setScrolled] = useState(false);
@@ -159,9 +166,38 @@ export default function App() {
     notify(`Mineral pigment: ${nextPreset.label}`);
   };
 
+  useEffect(() => {
+    const onPopState = () => setRoute(readInitialRoute());
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+
+  useEffect(() => {
+    document.title =
+      route === "privacy"
+        ? "Privacy Policy — Sienna Studio"
+        : "Sienna — One pigment. Thirty screens.";
+  }, [route]);
+
+  const navigate = (path: "/" | "/privacy") => {
+    const nextRoute = path === "/privacy" ? "privacy" : "home";
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, "", path);
+    }
+    setRoute(nextRoute);
+    window.scrollTo({ top: 0 });
+  };
+
   const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     if (!href.startsWith("#")) return;
     e.preventDefault();
+    if (route !== "home") {
+      navigate("/");
+      if (href !== "#top") {
+        window.setTimeout(() => scrollToTarget(href), 60);
+      }
+      return;
+    }
     scrollToTarget(href === "#top" ? 0 : href);
   };
 
@@ -261,37 +297,47 @@ export default function App() {
 
         {/* Alternating grounds: Paper (Hero + Workbench) -> Stone (Two lights) -> Paper (Pigment) -> Stone (Integrations) -> Paper (Deploy) -> Stone (Wordmark) */}
         <main id="top">
-          <Hero
-            palette={palette}
-            mode={mode}
-            copiedInstall={copiedHeroCmd}
-            onCopyInstall={handlePrimaryInstall}
-            onCyclePigment={handleCyclePigmentDot}
-            onModeChange={handleModeChange}
-            onNotify={notify}
-          />
+          {route === "privacy" ? (
+            <PrivacyPage palette={palette} onBack={() => navigate("/")} />
+          ) : (
+            <>
+              <Hero
+                palette={palette}
+                mode={mode}
+                copiedInstall={copiedHeroCmd}
+                onCopyInstall={handlePrimaryInstall}
+                onCyclePigment={handleCyclePigmentDot}
+                onModeChange={handleModeChange}
+                onNotify={notify}
+              />
 
-          <ModeCompare palette={palette} light={lightPalette} dark={darkPalette} onNotify={notify} />
+              <ModeCompare palette={palette} light={lightPalette} dark={darkPalette} onNotify={notify} />
 
-          <PigmentLab
-            palette={palette}
-            mode={mode}
-            controls={controls}
-            onChange={setControls}
-            onNotify={notify}
-          />
+              <PigmentLab
+                palette={palette}
+                mode={mode}
+                controls={controls}
+                onChange={setControls}
+                onNotify={notify}
+              />
 
-          <IntegrationExplorer
-            palette={palette}
-            exportPalette={lightPalette}
-            controls={controls}
-            onNotify={notify}
-          />
+              <IntegrationExplorer
+                palette={palette}
+                exportPalette={lightPalette}
+                controls={controls}
+                onNotify={notify}
+              />
 
-          <DeployStrip palette={palette} onNotify={notify} />
+              <DeployStrip palette={palette} onNotify={notify} />
+            </>
+          )}
         </main>
 
-        <ClosingWordmark palette={palette} platform={platform} />
+        <ClosingWordmark
+          palette={palette}
+          platform={platform}
+          onOpenPrivacy={() => navigate("/privacy")}
+        />
 
         {/* Thumb-friendly mobile bottom dock */}
         <nav

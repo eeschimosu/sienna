@@ -284,6 +284,11 @@ api.get("/sitemap.xml", (c) => {
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>${origin}/privacy</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>${origin}/llms.txt</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>

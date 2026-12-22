@@ -6,9 +6,10 @@ import { getStoneSurface, type CanonicalPalette } from "../lib/color";
 interface ClosingWordmarkProps {
   palette: CanonicalPalette;
   platform: string;
+  onOpenPrivacy?: () => void;
 }
 
-export function ClosingWordmark({ palette, platform }: ClosingWordmarkProps) {
+export function ClosingWordmark({ palette, platform, onOpenPrivacy }: ClosingWordmarkProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const wordmarkRef = useRef<HTMLSpanElement | null>(null);
   const stoneSurface = getStoneSurface(palette);
@@ -113,6 +114,18 @@ export function ClosingWordmark({ palette, platform }: ClosingWordmarkProps) {
               style={{ color: palette.surfaces.fg }}
             >
               MCP
+            </a>
+            <a
+              href="/privacy"
+              onClick={(e) => {
+                if (!onOpenPrivacy) return;
+                e.preventDefault();
+                onOpenPrivacy();
+              }}
+              className="underline decoration-dotted underline-offset-4"
+              style={{ color: palette.surfaces.fg }}
+            >
+              PRIVACY
             </a>
           </div>
         </div>

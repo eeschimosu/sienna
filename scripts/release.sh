@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Safe release helper for homebrew-sienna.
+# Safe release helper for eeschimosu/sienna.
 # Ensures themes are freshly built & verified, tags the release, and hashes the real
 # tarball (failing fast on HTTP 404/401 so a 404 body is NEVER hashed into Formula/sienna.rb).
 set -euo pipefail
@@ -14,7 +14,7 @@ python3 scripts/build-themes.py
 python3 scripts/verify.py
 
 TAG="v$VER"
-URL="https://github.com/eeschimosu/homebrew-sienna/archive/refs/tags/${TAG}.tar.gz"
+URL="https://github.com/eeschimosu/sienna/archive/refs/tags/${TAG}.tar.gz"
 
 echo "Checking tarball at $URL ..."
 TMP="$(mktemp)"

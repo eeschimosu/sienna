@@ -16,7 +16,7 @@ Please **do not** open a public GitHub issue for security vulnerabilities.
 
 Instead, report vulnerabilities privately via **GitHub Security Advisories** ("Report a vulnerability" under the repository's **Security** tab):
 
-- `https://github.com/eeschimosu/homebrew-sienna/security/advisories/new`
+- `https://github.com/eeschimosu/sienna/security/advisories/new`
 
 Include:
 - Affected component (`bin/sienna`, `Formula/sienna.rb`, a generated theme file, or `app/worker/*`)

@@ -11,7 +11,7 @@ Deterministic builds from a single [`palette.json`](palette.json) — zero theme
 
 [![Live Studio](https://img.shields.io/badge/Live%20Workbench-sienna.iglustar.io-B85535?style=flat-square)](https://sienna.iglustar.io)
 [![Targets](https://img.shields.io/badge/Targets-30%20Compiled-D77757?style=flat-square)](#30-compiled-integrations)
-[![CI](https://img.shields.io/github/actions/workflow/status/eeschimosu/homebrew-sienna/ci.yml?style=flat-square&label=CI)](https://github.com/eeschimosu/homebrew-sienna/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/eeschimosu/sienna/ci.yml?style=flat-square&label=CI)](https://github.com/eeschimosu/sienna/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-8BAF80?style=flat-square)](LICENSE)
 
 <br />
@@ -31,7 +31,7 @@ Deterministic builds from a single [`palette.json`](palette.json) — zero theme
 ### Install via Homebrew (macOS & Linux)
 
 ```bash
-brew tap eeschimosu/sienna && brew install --HEAD sienna && sienna install all
+brew install eeschimosu/tap/sienna && sienna install all
 ```
 
 ### Or `curl` any single config straight from the edge

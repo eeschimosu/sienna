@@ -75,7 +75,7 @@ export function ClosingWordmark({ palette, platform }: ClosingWordmarkProps) {
               className="inline-flex items-center gap-1 underline decoration-dotted underline-offset-4 transition-colors duration-200 hover:underline"
               style={{ color: palette.surfaces.fg }}
             >
-              github.com/eeschimosu/homebrew-sienna
+              github.com/eeschimosu/sienna
               <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
             <a

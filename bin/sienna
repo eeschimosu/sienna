@@ -1,0 +1,474 @@
+#!/usr/bin/env bash
+# sienna — install and export the Sienna theme across terminals, editors, TUIs, Web, iOS, and Android.
+#
+# Subcommands:
+#   list                       list all available app integrations
+#   status                     show install status for auto-wired themes
+#   preview <app> [--raw]      print the theme file/instructions (auto-raw when piped)
+#   install <app|all>          install dedicated theme files (safe backups, never clobbers)
+#   uninstall <app|all>        restore .sienna.bak or remove unmodified Sienna files
+#   export <format>            output Web/iOS/Android tokens (css|json|swift|kotlin|xml)
+#   palette                    print the Sienna palette as ANSI swatches
+#   doctor                     verify installation, assets, and terminal capabilities
+#   version                    print version
+#
+# SIENNA_ROOT (env): override the asset directory.
+set -euo pipefail
+
+VERSION="1.1.0"
+BREW_ROOT=""
+
+# Locate theme assets (SIENNA_ROOT > Homebrew pkgshare > local checkout > standard prefixes).
+if [[ -n "${SIENNA_ROOT:-}" ]]; then
+  ROOT="$SIENNA_ROOT"
+elif [[ -n "$BREW_ROOT" && -d "$BREW_ROOT/themes" ]]; then
+  ROOT="$BREW_ROOT"
+elif [[ -d "$(dirname "${BASH_SOURCE[0]}")/../themes" ]]; then
+  ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+elif [[ -d "/opt/homebrew/share/sienna/themes" ]]; then
+  ROOT="/opt/homebrew/share/sienna"
+elif [[ -d "/usr/local/share/sienna/themes" ]]; then
+  ROOT="/usr/local/share/sienna"
+elif [[ -d "/home/linuxbrew/.linuxbrew/share/sienna/themes" ]]; then
+  ROOT="/home/linuxbrew/.linuxbrew/share/sienna"
+else
+  echo "error: cannot find sienna theme assets. Set SIENNA_ROOT or reinstall." >&2
+  exit 1
+fi
+THEMES="$ROOT/themes"
+
+# Detect OS for macOS vs XDG Linux paths
+IS_MACOS=0
+if [[ "$(uname -s)" == "Darwin" ]]; then
+  IS_MACOS=1
+fi
+
+# Colors (disabled automatically when stdout is not a TTY or NO_COLOR is set)
+if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+  C_ACCENT='\033[38;2;215;119;87m'
+  C_FG='\033[38;2;26;26;26m'
+  C_DIM='\033[38;2;140;140;140m'
+  C_OK='\033[38;2;74;140;92m'
+  C_WARN='\033[38;2;201;152;74m'
+  C_ERR='\033[38;2;196;77;77m'
+  C_RESET='\033[0m'
+else
+  C_ACCENT='' C_FG='' C_DIM='' C_OK='' C_WARN='' C_ERR='' C_RESET=''
+fi
+
+# Platform-aware paths
+if [[ "$IS_MACOS" -eq 1 ]]; then
+  GHOSTTY_DEST="~/Library/Application Support/com.mitchellh.ghostty/themes/sienna"
+  SUPERFILE_DEST="~/Library/Application Support/superfile/theme/sienna.toml"
+  DOOIT_DEST="~/Library/Application Support/dooit/config.py"
+  SLUMBER_DEST="~/Library/Application Support/slumber/config.yml"
+  ABTOP_DEST="~/Library/Application Support/abtop/config.toml"
+else
+  GHOSTTY_DEST="~/.config/ghostty/themes/sienna"
+  SUPERFILE_DEST="~/.config/superfile/theme/sienna.toml"
+  DOOIT_DEST="~/.config/dooit/config.py"
+  SLUMBER_DEST="~/.config/slumber/config.yml"
+  ABTOP_DEST="~/.config/abtop/config.toml"
+fi
+
+# ---------------------------------------------------------------------------
+# App registry
+#   write   — dedicated theme file (safe to write; preserves original .sienna.bak)
+#   snippet — shared primary config (prints clean snippet to merge/paste)
+#   manual  — binary/bundle import with per-app instructions
+# ---------------------------------------------------------------------------
+apps_list() {
+  cat <<EOF
+ghostty       write    ghostty/sienna                          $GHOSTTY_DEST
+tmux          write    tmux/sienna.conf                        ~/.config/tmux/sienna.conf
+btop          write    btop/sienna.theme                       ~/.config/btop/themes/sienna.theme
+yazi          write    yazi/theme.toml                         ~/.config/yazi/theme.toml
+neovim        write    neovim/sienna.lua                       ~/.config/nvim/colors/sienna.lua
+superfile     write    superfile/sienna.toml                   $SUPERFILE_DEST
+television    write    television/sienna.toml                  ~/.config/television/themes/sienna.toml
+lazygit       snippet  lazygit/config.yml                      ~/.config/lazygit/config.yml
+lazydocker    snippet  lazydocker/config.yml                   ~/.config/jesseduffield/lazydocker/config.yml
+bat           snippet  bat/config                              ~/.config/bat/config
+fastfetch     snippet  fastfetch/config.jsonc                  ~/.config/fastfetch/config.jsonc
+dooit         snippet  dooit/config.py                         $DOOIT_DEST
+harlequin     snippet  harlequin/harlequin.toml                ~/.harlequin.toml
+slumber       snippet  slumber/config.yml                      $SLUMBER_DEST
+nap           snippet  nap/config.yaml                         ~/.nap/config.yaml
+abtop         snippet  abtop/config.toml                       $ABTOP_DEST
+delta         snippet  delta/gitconfig.snippet                 ~/.gitconfig
+fzf           snippet  fzf/options.env                         your shell rc (~/.zshrc, ~/.bashrc)
+onefetch      snippet  onefetch/alias.sh                       your shell rc
+wtfutil       snippet  wtfutil/colors.yml.snippet              ~/.config/wtf/config.yml
+iterm2        manual   iterm2/Sienna.itermcolors               (double-click to import in iTerm2)
+terminal      manual   terminal-app/Sienna.terminal            (double-click to import in Terminal.app)
+xcode         manual   xcode/Sienna.xccolortheme               ~/Library/Developer/Xcode/UserData/FontAndColorThemes/
+alfred        manual   alfred/Sienna.alfredappearance          (double-click to import in Alfred 5)
+vscode        manual   vscode/sienna-theme.vsix                code --install-extension <vsix>
+chrome        manual   chrome/chrome-theme                     load unpacked at chrome://extensions
+EOF
+}
+
+apps_field() { # $1=app  $2=column (1=app, 2=mode, 3=source, 4=dest)
+  apps_list | awk -v app="$1" -v col="$2" '
+    $1==app {
+      out=$col
+      if (col==4) {
+        out=""
+        for (i=4;i<=NF;i++) { out = (out=="" ? $i : out OFS $i) }
+      }
+      print out
+      exit
+    }'
+}
+
+activation_hint() {
+  case "$1" in
+    ghostty)    echo "Add 'theme = sienna' to your Ghostty config" ;;
+    tmux)       echo "Add 'source-file ~/.config/tmux/sienna.conf' to ~/.tmux.conf" ;;
+    btop)       echo "Set color_theme = \"sienna\" in ~/.config/btop/btop.conf" ;;
+    neovim)     echo "Run :colorscheme sienna (or add vim.cmd.colorscheme('sienna') to init.lua)" ;;
+    superfile)  echo "Set theme = 'sienna' in your superfile config.toml" ;;
+    television) echo "Set theme = \"sienna\" in ~/.config/television/config.toml" ;;
+    *)          echo "" ;;
+  esac
+}
+
+expand_home() {
+  local p="$1"
+  printf '%s' "${p/#\~/$HOME}"
+}
+
+ensure_parent() {
+  local f
+  f="$(dirname "$1")"
+  [[ -d "$f" ]] || mkdir -p "$f"
+}
+
+cmd_list() {
+  printf "${C_ACCENT}Sienna theme integrations${C_RESET}  ${C_DIM}(v$VERSION)${C_RESET}\n\n"
+  printf "${C_DIM}%-14s  %-8s  %s${C_RESET}\n" "APP" "MODE" "DESTINATION"
+  apps_list | while read -r app mode _src _rest; do
+    dest="$(apps_field "$app" 4)"
+    printf "%-14s  %-8s  %s\n" "$app" "$mode" "$dest"
+  done
+  printf "\n${C_DIM}Mobile & Web tokens: sienna export <css|json|swift|kotlin|xml>${C_RESET}\n"
+}
+
+cmd_status() {
+  printf "${C_ACCENT}Sienna install status${C_RESET}  ${C_DIM}(dedicated theme files)${C_RESET}\n\n"
+  printf "${C_DIM}%-14s  %-12s  %s${C_RESET}\n" "APP" "STATUS" "PATH"
+  apps_list | while read -r app mode src _rest; do
+    [[ "$mode" == "write" ]] || continue
+    dest="$(apps_field "$app" 4)"
+    abs_dest="$(expand_home "$dest")"
+    abs_src="$THEMES/$src"
+    if [[ ! -e "$abs_dest" ]]; then
+      printf "%-14s  ${C_DIM}%-12s${C_RESET}  %s\n" "$app" "not installed" "$dest"
+    elif cmp -s "$abs_src" "$abs_dest" 2>/dev/null; then
+      printf "%-14s  ${C_OK}%-12s${C_RESET}  %s\n" "$app" "installed" "$dest"
+    else
+      printf "%-14s  ${C_WARN}%-12s${C_RESET}  %s\n" "$app" "modified" "$dest"
+    fi
+  done
+}
+
+cmd_preview() {
+  local app="${1:-}"
+  local raw=0
+  if [[ -z "$app" ]]; then
+    echo "usage: sienna preview <app> [--raw]" >&2
+    exit 1
+  fi
+  shift || true
+  for arg in "$@"; do
+    [[ "$arg" == "--raw" ]] && raw=1
+  done
+  # Auto-raw when piped so `sienna preview delta >> ~/.gitconfig` never writes headers/ANSI
+  [[ ! -t 1 ]] && raw=1
+
+  local mode src dest
+  mode="$(apps_field "$app" 2)"
+  src="$(apps_field "$app" 3)"
+  dest="$(apps_field "$app" 4)"
+
+  if [[ -z "$mode" ]]; then
+    echo "error: unknown app '$app'. Run 'sienna list' for available integrations." >&2
+    exit 1
+  fi
+
+  if [[ "$raw" -eq 0 ]]; then
+    printf "${C_ACCENT}━━ %s ━━${C_RESET}\n" "$app"
+    printf "${C_DIM}mode${C_RESET}  %s\n" "$mode"
+    printf "${C_DIM}src${C_RESET}   %s\n" "$THEMES/$src"
+    printf "${C_DIM}dest${C_RESET}  %s\n\n" "$dest"
+  fi
+
+  case "$mode" in
+    write|snippet)
+      if [[ -d "$THEMES/$src" ]]; then
+        echo "(directory — see $THEMES/$src)"
+      else
+        cat "$THEMES/$src"
+      fi
+      ;;
+    manual)
+      case "$app" in
+        iterm2)   echo "Open '$THEMES/$src', then iTerm2 -> Settings -> Profiles -> Colors -> Color Presets -> Import" ;;
+        terminal) echo "Double-click '$THEMES/$src' to import as a Terminal.app profile, then set as Default" ;;
+        xcode)    echo "Copy '$THEMES/$src' into '$dest', restart Xcode, select Sienna in Settings -> Themes" ;;
+        alfred)   echo "Double-click '$THEMES/$src' to import as an Alfred 5 appearance" ;;
+        vscode)   echo "code --install-extension '$THEMES/$src'" ;;
+        chrome)   echo "chrome://extensions -> Developer mode -> Load unpacked -> select '$THEMES/$src'" ;;
+      esac
+      ;;
+  esac
+}
+
+cmd_install() {
+  local target=""
+  local dry_run=0
+  for arg in "$@"; do
+    case "$arg" in
+      --dry-run|-n) dry_run=1 ;;
+      *) target="$arg" ;;
+    esac
+  done
+  if [[ -z "$target" ]]; then
+    echo "usage: sienna install <app|all> [--dry-run]" >&2
+    exit 1
+  fi
+
+  if [[ "$target" == "all" ]]; then
+    apps_list | awk '$2=="write" {print $1}' | while read -r a; do
+      if [[ "$dry_run" -eq 1 ]]; then
+        cmd_install "$a" --dry-run
+      else
+        cmd_install "$a"
+      fi
+    done
+    printf "\n${C_DIM}Tip: run 'sienna list' for snippet and manual GUI apps (delta, fzf, vscode, xcode, etc.).${C_RESET}\n"
+    return
+  fi
+
+  local mode src dest abs_src abs_dest hint
+  mode="$(apps_field "$target" 2)"
+  src="$(apps_field "$target" 3)"
+  dest="$(apps_field "$target" 4)"
+
+  if [[ -z "$mode" ]]; then
+    echo "error: unknown app '$target'. Run 'sienna list' for available integrations." >&2
+    exit 1
+  fi
+
+  abs_src="$THEMES/$src"
+  abs_dest="$(expand_home "$dest")"
+
+  case "$mode" in
+    write)
+      if [[ "$dry_run" -eq 1 ]]; then
+        printf "${C_DIM}dry-run${C_RESET}    %-14s -> %s\n" "$target" "$abs_dest"
+        return
+      fi
+      ensure_parent "$abs_dest"
+      # Never overwrite an existing .sienna.bak — preserve the user's original file!
+      if [[ -e "$abs_dest" || -L "$abs_dest" ]]; then
+        if ! cmp -s "$abs_src" "$abs_dest" 2>/dev/null; then
+          if [[ ! -e "$abs_dest.sienna.bak" ]]; then
+            cp -pL "$abs_dest" "$abs_dest.sienna.bak" 2>/dev/null || cp -p "$abs_dest" "$abs_dest.sienna.bak"
+            printf "${C_WARN}backed up${C_RESET}  %s -> %s.sienna.bak\n" "$abs_dest" "$abs_dest"
+          fi
+        fi
+      fi
+      cp "$abs_src" "$abs_dest"
+      printf "${C_OK}installed${C_RESET}  %-14s -> %s\n" "$target" "$abs_dest"
+      hint="$(activation_hint "$target")"
+      if [[ -n "$hint" ]]; then
+        printf "           ${C_DIM}%s${C_RESET}\n" "$hint"
+      fi
+      ;;
+    snippet)
+      printf "${C_WARN}snippet${C_RESET}    %s  ${C_DIM}(shared config — not overwritten)${C_RESET}\n" "$target"
+      printf "  inspect: sienna preview %s\n" "$target"
+      printf "  raw:     sienna preview %s --raw\n" "$target"
+      printf "  merge:   %s\n" "$dest"
+      ;;
+    manual)
+      cmd_preview "$target"
+      ;;
+  esac
+}
+
+cmd_uninstall() {
+  local target="${1:-}"
+  if [[ -z "$target" ]]; then
+    echo "usage: sienna uninstall <app|all>" >&2
+    exit 1
+  fi
+
+  if [[ "$target" == "all" ]]; then
+    apps_list | awk '$2=="write" {print $1}' | while read -r a; do
+      cmd_uninstall "$a"
+    done
+    return
+  fi
+
+  local mode src dest abs_src abs_dest
+  mode="$(apps_field "$target" 2)"
+  src="$(apps_field "$target" 3)"
+  dest="$(apps_field "$target" 4)"
+
+  if [[ -z "$mode" ]]; then
+    echo "error: unknown app '$target'." >&2
+    exit 1
+  fi
+
+  if [[ "$mode" != "write" ]]; then
+    printf "${C_DIM}skip       %-14s (mode=%s — remove manually)${C_RESET}\n" "$target" "$mode"
+    return
+  fi
+
+  abs_src="$THEMES/$src"
+  abs_dest="$(expand_home "$dest")"
+
+  if [[ -e "$abs_dest.sienna.bak" ]]; then
+    mv "$abs_dest.sienna.bak" "$abs_dest"
+    printf "${C_OK}restored${C_RESET}   %-14s <- .sienna.bak\n" "$target"
+  elif [[ -e "$abs_dest" ]]; then
+    # Safety: only remove if it matches Sienna's shipped file (never delete unrelated user configs)
+    if cmp -s "$abs_src" "$abs_dest" 2>/dev/null; then
+      rm -f "$abs_dest"
+      printf "${C_OK}removed${C_RESET}    %-14s (unmodified Sienna file)\n" "$target"
+    else
+      printf "${C_WARN}kept${C_RESET}       %-14s (modified or not installed by Sienna; remove manually: %s)\n" "$target" "$abs_dest"
+    fi
+  else
+    printf "${C_DIM}skip       %-14s (nothing installed)${C_RESET}\n" "$target"
+  fi
+}
+
+cmd_export() {
+  local fmt="${1:-}"
+  case "$fmt" in
+    css)    cat "$THEMES/web/sienna.css" ;;
+    json)   cat "$THEMES/web/tokens.json" ;;
+    swift)  cat "$THEMES/ios/SiennaTheme.swift" ;;
+    kotlin) cat "$THEMES/android/SiennaTheme.kt" ;;
+    xml)    cat "$THEMES/android/colors.xml" ;;
+    *)
+      echo "usage: sienna export <css|json|swift|kotlin|xml>" >&2
+      exit 1
+      ;;
+  esac
+}
+
+cmd_palette() {
+  cat <<'EOF'
+Sienna palette
+──────────────
+EOF
+  swatch() {
+    local hex="$2"
+    if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+      local r=$((16#${hex:1:2})) g=$((16#${hex:3:2})) b=$((16#${hex:5:2}))
+      printf '  \033[48;2;%d;%d;%dm        \033[0m  %-18s  %s\n' "$r" "$g" "$b" "$1" "$hex"
+    else
+      printf '  %-18s  %s\n' "$1" "$hex"
+    fi
+  }
+  swatch "Background"      "#FAF9F5"
+  swatch "Surface subtle"  "#F3F0E8"
+  swatch "Foreground"      "#1a1a1a"
+  swatch "Accent"          "#D77757"
+  swatch "Accent hover"    "#C06040"
+  swatch "Accent dark"     "#B85535"
+  swatch "Selection"       "#E0DDD5"
+  swatch "Border"          "#d5d0c8"
+  swatch "Inactive"        "#b0a99e"
+  swatch "Light accent"    "#E8C4A8"
+  swatch "Golden"          "#D4A276"
+  swatch "Caramel"         "#C08B5C"
+  swatch "Sage"            "#8BAF80"
+  swatch "Sage dark"       "#6E9A62"
+  swatch "Steel"           "#7A92A8"
+  swatch "Steel dark"      "#5A7490"
+}
+
+cmd_doctor() {
+  printf "${C_ACCENT}Sienna doctor${C_RESET}  ${C_DIM}(v$VERSION)${C_RESET}\n\n"
+  printf "  Asset root:  %s\n" "$ROOT"
+  printf "  OS platform: %s\n" "$(uname -s)"
+  printf "  COLORTERM:   %s\n" "${COLORTERM:-unset (24-bit color may not be advertised)}"
+  if [[ -f "$ROOT/palette.json" ]]; then
+    printf "  Palette:     ${C_OK}found${C_RESET} (%s/palette.json)\n" "$ROOT"
+  else
+    printf "  Palette:     ${C_WARN}missing${C_RESET}\n"
+  fi
+  local missing=0
+  local total=0
+  while read -r app _mode src _rest; do
+    [[ -n "$app" ]] || continue
+    total=$((total + 1))
+    if [[ ! -e "$THEMES/$src" ]]; then
+      printf "  ${C_ERR}missing${C_RESET}      %s (%s)\n" "$app" "$THEMES/$src"
+      missing=$((missing + 1))
+    fi
+  done < <(apps_list)
+  for export_rel in web/sienna.css web/tokens.json ios/SiennaTheme.swift android/SiennaTheme.kt android/colors.xml; do
+    total=$((total + 1))
+    if [[ ! -f "$THEMES/$export_rel" ]]; then
+      printf "  ${C_ERR}missing${C_RESET}      export (%s)\n" "$THEMES/$export_rel"
+      missing=$((missing + 1))
+    fi
+  done
+  if [[ "$missing" -eq 0 ]]; then
+    printf "  Assets:      ${C_OK}all %d integrations & exports present${C_RESET}\n" "$total"
+  else
+    printf "  Assets:      ${C_ERR}%d missing${C_RESET}\n" "$missing"
+    exit 1
+  fi
+}
+
+cmd_version() {
+  echo "sienna $VERSION"
+}
+
+cmd_help() {
+  cat <<EOF
+sienna — warm cream + terracotta theme across terminals, editors, TUIs, Web, iOS, and Android.
+
+Usage:
+  sienna list                       show all app integrations
+  sienna status                     check install status of dedicated theme files
+  sienna preview <app> [--raw]      print theme config (auto-raw when piped)
+  sienna install <app|all>          install dedicated theme files (--dry-run supported)
+  sienna uninstall <app|all>        restore backups or remove unmodified Sienna files
+  sienna export <format>            export Web/iOS/Android tokens (css|json|swift|kotlin|xml)
+  sienna palette                    print the Sienna palette as terminal swatches
+  sienna doctor                     verify assets and environment
+  sienna version                    print version
+
+Examples:
+  sienna list
+  sienna install all
+  sienna preview delta >> ~/.gitconfig
+  sienna export swift > SiennaTheme.swift
+
+Web studio: https://sienna.ichim.me
+EOF
+}
+
+cmd="${1:-help}"
+shift || true
+case "$cmd" in
+  list)                 cmd_list "$@" ;;
+  status)               cmd_status "$@" ;;
+  preview)              cmd_preview "$@" ;;
+  install)              cmd_install "$@" ;;
+  uninstall)            cmd_uninstall "$@" ;;
+  export)               cmd_export "$@" ;;
+  palette)              cmd_palette "$@" ;;
+  doctor)               cmd_doctor "$@" ;;
+  version|--version|-v) cmd_version ;;
+  help|--help|-h)       cmd_help ;;
+  *) echo "unknown command: $cmd" >&2; cmd_help >&2; exit 1 ;;
+esac

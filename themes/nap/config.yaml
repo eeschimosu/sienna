@@ -1,0 +1,25 @@
+# Sienna theme for nap — merge into ~/.nap/config.yaml
+theme: monokailight
+
+primary_color: "#D77757"
+red: "#c44d4d"
+green: "#4a8c5c"
+foreground: "#1a1a1a"
+background: "#FAF9F5"
+black: "#1a1a1a"
+gray: "#8c8c8c"
+white: "#FAF9F5"
+
+focused_background: "#E0DDD5"
+blurred_background: "#FAF9F5"
+
+selected_snippet_title_color: "#D77757"
+selected_snippet_subtitle_color: "#C08B5C"
+unselected_snippet_title_color: "#1a1a1a"
+unselected_snippet_subtitle_color: "#8c8c8c"
+
+selected_folder_title_color: "#D77757"
+unselected_folder_title_color: "#1a1a1a"
+
+help_title_color: "#D77757"
+help_text_color: "#8c8c8c"

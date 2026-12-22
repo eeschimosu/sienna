@@ -1,0 +1,12 @@
+# Sienna theme for lazydocker — merge into lazydocker config.yml
+gui:
+  theme:
+    activeBorderColor:
+      - "#D77757"
+      - bold
+    inactiveBorderColor:
+      - "#d5d0c8"
+    optionsTextColor:
+      - "#3d7ab5"
+    selectedLineBgColor:
+      - "#E0DDD5"

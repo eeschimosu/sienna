@@ -1,0 +1,125 @@
+{
+  "manifest_version": 3,
+  "version": "1.1.0",
+  "name": "Sienna",
+  "description": "Warm, earthy light theme inspired by burnt sienna pigment, terracotta tile, and sun-bleached parchment.",
+  "icons": {
+    "128": "images/icon_128.png"
+  },
+  "theme": {
+    "colors": {
+      "frame": [
+        250,
+        249,
+        245
+      ],
+      "frame_inactive": [
+        243,
+        240,
+        232
+      ],
+      "frame_incognito": [
+        44,
+        44,
+        44
+      ],
+      "frame_incognito_inactive": [
+        140,
+        140,
+        140
+      ],
+      "toolbar": [
+        250,
+        249,
+        245
+      ],
+      "tab_text": [
+        26,
+        26,
+        26
+      ],
+      "tab_background_text": [
+        140,
+        140,
+        140
+      ],
+      "tab_background_text_inactive": [
+        176,
+        169,
+        158
+      ],
+      "bookmark_text": [
+        44,
+        44,
+        44
+      ],
+      "ntp_background": [
+        250,
+        249,
+        245
+      ],
+      "ntp_text": [
+        26,
+        26,
+        26
+      ],
+      "ntp_link": [
+        215,
+        119,
+        87
+      ],
+      "button_background": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "omnibox_background": [
+        255,
+        255,
+        255
+      ],
+      "omnibox_text": [
+        26,
+        26,
+        26
+      ],
+      "toolbar_button_icon": [
+        44,
+        44,
+        44
+      ],
+      "toolbar_top_separator": [
+        213,
+        208,
+        200
+      ],
+      "toolbar_bottom_separator": [
+        213,
+        208,
+        200
+      ]
+    },
+    "tints": {
+      "buttons": [
+        0.04,
+        0.5,
+        0.4
+      ],
+      "frame_incognito": [
+        0,
+        0,
+        0.2
+      ],
+      "frame_incognito_inactive": [
+        0,
+        0,
+        0.3
+      ]
+    },
+    "properties": {
+      "ntp_background_alignment": "center",
+      "ntp_logo_alternate": 0
+    }
+  }
+}

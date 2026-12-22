@@ -1,0 +1,7 @@
+# Sienna theme for Slumber — merge under `theme:` in slumber/config.yml
+theme:
+  primary_color: "#D77757"
+  primary_text_color: "#1a1a1a"
+  secondary_color: "#C08B5C"
+  success_color: "#4a8c5c"
+  error_color: "#c44d4d"

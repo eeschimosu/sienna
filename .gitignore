@@ -1,0 +1,22 @@
+# OS & editor junk
+.DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
+__pycache__/
+*.pyc
+*.tsbuildinfo
+
+# Chrome runtime cache
+themes/chrome/**/Cached Theme.pak
+
+# Web / Worker / Mobile build outputs & dependencies
+app/node_modules/
+app/dist/
+app/.cloudflare/
+app/.wrangler/
+mobile/node_modules/
+mobile/.expo/
+ios/SiennaStudio/build/
+*.log

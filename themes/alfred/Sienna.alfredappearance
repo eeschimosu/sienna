@@ -1,0 +1,60 @@
+{
+  "alfredtheme": {
+    "name": "Sienna",
+    "credit": "Sienna Theme",
+    "window": {
+      "color": "rgba(250,249,245,1)",
+      "paddingHorizontal": 10,
+      "width": 620,
+      "borderPadding": 12,
+      "borderColor": "rgba(213,208,200,1)",
+      "blur": 15,
+      "roundness": 12
+    },
+    "search": {
+      "paddingVertical": 8,
+      "background": "rgba(255,255,255,1)",
+      "spacing": 10,
+      "text": {
+        "size": 34,
+        "colorSelected": "rgba(26,26,26,1)",
+        "font": "System Light",
+        "color": "rgba(26,26,26,1)"
+      },
+      "backgroundSelected": "rgba(224,221,213,1)"
+    },
+    "result": {
+      "textSpacing": 5,
+      "iconPaddingHorizontal": 6,
+      "paddingVertical": 3,
+      "iconSize": 36,
+      "backgroundSelected": "rgba(224,221,213,1)",
+      "text": {
+        "size": 18,
+        "colorSelected": "rgba(26,26,26,1)",
+        "font": "System",
+        "color": "rgba(44,44,44,1)"
+      },
+      "subtext": {
+        "size": 12,
+        "colorSelected": "rgba(44,44,44,1)",
+        "font": "System Light",
+        "color": "rgba(140,140,140,1)"
+      },
+      "shortcut": {
+        "size": 16,
+        "colorSelected": "rgba(215,119,87,1)",
+        "font": "System",
+        "color": "rgba(140,140,140,1)"
+      }
+    },
+    "separator": {
+      "color": "rgba(213,208,200,1)",
+      "thickness": 1
+    },
+    "scrollbar": {
+      "color": "rgba(215,119,87,0.45)",
+      "thickness": 2
+    }
+  }
+}

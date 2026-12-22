@@ -1,0 +1,75 @@
+import { SITE_HOST, SITE_URL } from "./lib/site";
+
+export const SITE_CONTENT = {
+  brand: "Sienna",
+  repoUrl: "https://github.com/eeschimosu/homebrew-sienna",
+  brewInstallCmd: "brew tap eeschimosu/sienna && brew install --HEAD sienna",
+  hero: {
+    lineOne: "One pigment.",
+    lineTwoPrefix: "Thirty ",
+    lineTwoSerif: "screens",
+    subline:
+      "A sunlit theme of warm parchment and burnt terracotta for your terminal, editor and apps.",
+  },
+  compare: {
+    headingPrefix: "Same pigment, two ",
+    headingSerif: "lights",
+    headingSuffix: ".",
+    subline:
+      "Sienna is a light theme first. Drag the divider to see how the same roles hold up after dark.",
+  },
+  darkNotice: "Sienna Dark is a preview on this site. All 30 downloads are Sienna Light.",
+  pigmentLab: {
+    headingPrefix: "Grind your own ",
+    headingSerif: "shade",
+    headingSuffix: ".",
+    subline:
+      "Shift terracotta hue, pigment saturation, and parchment brightness. Every live preview, the comparison above, and all 30 edge exports recolour together.",
+  },
+  integrations: {
+    headingPrefix: "Every config from one ",
+    headingSerif: "file",
+    headingSuffix: ".",
+    subline:
+      "Inspect, curl directly from the Cloudflare edge, copy, or download ready-to-import files for 30 desktop, web, iOS, and Android targets.",
+  },
+  deploy: {
+    headingPrefix: "Ship it ",
+    headingSerif: "everywhere",
+    headingSuffix: ".",
+    subline:
+      "One canonical palette drives the Homebrew CLI, Cloudflare Workers edge API, native SwiftUI app, and Expo mobile workspace.",
+    targets: [
+      {
+        id: "desktop",
+        title: "macOS and Linux CLI",
+        detail:
+          "Install via Homebrew tap with non-destructive .sienna.bak backups, auto-raw piped snippets, and doctor diagnostics.",
+        command: "brew tap eeschimosu/sienna && brew install --HEAD sienna && sienna install all",
+      },
+      {
+        id: "web",
+        title: "Cloudflare Workers + Hono 4",
+        detail: `Live at ${SITE_HOST} with edge config exports (/i/:id, /api/palette, /openapi.json, /mcp) and offline PWA.`,
+        command: `curl -fsSL ${SITE_URL}/i/ghostty`,
+      },
+      {
+        id: "ios",
+        title: "Native iOS Swift 6 / SwiftUI",
+        detail:
+          "First-class SwiftUI companion app (ios/SiennaStudio) with Pigment Lab, live WCAG meter, haptics, and AirDrop ShareLink.",
+        command: "open ios/SiennaStudio/SiennaStudio.xcodeproj",
+      },
+      {
+        id: "android",
+        title: "Expo SDK 57 + Android Compose",
+        detail:
+          "Cross-platform Expo React Native workspace (mobile/) plus native Material 3 Jetpack Compose tokens.",
+        command: "cd mobile && pnpm install && pnpm start",
+      },
+    ],
+  },
+  footer: {
+    wordmark: "SIENNA",
+  },
+} as const;

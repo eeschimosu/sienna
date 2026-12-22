@@ -1,0 +1,34 @@
+# Sienna theme for Yazi
+# Background: #FAF9F5 | Foreground: #1a1a1a | Accent: #D77757
+
+[mgr]
+cwd = { fg = "#D77757" }
+find_keyword = { fg = "#D77757", bold = true }
+find_position = { fg = "#C06040", italic = true }
+marker_selected = { fg = "#D77757", bg = "#D77757" }
+marker_copied = { fg = "#8BAF80", bg = "#8BAF80" }
+marker_cut = { fg = "#B85535", bg = "#B85535" }
+border_style = { fg = "#d5d0c8" }
+
+[status]
+sep_left = { open = "", close = "" }
+sep_right = { open = "", close = "" }
+mode_normal = { bg = "#D77757", fg = "#FAF9F5", bold = true }
+mode_select = { bg = "#8BAF80", fg = "#FAF9F5", bold = true }
+mode_unset = { bg = "#b0a99e", fg = "#FAF9F5", bold = true }
+perm_read = { fg = "#D4A276" }
+perm_write = { fg = "#D77757" }
+perm_exec = { fg = "#8BAF80" }
+perm_sep = { fg = "#d5d0c8" }
+
+[filetype]
+prepend_rules = [
+  { url = "*/", fg = "#D77757" },
+  { mime = "image/*", fg = "#C08B5C" },
+  { mime = "{audio,video}/*", fg = "#7A92A8" },
+  { mime = "application/{zip,gzip,x-tar,x-bzip2,x-7z-compressed,x-rar}", fg = "#B85535" },
+  { mime = "application/pdf", fg = "#D4A276" },
+  { mime = "text/*", fg = "#1a1a1a" },
+  { mime = "application/json", fg = "#8BAF80" },
+  { mime = "application/javascript", fg = "#8BAF80" },
+]

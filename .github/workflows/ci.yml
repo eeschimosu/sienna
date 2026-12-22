@@ -1,0 +1,42 @@
+name: Sienna CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+          cache-dependency-path: app/pnpm-lock.yaml
+
+      - name: Verify generated themes match palette.json
+        run: |
+          python3 scripts/build-themes.py
+          git diff --exit-code themes/
+          python3 scripts/verify.py
+
+      - name: Verify CLI syntax and isolated E2E tests
+        run: |
+          bash scripts/test-cli.sh
+
+      - name: Typecheck, lint, test, and build Sienna Studio (Vite 8 + Hono 4 CF Worker)
+        working-directory: app
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm run check

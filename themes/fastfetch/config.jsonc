@@ -1,0 +1,37 @@
+// Sienna theme for fastfetch — terracotta accent on cream
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "auto",
+    "color": {
+      "1": "38;2;215;119;87",  // #D77757 terracotta
+      "2": "38;2;192;139;92"   // #C08B5C caramel
+    }
+  },
+  "display": {
+    "separator": "  ",
+    "color": {
+      "keys": "38;2;215;119;87",   // #D77757
+      "title": "38;2;26;26;26"        // #1a1a1a
+    }
+  },
+  "modules": [
+    "title",
+    "separator",
+    "os",
+    "host",
+    "kernel",
+    "uptime",
+    "packages",
+    "shell",
+    "display",
+    "terminal",
+    "cpu",
+    "memory",
+    "disk",
+    "localip",
+    "battery",
+    "break",
+    "colors"
+  ]
+}

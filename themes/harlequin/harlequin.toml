@@ -1,0 +1,4 @@
+# Sienna-compatible theme for harlequin
+# Harlequin does not yet accept custom hex themes; `flexoki` is its warmest cream/terracotta built-in.
+[defaults]
+theme = "flexoki"

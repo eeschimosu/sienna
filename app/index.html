@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#FAF9F5" />
+    <meta name="color-scheme" content="light" />
+    <script src="/boot.js"></script>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Sienna" />
+    <meta
+      name="description"
+      content="Sienna Studio: warm parchment and burnt terracotta light theme with a live Workbench, Pigment Lab, dark preview, Hono edge exporter, Homebrew CLI, and 30 terminal/editor/mobile integrations."
+    />
+    <meta property="og:title" content="Sienna — One pigment. Thirty screens." />
+    <meta
+      property="og:description"
+      content="One warm parchment and burnt terracotta palette compiled from palette.json into 30 terminal, editor, TUI, web, iOS, and Android integrations."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="__SITE_URL__/" />
+    <meta property="og:image" content="__SITE_URL__/api/og.svg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="__SITE_URL__/api/og.svg" />
+    <title>Sienna — One pigment. Thirty screens.</title>
+    <link rel="canonical" href="__SITE_URL__/" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/bricolage-var.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/instrument-serif-italic.woff2" crossorigin />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "Sienna",
+            "alternateName": "Sienna Studio",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "macOS, Linux, Web, iOS, Android",
+            "softwareVersion": "1.1.0",
+            "url": "__SITE_URL__/",
+            "downloadUrl": "https://github.com/eeschimosu/homebrew-sienna",
+            "codeRepository": "https://github.com/eeschimosu/homebrew-sienna",
+            "license": "https://opensource.org/licenses/MIT",
+            "image": "__SITE_URL__/api/og.svg",
+            "description": "Warm parchment (#FAF9F5) and burnt terracotta (#D77757) light theme compiled from a single canonical palette.json into 30 terminal, editor, TUI, desktop, web, iOS SwiftUI, and Android Jetpack Compose integrations.",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "How do I install Sienna via Homebrew?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Run brew tap eeschimosu/sienna && brew install --HEAD sienna, then run sienna install all to install dedicated theme files with automatic .sienna.bak backups."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does Sienna overwrite existing dotfiles like ~/.tmux.conf or ~/.gitconfig?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. Dedicated theme files back up any pre-existing file once to .sienna.bak, and shared configs (delta, lazygit, fzf, bat, fastfetch) use snippet mode with auto-raw piped output so your personal settings are never clobbered."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How can I curl or programmatically export a tuned Sienna theme?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Fetch any of the 30 targets via __SITE_URL__/i/<app> or /api/export/<app> with optional ?h=&w=&p= pigment query parameters, inspect /openapi.json, or call the read-only Streamable HTTP MCP server at POST __SITE_URL__/mcp."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does Sienna have a dark mode?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Sienna is a light theme first: warm cream parchment (#FAF9F5), charcoal ink (#1a1a1a, 16.5:1 WCAG AAA contrast) and burnt terracotta accents, designed for long daylight terminal and coding sessions. All 30 shipped configs are light. The website opens in Sienna Light and has a Sienna Dark preview you can switch to."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body class="antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

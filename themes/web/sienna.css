@@ -1,0 +1,41 @@
+/* Sienna Design Tokens — Web / CSS Custom Properties + Tailwind v4 */
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --sienna-bg: #FAF9F5;
+  --sienna-bg-subtle: #F3F0E8;
+  --sienna-bg-elevated: #FFFFFF;
+  --sienna-fg: #1a1a1a;
+  --sienna-fg-secondary: #2c2c2c;
+  --sienna-selection: #E0DDD5;
+  --sienna-border: #d5d0c8;
+  --sienna-inactive: #b0a99e;
+  --sienna-meter-bg: #E8C4A8;
+
+  /* Accent ladder */
+  --sienna-accent: #D77757;
+  --sienna-accent-hover: #C06040;
+  --sienna-accent-dark: #B85535;
+  --sienna-accent-light: #E8C4A8;
+  --sienna-cursor: #D97757;
+
+  /* Complements */
+  --sienna-golden: #D4A276;
+  --sienna-caramel: #C08B5C;
+  --sienna-sage: #8BAF80;
+  --sienna-sage-dark: #6E9A62;
+  --sienna-steel: #7A92A8;
+  --sienna-steel-dark: #5A7490;
+
+  /* Syntax & Semantic */
+  --sienna-comment: #8c8c8c;
+  --sienna-string: #4a8c5c;
+  --sienna-keyword: #7c5cc4;
+  --sienna-function: #3d7ab5;
+  --sienna-type: #b5873d;
+  --sienna-number: #C15F3C;
+  --sienna-error: #c44d4d;
+  --sienna-warning: #c9984a;
+  --sienna-info: #3d7ab5;
+}

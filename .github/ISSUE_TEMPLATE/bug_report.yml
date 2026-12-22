@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a bug in a theme file, the sienna CLI, Homebrew formula, or Sienna Studio
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - CLI (`bin/sienna`)
+        - Homebrew Formula (`Formula/sienna.rb`)
+        - Theme integration (`themes/*`)
+        - Sienna Studio Web / Edge API (`app/`)
+        - iOS / Mobile (`ios/` or `mobile/`)
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: App / target name (if applicable)
+      placeholder: e.g. ghostty, neovim, xcode, iterm2, btop
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps & environment
+      description: OS, terminal/app version, and output of `sienna doctor` if using the CLI.
+      placeholder: |
+        OS: macOS 15.x / Ubuntu 24.04
+        App version:
+        Output of `sienna doctor`:

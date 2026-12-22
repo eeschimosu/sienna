@@ -1,0 +1,27 @@
+# Sienna theme for Ghostty
+# Install to ~/.config/ghostty/themes/sienna (or macOS Application Support)
+# and add `theme = sienna` to your Ghostty config.
+background = #FAF9F5
+foreground = #1a1a1a
+cursor-color = #D97757
+cursor-text = #FAF9F5
+selection-background = #E0DDD5
+selection-foreground = #1a1a1a
+
+# ANSI 0-15 palette — themes every TUI that uses standard ANSI colors
+palette = 0=#1a1a1a
+palette = 1=#c44d4d
+palette = 2=#4a8c5c
+palette = 3=#c9984a
+palette = 4=#3d7ab5
+palette = 5=#7c5cc4
+palette = 6=#5A7490
+palette = 7=#2c2c2c
+palette = 8=#8c8c8c
+palette = 9=#D77757
+palette = 10=#6E9A62
+palette = 11=#b5873d
+palette = 12=#7A92A8
+palette = 13=#B85535
+palette = 14=#8BAF80
+palette = 15=#FAF9F5

@@ -1,0 +1,24 @@
+{
+  "name": "Sienna Studio",
+  "short_name": "Sienna",
+  "description": "Warm burnt-sienna cream palette studio and theme exporter for terminals, editors, TUIs, Web, iOS, and Android.",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF9F5",
+  "theme_color": "#FAF9F5",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

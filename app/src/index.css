@@ -1,0 +1,323 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/fonts/bricolage-var.woff2") format("woff2");
+  font-weight: 400 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/fonts/instrument-serif-italic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains-mono-var.woff2") format("woff2");
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* First ground rule: warm Sienna paper on html & body, clip sideways scroll without breaking sticky */
+html,
+body {
+  margin: 0;
+  background-color: var(--sienna-bg, #FAF9F5);
+  color: var(--sienna-fg, #1a1a1a);
+  overflow-x: clip;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Live Sienna grounds & accent (updated dynamically by Pigment Lab) */
+  --sienna-bg: #FAF9F5;
+  --sienna-stone: #EFE9DF;
+  --sienna-bg-subtle: #F3F0E8;
+  --sienna-bg-elevated: #FFFFFF;
+  --sienna-fg: #1a1a1a;
+  --sienna-fg-secondary: #2c2c2c;
+  --sienna-fg-muted: #5C564F;
+  --sienna-selection: #E0DDD5;
+  --sienna-border: #d5d0c8;
+  --sienna-inactive: #b0a99e;
+  --sienna-accent: #D77757;
+  --sienna-accent-hover: #C06040;
+  --sienna-accent-dark: #B85535;
+  --sienna-accent-light: #E8C4A8;
+  --sienna-caramel: #C08B5C;
+  --sienna-sage: #8BAF80;
+  --sienna-sage-dark: #4a8c5c;
+  --sienna-steel: #7A92A8;
+  --sienna-steel-dark: #5A7490;
+  --sienna-error: #c44d4d;
+  --sienna-warning: #c9984a;
+  --sienna-info: #3d7ab5;
+  --sienna-keyword: #7c5cc4;
+  --sienna-type: #b5873d;
+  --sienna-number: #C15F3C;
+  --sienna-comment: #8c8c8c;
+
+  /* Light behaviour per mode: raised paper, top-edge highlight, lift shadow, hero sunlight */
+  --sienna-raised: #FFFFFF;
+  --sienna-highlight: rgb(255 255 255 / 0.7);
+  --sienna-lift: 0 28px 70px -32px rgb(96 48 24 / 0.32), 0 4px 14px -8px rgb(96 48 24 / 0.14);
+  --sienna-sun: radial-gradient(58% 62% at 50% 4%, #FFE8CC 0%, #FFF2E0 40%, transparent 76%);
+
+  /* Bricolage Grotesque (brand), Instrument Serif italic (one accent word), JetBrains Mono */
+  --font-sans: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+
+  /* Motion easing curves */
+  --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-swap: cubic-bezier(0.2, 0.7, 0.1, 1);
+
+  --text-body: 1.0625rem;
+  --text-sm: 0.875rem;
+}
+
+/* Sienna Dark: only when the visitor picks it. Surface tokens repeat DARK_BASE in lib/color.ts for first paint */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --sienna-bg: #211813;
+  --sienna-stone: #2A1F18;
+  --sienna-bg-subtle: #2E231C;
+  --sienna-bg-elevated: #1B120D;
+  --sienna-fg: #F6ECDF;
+  --sienna-fg-secondary: #E4D7C6;
+  --sienna-fg-muted: #BBA996;
+  --sienna-selection: #4A372A;
+  --sienna-border: #4B3A2E;
+  --sienna-raised: #2E231C;
+  --sienna-highlight: rgb(255 226 196 / 0.07);
+  --sienna-lift: 0 28px 70px -32px rgb(0 0 0 / 0.7);
+  --sienna-sun: radial-gradient(52% 58% at 50% 4%, rgb(224 138 104 / 0.17) 0%, transparent 74%);
+}
+
+::selection {
+  background-color: var(--sienna-selection);
+  color: var(--sienna-fg);
+}
+
+/* Theme switch: the new ground wipes over the old one from the control (see lib/theme.ts) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    letter-spacing: -0.01em;
+    word-spacing: 0.06em;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-size: var(--text-body);
+    line-height: 1.55;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+    word-spacing: 0;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--sienna-accent-dark);
+    outline-offset: 3px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-sans);
+  letter-spacing: -0.04em;
+}
+
+.type-hero {
+  font-family: var(--font-sans);
+  font-size: clamp(3.25rem, 5.6vw, 5.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  font-weight: 800;
+}
+
+.type-section {
+  font-family: var(--font-sans);
+  font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+}
+
+.type-serif-word {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+.type-body {
+  font-size: var(--text-body);
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+}
+
+.type-sm {
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+.type-hud {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--sienna-fg-muted);
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+  word-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 20px card with a faint inset paper highlight */
+.sienna-card {
+  border-radius: 20px;
+  border: 1px solid var(--sienna-border);
+  box-shadow: inset 0 1px 0 var(--sienna-highlight);
+}
+
+/* Mineral lithograph: anchored to the Workbench so the stones always rest on its top edge */
+.hero-plate {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 10vw);
+  width: max(100vw, 480px);
+  max-width: none;
+  aspect-ratio: 16 / 9;
+  translate: -50% 0;
+  mix-blend-mode: multiply;
+  mask-image: linear-gradient(to bottom, transparent, black 25%, black 80%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+
+:root[data-theme="dark"] .hero-plate {
+  mix-blend-mode: screen;
+}
+
+/* Light/Dark comparison: one --split percentage drives the clip, the rule and the knob */
+.compare-frame {
+  --split: 58%;
+}
+
+.compare-dark {
+  clip-path: inset(0 0 0 var(--split));
+}
+
+.compare-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+.compare-range:focus-visible ~ .compare-rule .compare-knob {
+  outline: 2px solid var(--sienna-accent-dark);
+  outline-offset: 3px;
+}
+
+/* Progressive reveals: visible without JS, animated once .js is set by /boot.js */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 24px, 0);
+  transition:
+    opacity 0.7s var(--ease-reveal),
+    transform 0.7s var(--ease-reveal);
+  transition-delay: calc(var(--i, 0) * 65ms);
+}
+
+.js [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Custom warm parchment range sliders */
+input[type="range"].sienna-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--track, var(--sienna-selection));
+}
+
+input[type="range"].sienna-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--sienna-accent);
+  border: 2px solid var(--sienna-bg);
+  cursor: pointer;
+  transition: transform 200ms var(--ease-pop), background-color 200ms var(--ease-soft);
+}
+
+input[type="range"].sienna-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+  background: var(--sienna-accent-hover);
+}
+
+input[type="range"].sienna-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--sienna-accent);
+  border: 2px solid var(--sienna-bg);
+  cursor: pointer;
+}
+
+@media (hover: none) {
+  .hover-lift:hover {
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

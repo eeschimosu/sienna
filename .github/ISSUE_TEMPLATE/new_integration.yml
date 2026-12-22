@@ -1,0 +1,35 @@
+name: Integration request
+description: Request a new terminal, editor, TUI, or framework theme target compiled from palette.json
+labels: ["enhancement", "integration"]
+body:
+  - type: input
+    id: app_name
+    attributes:
+      label: Application or framework name
+      placeholder: e.g. WezTerm, Kitty, Helix, Zed, Alacritty, Starship
+    validations:
+      required: true
+  - type: input
+    id: app_url
+    attributes:
+      label: Project URL & theming docs
+      placeholder: https://...
+    validations:
+      required: true
+  - type: dropdown
+    id: install_mode
+    attributes:
+      label: Config file behavior
+      description: Sienna only writes dedicated theme files directly; shared configs use snippet mode.
+      options:
+        - Dedicated theme file (`write` mode)
+        - Shared user config (`snippet` mode)
+        - GUI / binary import (`manual` mode)
+        - Token export (`export` mode)
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Config path & format notes
+      placeholder: Where does the app look for themes (macOS + Linux XDG) and what format does it expect (TOML, JSON, Lua, YAML, CSS)?

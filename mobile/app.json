@@ -1,0 +1,30 @@
+{
+  "expo": {
+    "name": "Sienna Studio",
+    "slug": "sienna-studio",
+    "version": "1.1.0",
+    "scheme": "sienna",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#FAF9F5",
+    "icon": "../docs/assets/sienna-app-icon-1024.png",
+    "splash": {
+      "image": "../docs/assets/sienna-app-icon-1024.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#FAF9F5"
+    },
+    "ios": {
+      "bundleIdentifier": "com.sienna.studio.expo",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.sienna.studio",
+      "adaptiveIcon": {
+        "foregroundImage": "../docs/assets/sienna-app-icon-1024.png",
+        "backgroundColor": "#FAF9F5"
+      },
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": ["expo-router"]
+  }
+}

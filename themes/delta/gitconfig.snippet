@@ -1,0 +1,25 @@
+# Sienna theme for git-delta — append or merge into ~/.gitconfig
+[core]
+	pager = delta
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	line-numbers = true
+	light = true
+	syntax-theme = GitHub
+	minus-style = syntax #f7d4d4
+	minus-emph-style = syntax #efafaf
+	plus-style = syntax #d4eedb
+	plus-emph-style = syntax #a8d8b5
+	file-style = "#D77757 bold"
+	file-decoration-style = "#D77757 ul"
+	hunk-header-style = "#C08B5C bold"
+	hunk-header-decoration-style = "#d5d0c8 box"
+	line-numbers-left-style = "#b0a99e"
+	line-numbers-right-style = "#b0a99e"
+	line-numbers-minus-style = "#c44d4d"
+	line-numbers-plus-style = "#4a8c5c"
+	line-numbers-zero-style = "#d5d0c8"
+[merge]
+	conflictstyle = zdiff3

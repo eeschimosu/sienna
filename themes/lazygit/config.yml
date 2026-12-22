@@ -1,0 +1,28 @@
+# Sienna theme for lazygit — merge under `gui:` in your lazygit config.yml
+gui:
+  theme:
+    activeBorderColor:
+      - "#D77757"
+      - bold
+    inactiveBorderColor:
+      - "#d5d0c8"
+    optionsTextColor:
+      - "#3d7ab5"
+    selectedLineBgColor:
+      - "#E0DDD5"
+    cherryPickedCommitBgColor:
+      - "#E8C4A8"
+    cherryPickedCommitFgColor:
+      - "#1a1a1a"
+    unstagedChangesColor:
+      - "#c44d4d"
+    defaultFgColor:
+      - "#1a1a1a"
+    searchingActiveBorderColor:
+      - "#c9984a"
+  authorColors:
+    "*": "#7c5cc4"
+  branchColors:
+    main: "#D77757"
+    master: "#D77757"
+    develop: "#3d7ab5"

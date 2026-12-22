@@ -1,0 +1,352 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { ArrowUpRight, Check, Layers, Palette, Rocket, Terminal } from "lucide-react";
+import { Hero } from "./components/Hero";
+import { ModeCompare } from "./components/ModeCompare";
+import { ThemeToggle } from "./components/ThemeToggle";
+import { PigmentLab } from "./components/PigmentLab";
+import { IntegrationExplorer } from "./components/IntegrationExplorer";
+import { DeployStrip } from "./components/DeployStrip";
+import { ClosingWordmark } from "./components/ClosingWordmark";
+import { SITE_CONTENT } from "./content";
+import {
+  DEFAULT_CONTROLS,
+  PIGMENT_PRESETS,
+  buildLivePalette,
+  getStoneSurface,
+  type PigmentControls,
+  type ThemeMode,
+} from "./lib/color";
+import { onScrollY, scrollToTarget, startScroll, watchReveals } from "./lib/engine";
+import { applyMode, readInitialMode, switchMode } from "./lib/theme";
+import { copyToClipboard, getRuntimePlatform, pulseHaptic } from "./lib/native";
+
+const NAV_LINKS = [
+  { href: "#workbench", label: "Workbench", icon: Terminal },
+  { href: "#pigment-lab", label: "Pigment lab", icon: Palette },
+  { href: "#integrations", label: "Integrations", icon: Layers },
+  { href: "#deploy", label: "Deploy", icon: Rocket },
+];
+
+function readInitialControls(): PigmentControls {
+  if (typeof window === "undefined") return DEFAULT_CONTROLS;
+  const params = new URLSearchParams(window.location.search);
+  const clampParam = (key: string, min: number, max: number) => {
+    const raw = params.get(key);
+    if (!raw) return 0;
+    const n = Number(raw);
+    return Number.isFinite(n) ? Math.max(min, Math.min(max, Math.round(n))) : 0;
+  };
+  return {
+    hueShift: clampParam("h", -24, 24),
+    warmth: clampParam("w", -15, 15),
+    paperTone: clampParam("p", -4, 3),
+  };
+}
+
+export default function App() {
+  const [controls, setControls] = useState<PigmentControls>(readInitialControls);
+  const [mode, setMode] = useState<ThemeMode>(readInitialMode);
+  const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
+  const [toast, setToast] = useState<string | null>(null);
+  const [copiedHeroCmd, setCopiedHeroCmd] = useState(false);
+  const heroCopyTimerRef = useRef<number | null>(null);
+  const platform = useMemo(() => getRuntimePlatform(), []);
+  // Exports always come from the light palette; dark only ever recolours the page itself
+  const lightPalette = useMemo(() => buildLivePalette(controls, "light"), [controls]);
+  const darkPalette = useMemo(() => buildLivePalette(controls, "dark"), [controls]);
+  const palette = mode === "dark" ? darkPalette : lightPalette;
+  const stoneSurface = getStoneSurface(palette);
+
+  // Boot the single rAF scroll engine + reveal observer once
+  useEffect(() => {
+    const stopScroll = startScroll();
+    const stopReveals = watchReveals(document);
+    const unsubY = onScrollY((y) => {
+      setScrolled((prev) => {
+        const next = y > 28;
+        return prev === next ? prev : next;
+      });
+    });
+    return () => {
+      unsubY();
+      stopReveals();
+      stopScroll();
+    };
+  }, []);
+
+  // Mark the section under the middle of the screen in the mobile dock
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const href = `#${entry.target.id}`;
+          if (entry.isIntersecting) setActiveSection(href);
+          else setActiveSection((prev) => (prev === href ? "" : prev));
+        }
+      },
+      { rootMargin: "-50% 0px -50% 0px" }
+    );
+    for (const { href } of NAV_LINKS) {
+      const el = document.querySelector(href);
+      if (el) io.observe(el);
+    }
+    return () => io.disconnect();
+  }, []);
+
+  // Sync theme mode, live palette tokens into :root CSS variables, meta theme-color, and shareable URL query
+  useLayoutEffect(() => {
+    applyMode(mode);
+    const root = document.documentElement.style;
+    root.setProperty("--sienna-bg", palette.surfaces.bg);
+    root.setProperty("--sienna-stone", stoneSurface);
+    root.setProperty("--sienna-bg-subtle", palette.surfaces.bgSubtle);
+    root.setProperty("--sienna-fg", palette.surfaces.fg);
+    root.setProperty("--sienna-selection", palette.surfaces.selection);
+    root.setProperty("--sienna-border", palette.surfaces.border);
+    root.setProperty("--sienna-accent", palette.accent.primary);
+    root.setProperty("--sienna-accent-hover", palette.accent.hover);
+    root.setProperty("--sienna-accent-dark", palette.accent.dark);
+    root.setProperty("--sienna-accent-light", palette.accent.light);
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) metaTheme.setAttribute("content", palette.surfaces.bg);
+
+    const url = new URL(window.location.href);
+    if (controls.hueShift === 0 && controls.warmth === 0 && controls.paperTone === 0) {
+      url.searchParams.delete("h");
+      url.searchParams.delete("w");
+      url.searchParams.delete("p");
+    } else {
+      url.searchParams.set("h", String(controls.hueShift));
+      url.searchParams.set("w", String(controls.warmth));
+      url.searchParams.set("p", String(controls.paperTone));
+    }
+    window.history.replaceState({}, "", url.toString());
+  }, [palette, stoneSurface, controls, mode]);
+
+  const handleModeChange = (next: ThemeMode, origin: Element | null) => {
+    if (next !== mode) switchMode(next, () => setMode(next), origin);
+  };
+
+  const notify = (msg: string) => setToast(msg);
+
+  useEffect(() => {
+    if (!toast) return;
+    const id = window.setTimeout(() => setToast(null), 2400);
+    return () => window.clearTimeout(id);
+  }, [toast]);
+
+  const handlePrimaryInstall = async () => {
+    await copyToClipboard(SITE_CONTENT.brewInstallCmd);
+    setCopiedHeroCmd(true);
+    if (heroCopyTimerRef.current !== null) window.clearTimeout(heroCopyTimerRef.current);
+    heroCopyTimerRef.current = window.setTimeout(() => setCopiedHeroCmd(false), 2000);
+    notify("Copied Homebrew tap & install command");
+  };
+
+  const handleCyclePigmentDot = () => {
+    pulseHaptic(10);
+    const currentIdx = PIGMENT_PRESETS.findIndex(
+      (p) =>
+        p.controls.hueShift === controls.hueShift &&
+        p.controls.warmth === controls.warmth &&
+        p.controls.paperTone === controls.paperTone
+    );
+    const nextPreset = PIGMENT_PRESETS[(currentIdx + 1) % PIGMENT_PRESETS.length];
+    setControls(nextPreset.controls);
+    notify(`Mineral pigment: ${nextPreset.label}`);
+  };
+
+  const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (!href.startsWith("#")) return;
+    e.preventDefault();
+    scrollToTarget(href === "#top" ? 0 : href);
+  };
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <div
+        className="min-h-screen"
+        style={{ backgroundColor: palette.surfaces.bg, color: palette.surfaces.fg }}
+      >
+        {/* Single-line sticky navigation bar */}
+        <header
+          className="fixed inset-x-0 top-0 z-40 transition-colors duration-200"
+          style={{
+            paddingTop: "env(safe-area-inset-top)",
+            backgroundColor: scrolled ? `${palette.surfaces.bg}eb` : "transparent",
+            backdropFilter: scrolled ? "blur(12px)" : "none",
+            borderBottom: scrolled
+              ? `1px solid ${palette.surfaces.border}`
+              : "1px solid transparent",
+          }}
+        >
+          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+            <a
+              href="#top"
+              onClick={(e) => handleAnchorClick(e, "#top")}
+              className="font-display inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight"
+              style={{ color: palette.surfaces.fg }}
+            >
+              <img
+                src="/icons/icon-192.png"
+                alt=""
+                width={26}
+                height={26}
+                className="h-6.5 w-6.5 rounded-[6px] border object-cover"
+                style={{ borderColor: palette.surfaces.border }}
+              />
+              {SITE_CONTENT.brand}
+            </a>
+
+            <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex lg:gap-7">
+              {NAV_LINKS.map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={(e) => handleAnchorClick(e, link.href)}
+                  className="type-sm font-medium transition-colors duration-200 hover:opacity-70"
+                  style={{ color: palette.surfaces.fgSecondary }}
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+
+            <div className="flex items-center gap-3 sm:gap-4">
+              <ThemeToggle palette={palette} mode={mode} onModeChange={handleModeChange} />
+              <a
+                href={SITE_CONTENT.repoUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Sienna open-source repository on GitHub (MIT license)"
+                className="hidden items-center gap-1.5 rounded-full border px-3 py-1 type-sm font-medium transition-opacity duration-200 hover:opacity-75 sm:inline-flex"
+                style={{
+                  backgroundColor: "var(--sienna-raised)",
+                  borderColor: palette.surfaces.border,
+                  color: palette.surfaces.fg,
+                }}
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 16 16"
+                  fill="currentColor"
+                  className="h-3.5 w-3.5 shrink-0"
+                >
+                  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+                </svg>
+                <span>GitHub</span>
+                <span
+                  className="hidden font-mono-code text-[11px] lg:inline"
+                  style={{ color: "var(--sienna-fg-muted)" }}
+                >
+                  MIT
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5" style={{ color: "var(--sienna-fg-muted)" }} />
+              </a>
+              <a
+                href="/api/palette"
+                target="_blank"
+                rel="noreferrer"
+                className="hidden font-mono-code type-sm font-medium transition-opacity duration-200 hover:opacity-70 lg:inline"
+                style={{ color: palette.accent.dark }}
+              >
+                v{palette.version}
+              </a>
+            </div>
+          </div>
+        </header>
+
+        {/* Alternating grounds: Paper (Hero + Workbench) -> Stone (Two lights) -> Paper (Pigment) -> Stone (Integrations) -> Paper (Deploy) -> Stone (Wordmark) */}
+        <main id="top">
+          <Hero
+            palette={palette}
+            mode={mode}
+            copiedInstall={copiedHeroCmd}
+            onCopyInstall={handlePrimaryInstall}
+            onCyclePigment={handleCyclePigmentDot}
+            onModeChange={handleModeChange}
+            onNotify={notify}
+          />
+
+          <ModeCompare palette={palette} light={lightPalette} dark={darkPalette} onNotify={notify} />
+
+          <PigmentLab
+            palette={palette}
+            mode={mode}
+            controls={controls}
+            onChange={setControls}
+            onNotify={notify}
+          />
+
+          <IntegrationExplorer
+            palette={palette}
+            exportPalette={lightPalette}
+            controls={controls}
+            onNotify={notify}
+          />
+
+          <DeployStrip palette={palette} onNotify={notify} />
+        </main>
+
+        <ClosingWordmark palette={palette} platform={platform} />
+
+        {/* Thumb-friendly mobile bottom dock */}
+        <nav
+          aria-label="Mobile navigation"
+          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t md:hidden"
+          style={{
+            backgroundColor: `${palette.surfaces.bg}f2`,
+            backdropFilter: "blur(14px)",
+            borderColor: palette.surfaces.border,
+            paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))",
+          }}
+        >
+          {NAV_LINKS.map(({ href, label, icon: Icon }) => (
+            <a
+              key={href}
+              href={href}
+              onClick={(e) => handleAnchorClick(e, href)}
+              aria-current={activeSection === href ? "true" : undefined}
+              className="flex flex-col items-center gap-1 pt-2.5 pb-1 type-sm font-medium"
+              style={{ color: palette.surfaces.fgSecondary }}
+            >
+              <Icon
+                className="h-4 w-4"
+                style={{
+                  color: activeSection === href ? palette.accent.dark : "var(--sienna-fg-muted)",
+                }}
+              />
+              <span className="text-[13px]">{label}</span>
+            </a>
+          ))}
+        </nav>
+
+        {/* Global floating toast */}
+        <AnimatePresence>
+          {toast && (
+            <motion.div
+              role="status"
+              aria-live="polite"
+              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.96 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border px-4 py-2 type-sm font-medium md:bottom-6"
+              style={{
+                backgroundColor: palette.surfaces.fg,
+                color: palette.surfaces.bg,
+                borderColor: palette.surfaces.fgSecondary,
+              }}
+            >
+              <Check className="h-4 w-4 shrink-0" style={{ color: palette.accent.primary }} />
+              <span className="whitespace-nowrap">{toast}</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </MotionConfig>
+  );
+}

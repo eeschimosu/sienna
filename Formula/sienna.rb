@@ -7,13 +7,11 @@
 #   brew tap eeschimosu/sienna
 #   brew install sienna
 #
-# For private tap installs before public release:
-#   brew install --HEAD eeschimosu/sienna/sienna
 class Sienna < Formula
   desc "Warm light theme (cream + terracotta) for terminals, editors and TUIs"
   homepage "https://sienna.ichim.me"
-  url "https://github.com/eeschimosu/homebrew-sienna.git", branch: "main"
-  version "1.1.0"
+  url "https://github.com/eeschimosu/homebrew-sienna/archive/refs/tags/v1.1.0.tar.gz"
+  sha256 "2b747b08ff5476dcfb8ad7d47179d9ead761182d2d23e2f468423299bea91060"
   license "MIT"
   head "https://github.com/eeschimosu/homebrew-sienna.git", branch: "main"
 

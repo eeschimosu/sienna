@@ -21,6 +21,7 @@ export default defineConfig({
 				"/reset",
 				"/api/*",
 				"/i/*",
+				"/samples/*",
 				"/openapi.json",
 				"/mcp",
 				"/llms.txt",

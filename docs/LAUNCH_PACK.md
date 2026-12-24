@@ -157,17 +157,21 @@ The installer writes only its own theme files and backs up anything already ther
 There is no dark version to download yet, only a preview on the site. Which tool should I add next?
 ```
 
-**Gallery** (5 slides, 1270 × 760 px)
+**Gallery** (5 slides, 1270 × 760 px). Drafts are in [`launch-gallery/`](launch-gallery/README.md), in upload order. Nothing has been uploaded.
 
-| # | Slide | Capture | Caption on the image |
+| # | File | Headline on the image | What it shows |
 |---|---|---|---|
-| 1 | Real desktop | Ghostty with Neovim and btop, all in Sienna. Real windows, not the website. | One palette, every tool |
-| 2 | Source to output | `palette.json` on the left; Ghostty, tmux and Xcode files on the right with `#D77757` marked | One JSON file, 30 configs |
-| 3 | Pigment Lab | Sliders set to Tuscan Clay, with `?h=-8&w=10&p=-2` visible in the address bar | Tune it, then share the link |
-| 4 | Safe install | Terminal after `sienna install all`, with a `backed up` line in view | Your files get a backup first |
-| 5 | Contrast | Code inspector open on a token, showing its ratio | Check the contrast yourself |
+| 1 | `01-one-pigment.webp` | One pigment. Thirty screens. | Showcase plate, an illustration |
+| 2 | `02-one-json-file.webp` | One JSON file, 30 configs. | `palette.json` beside the Ghostty, Neovim and Android files, `#D77757` marked |
+| 3 | `03-component-playground.webp` | Change a token. See if it still reads. | Terracotta failing AA in the playground, with the suggested fix |
+| 4 | `04-pigment-lab.webp` | Tune it, then share the link. | Pigment Lab on Tuscan Clay |
+| 5 | `05-safe-install.webp` | Your files get a backup first. | Output of `sienna install all`, with a `backed up` line |
 
-Slide 1 is also the thumbnail people see in shares, so capture it first. Avoid dark-preview screenshots: visitors will look for a dark download that does not exist.
+**Still worth capturing by hand:** a real desktop with Ghostty, Neovim and btop in Sienna. If you have it, use it as slide 1. The current slide 1 is an illustration, and no slide shows a real terminal window.
+
+**Film:** `app/public/samples/demo.mp4`, 15 seconds. Product Hunt takes video as a YouTube link, so a person has to upload it there first.
+
+Slide 1 is also the thumbnail people see in shares, so choose it first. Avoid dark-preview screenshots: visitors will look for a dark download that does not exist.
 
 ---
 

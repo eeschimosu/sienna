@@ -38,6 +38,7 @@ self.addEventListener("fetch", (event) => {
   if (
     url.pathname.startsWith("/api/") ||
     url.pathname.startsWith("/i/") ||
+    url.pathname.startsWith("/samples/") || // video is fetched in ranges, and a 206 cannot be cached
     url.pathname === "/try" ||
     url.pathname === "/reset" ||
     url.pathname.startsWith("/.well-known/") ||

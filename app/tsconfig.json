@@ -18,5 +18,5 @@
     "noFallthroughCasesInSwitch": true,
     "types": ["vite/client", "@cloudflare/workers-types"]
   },
-  "include": ["src", "worker", "tests"]
+  "include": ["src", "worker", "tests", "media"]
 }

@@ -284,7 +284,13 @@ const DEMOS: Record<ComponentId, (props: DemoProps) => React.ReactNode> = {
   tabs: TabsDemo,
 };
 
-function PreviewPane({ title, p, config }: { title: string; p: CanonicalPalette; config: PlaygroundConfig }) {
+interface SpecimenProps {
+  p: CanonicalPalette;
+  config: PlaygroundConfig;
+}
+
+/** One live component on its panel. The launch film in media/ renders this too, so the two cannot drift. */
+export function Specimen({ p, config }: SpecimenProps) {
   const s = resolveStyle(config, p);
   const Demo = DEMOS[config.component];
   const btn: React.CSSProperties = {
@@ -293,6 +299,24 @@ function PreviewPane({ title, p, config }: { title: string; p: CanonicalPalette;
     border: "1px solid transparent",
     fontWeight: 600,
   };
+  return (
+    <div
+      className="w-full border"
+      style={{
+        padding: s.x + 6,
+        borderRadius: s.radius,
+        borderColor: s.rule,
+        backgroundColor: s.panel,
+        color: s.ink,
+      }}
+    >
+      <Demo s={s} p={p} btn={btn} />
+    </div>
+  );
+}
+
+export function PreviewPane({ title, p, config }: SpecimenProps & { title: string }) {
+  const s = resolveStyle(config, p);
   return (
     <div
       role="group"
@@ -304,18 +328,7 @@ function PreviewPane({ title, p, config }: { title: string; p: CanonicalPalette;
     >
       <h3 className="font-semibold">{title}</h3>
       <div className="flex flex-1 items-center py-5 md:min-h-[230px]">
-        <div
-          className="w-full border"
-          style={{
-            padding: s.x + 6,
-            borderRadius: s.radius,
-            borderColor: s.rule,
-            backgroundColor: s.panel,
-            color: s.ink,
-          }}
-        >
-          <Demo s={s} p={p} btn={btn} />
-        </div>
+        <Specimen p={p} config={config} />
       </div>
       <dl className="border-t" style={{ borderColor: p.surfaces.border }}>
         {auditStyle(s).map((row) => (
@@ -592,6 +605,25 @@ export function ComponentPlayground({ palette, light, dark, controls, onNotify }
         <p className="mt-3 type-sm" style={{ color: "var(--sienna-fg-muted)" }}>
           {SITE_CONTENT.playground.note}
         </p>
+
+        <figure className="mt-12">
+          <video
+            className="block aspect-video w-full rounded-[20px] border"
+            style={{ borderColor: palette.surfaces.border, backgroundColor: light.surfaces.bg }}
+            controls
+            playsInline
+            preload="none"
+            poster={SITE_CONTENT.playground.film.poster}
+            width={1920}
+            height={1080}
+            aria-label={SITE_CONTENT.playground.film.label}
+          >
+            <source src={SITE_CONTENT.playground.film.src} type="video/mp4" />
+          </video>
+          <figcaption className="mt-3 type-sm" style={{ color: "var(--sienna-fg-muted)" }}>
+            {SITE_CONTENT.playground.film.caption}
+          </figcaption>
+        </figure>
       </div>
     </section>
   );

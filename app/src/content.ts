@@ -33,6 +33,13 @@ export const SITE_CONTENT = {
     subline:
       "Pick a component, change which token drives each part, and check its contrast in both lights. Then copy the code.",
     note: "The CSS uses variables from the Sienna Light sienna.css export. Sienna Dark is a preview on this site.",
+    film: {
+      src: "/samples/demo.mp4",
+      poster: "/samples/demo-poster.webp",
+      caption: "The playground in 15 seconds. Music only, no narration.",
+      label:
+        "Playground tour, 15 seconds, no narration. A terracotta dot becomes a Save button, its accent token changes until contrast fails and is fixed, then the other components appear in light and dark.",
+    },
   },
   integrations: {
     headingPrefix: "Every config from one ",

@@ -15,6 +15,7 @@ import {
   clampControls,
   handleMcpJsonRpc,
 } from "./agent";
+import { serveRange } from "./range";
 import { buildReset, buildTryOn } from "./tryon";
 
 interface Env {
@@ -399,6 +400,19 @@ api.all("/mcp", (c) => {
 api.all("/api/*", (c) => c.json({ error: "Not Found" }, 404));
 api.all("/i/*", (c) => c.json({ error: "Not Found" }, 404));
 api.all("/.well-known/*", (c) => c.json({ error: "Not Found" }, 404));
+
+// Static assets ignore Range, and Safari will not play a video without a 206, so slice it here
+api.get("/samples/:file", async (c) => {
+  if (!c.env?.ASSETS) return c.json({ error: "Not Found" }, 404);
+  const headers = new Headers(c.req.raw.headers);
+  headers.delete("Range");
+  const asset = await c.env.ASSETS.fetch(new Request(c.req.url, { headers }));
+  // A missing file comes back as the SPA's HTML
+  if ((asset.headers.get("content-type") ?? "").includes("text/html")) {
+    return c.json({ error: "Not Found" }, 404);
+  }
+  return serveRange(asset, c.req.header("Range"), c.req.header("If-Range"));
+});
 
 // Serve /privacy with accurate canonical, title, and OpenGraph URL metadata
 api.get("/privacy", async (c) => {

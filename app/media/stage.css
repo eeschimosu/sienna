@@ -1,0 +1,38 @@
+/* Shared by the film and the gallery slides. Sizes are in output pixels. */
+*,
+*::before,
+*::after {
+  transition: none !important;
+  animation: none !important;
+}
+.film { position: relative; width: 1920px; height: 1080px; overflow: hidden; line-height: 1.55; }
+.layer { position: absolute; inset: 0; overflow: hidden; }
+.headline { position: absolute; left: 140px; top: 290px; margin: 0; font-size: 108px; font-weight: 700; line-height: 1; letter-spacing: -0.035em; word-spacing: 0; }
+.headline .line { display: block; white-space: pre; }
+/* Padding keeps descenders and the italic overhang inside the mask */
+.headline .mask { display: inline-block; overflow: hidden; padding: 0.06em 0.08em 0.24em; margin: -0.06em -0.08em -0.16em; vertical-align: top; }
+.headline .word { display: inline-block; white-space: pre; }
+.headline .type-serif-word { font-size: 1.06em; line-height: 0.94; }
+.headline.opening { left: 330px; top: 330px; font-size: 200px; }
+.headline.high { top: 200px; }
+.headline.centered { left: 0; right: 0; top: 118px; text-align: center; }
+.headline.wordmark { left: 0; right: 0; top: 116px; text-align: center; font-size: 230px; font-weight: 800; }
+.strip { position: absolute; left: 0; top: 0; width: 460px; display: flex; flex-direction: column; gap: 36px; transform-origin: 0 0; font-size: 14px; }
+.strip > .pane { margin-bottom: 60px; }
+.pane { overflow: hidden; border: 1px solid; border-radius: 20px; box-shadow: var(--sienna-lift); }
+.status { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 12px 24px; border-top: 1px solid; white-space: nowrap; }
+.fix { display: inline-flex; align-items: center; height: 36px; padding: 0 16px; border-radius: 99px; font-weight: 600; }
+.lone { position: absolute; left: 0; top: 0; width: 460px; transform-origin: 0 0; font-size: 14px; }
+.swatches { position: absolute; left: 140px; top: 590px; }
+.swatches i, .swatches b { position: absolute; top: 0; width: 72px; height: 72px; border-radius: 50%; }
+.swatches b { top: -12px; margin-left: -12px; width: 96px; height: 96px; border: 5px solid; }
+.swatches code { position: absolute; top: 120px; font-size: 34px; font-weight: 500; white-space: nowrap; }
+.reel-list { position: absolute; left: 140px; top: 480px; font-size: 48px; line-height: 70px; letter-spacing: -0.02em; }
+.reel-list code { display: block; margin-top: 30px; font-size: 32px; letter-spacing: 0; color: #2c2c2c; }
+.side { position: absolute; bottom: 90px; margin: 0; font-size: 34px; font-weight: 500; }
+.divider { position: absolute; top: 0; bottom: 0; width: 6px; margin-left: -3px; }
+.dot { position: absolute; }
+.cursor { position: absolute; left: -10px; top: -6px; width: 62px; height: 62px; filter: drop-shadow(0 6px 8px rgb(96 48 24 / 0.3)); }
+.plate { position: absolute; left: 0; bottom: 0; width: 1920px; max-width: none; height: 720px; transform-origin: 60% 100%; mask-image: linear-gradient(to bottom, transparent, black 38%); }
+.end-line { position: absolute; left: 0; right: 0; top: 372px; margin: 0; text-align: center; font-size: 46px; font-weight: 600; letter-spacing: -0.02em; }
+.end-line span { display: block; margin-top: 2px; font-size: 32px; font-weight: 500; color: #5C564F; }

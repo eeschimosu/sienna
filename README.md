@@ -114,7 +114,7 @@ sienna uninstall all                   # restores backups and preserves user-mod
 - **Light-mode default + Dark preview**: Opens in Sienna Light regardless of OS setting, with a header Light/Dark toggle and a draggable *"Same pigment, two lights"* comparison divider. (All 30 shipped downloads remain Sienna Light.)
 - **Live Workbench**: Interactive Ghostty shell, syntax Token Inspector with live WCAG contrast readouts, animated `btop` & `lazygit` panes.
 - **Pigment Lab**: Tune terracotta hue, saturation, and parchment brightness (`?h=&w=&p=`) — updates every preview and 25 of the 30 edge exports in real time (three follow your terminal, two stay canonical).
-- **Component playground**: Rebind the tokens behind buttons, a field, a notice, a card and tabs, compare Light and Dark side by side with live WCAG ratios, then copy the CSS and HTML.
+- **Component playground**: Rebind the tokens behind buttons, a field, a notice, a card and tabs, compare Light and Dark side by side with live WCAG ratios, then copy the CSS and HTML. [Watch the 15 second film](app/public/samples/demo.mp4).
 - **Edge API & Agent-Ready Discovery**:
   - `GET /api/palette` — canonical or tuned palette + WCAG contrast ratios
   - `GET /api/integrations` — filterable 30-target catalog

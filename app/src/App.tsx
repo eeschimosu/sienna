@@ -19,8 +19,9 @@ import { onScrollY, scrollToTarget, startScroll, watchReveals } from "./lib/engi
 import { applyMode, readInitialMode, switchMode } from "./lib/theme";
 import { copyToClipboard, getRuntimePlatform, pulseHaptic } from "./lib/native";
 
+const loadIntegrationExplorer = () => import("./components/IntegrationExplorer");
 const IntegrationExplorer = lazy(() =>
-  import("./components/IntegrationExplorer").then((m) => ({ default: m.IntegrationExplorer }))
+  loadIntegrationExplorer().then((m) => ({ default: m.IntegrationExplorer }))
 );
 const PrivacyPage = lazy(() =>
   import("./components/PrivacyPage").then((m) => ({ default: m.PrivacyPage }))
@@ -238,7 +239,11 @@ export default function App() {
     if (route !== "home") {
       navigate("/");
       if (href !== "#top") {
-        window.setTimeout(() => focusAndScroll(href), 90);
+        void loadIntegrationExplorer().finally(() => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => focusAndScroll(href));
+          });
+        });
       }
       return;
     }
@@ -378,7 +383,7 @@ export default function App() {
                 <section
                   id="integrations"
                   tabIndex={-1}
-                  className="w-full py-20 scroll-mt-20"
+                  className="min-h-[840px] w-full py-20 scroll-mt-20"
                   style={{ backgroundColor: stoneSurface }}
                 />
               }

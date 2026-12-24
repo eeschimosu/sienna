@@ -211,6 +211,22 @@ describe("Hono 4 Cloudflare Worker API", () => {
     const sitemapXml = await flippedSitemap.text();
     expect(sitemapXml).toContain("https://siennatheme.com/llms.txt");
     expect(sitemapXml).toContain("https://siennatheme.com/privacy");
+    expect(sitemapXml).toContain("https://siennatheme.com/terms");
+  });
+
+  it("serves /privacy and /terms from the app shell", async () => {
+    const asked: string[] = [];
+    const ASSETS = {
+      fetch: async (input: Request | URL | string) => {
+        asked.push(new URL(input instanceof Request ? input.url : input).pathname);
+        return new Response("<!doctype html>", { headers: { "Content-Type": "text/html" } });
+      },
+    };
+    for (const path of ["/privacy", "/terms"]) {
+      const res = await api.request(path, {}, { ASSETS });
+      expect(res.status).toBe(200);
+    }
+    expect(asked).toEqual(["/", "/"]);
   });
 
   it("returns 404 JSON + HSTS/CSP/nosniff/DENY headers for unknown /api/* and /i/* paths", async () => {

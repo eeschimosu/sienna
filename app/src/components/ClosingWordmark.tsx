@@ -1,15 +1,16 @@
 import { useEffect, useRef } from "react";
 import { ArrowUpRight, Star } from "lucide-react";
 import { SITE_CONTENT } from "../content";
+import type { LegalDoc } from "./LegalPage";
 import { getStoneSurface, type CanonicalPalette } from "../lib/color";
 
 interface ClosingWordmarkProps {
   palette: CanonicalPalette;
   platform: string;
-  onOpenPrivacy?: () => void;
+  onOpenLegal?: (doc: LegalDoc) => void;
 }
 
-export function ClosingWordmark({ palette, platform, onOpenPrivacy }: ClosingWordmarkProps) {
+export function ClosingWordmark({ palette, platform, onOpenLegal }: ClosingWordmarkProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const wordmarkRef = useRef<HTMLSpanElement | null>(null);
   const stoneSurface = getStoneSurface(palette);
@@ -144,18 +145,21 @@ export function ClosingWordmark({ palette, platform, onOpenPrivacy }: ClosingWor
             >
               MCP
             </a>
-            <a
-              href="/privacy"
-              onClick={(e) => {
-                if (!onOpenPrivacy) return;
-                e.preventDefault();
-                onOpenPrivacy();
-              }}
-              className="py-2 underline decoration-dotted underline-offset-4"
-              style={{ color: palette.surfaces.fg }}
-            >
-              PRIVACY
-            </a>
+            {(["privacy", "terms"] as const).map((doc) => (
+              <a
+                key={doc}
+                href={`/${doc}`}
+                onClick={(e) => {
+                  if (!onOpenLegal) return;
+                  e.preventDefault();
+                  onOpenLegal(doc);
+                }}
+                className="py-2 underline decoration-dotted underline-offset-4"
+                style={{ color: palette.surfaces.fg }}
+              >
+                {doc.toUpperCase()}
+              </a>
+            ))}
           </div>
         </div>
       </div>

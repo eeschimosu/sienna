@@ -26,9 +26,11 @@ const loadIntegrationExplorer = () => import("./components/IntegrationExplorer")
 const IntegrationExplorer = lazy(() =>
   loadIntegrationExplorer().then((m) => ({ default: m.IntegrationExplorer }))
 );
-const PrivacyPage = lazy(() =>
-  import("./components/PrivacyPage").then((m) => ({ default: m.PrivacyPage }))
+const LegalPage = lazy(() =>
+  import("./components/LegalPage").then((m) => ({ default: m.LegalPage }))
 );
+
+type Route = "home" | "privacy" | "terms";
 
 const NAV_LINKS = [
   { href: "#workbench", label: "Workbench", icon: Terminal },
@@ -60,13 +62,14 @@ function readInitialControls(): PigmentControls {
   };
 }
 
-function readInitialRoute(): "home" | "privacy" {
+function readInitialRoute(): Route {
   if (typeof window === "undefined") return "home";
-  return window.location.pathname.replace(/\/+$/, "") === "/privacy" ? "privacy" : "home";
+  const path = window.location.pathname.replace(/\/+$/, "");
+  return path === "/privacy" ? "privacy" : path === "/terms" ? "terms" : "home";
 }
 
 export default function App() {
-  const [route, setRoute] = useState<"home" | "privacy">(readInitialRoute);
+  const [route, setRoute] = useState<Route>(readInitialRoute);
   const [controls, setControls] = useState<PigmentControls>(readInitialControls);
   const [mode, setMode] = useState<ThemeMode>(readInitialMode);
   const [scrolled, setScrolled] = useState(false);
@@ -263,11 +266,13 @@ export default function App() {
     document.title =
       route === "privacy"
         ? "Privacy Policy — Sienna Studio"
-        : "Sienna — One pigment. Thirty screens.";
+        : route === "terms"
+          ? "Terms of Use — Sienna Studio"
+          : "Sienna — One pigment. Thirty screens.";
   }, [route]);
 
-  const navigate = (path: "/" | "/privacy") => {
-    const nextRoute = path === "/privacy" ? "privacy" : "home";
+  const navigate = (nextRoute: Route) => {
+    const path = nextRoute === "home" ? "/" : `/${nextRoute}`;
     const nextUrl = `${path}${window.location.search}`;
     if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
       window.history.pushState({}, "", nextUrl);
@@ -293,7 +298,7 @@ export default function App() {
     if (!href.startsWith("#")) return;
     e.preventDefault();
     if (route !== "home") {
-      navigate("/");
+      navigate("home");
       if (href !== "#top") {
         void loadIntegrationExplorer().finally(() => {
           requestAnimationFrame(() => {
@@ -396,9 +401,9 @@ export default function App() {
 
       {/* Alternating grounds: Paper (Hero + Workbench) -> Stone (Two lights) -> Paper (Pigment) -> Plate -> Paper (Components) -> Stone (Integrations) -> Paper (Deploy) -> Stone (Wordmark) */}
       <main id="top" tabIndex={-1} className="outline-none">
-        {route === "privacy" ? (
+        {route !== "home" ? (
           <Suspense fallback={<div className="min-h-[60vh]" />}>
-            <PrivacyPage palette={palette} onBack={() => navigate("/")} />
+            <LegalPage doc={route} palette={palette} onBack={() => navigate("home")} />
           </Suspense>
         ) : (
           <>
@@ -471,7 +476,7 @@ export default function App() {
       <ClosingWordmark
         palette={palette}
         platform={platform}
-        onOpenPrivacy={() => navigate("/privacy")}
+        onOpenLegal={navigate}
       />
 
       {/* Opaque thumb-friendly mobile & tablet bottom dock (< lg) */}

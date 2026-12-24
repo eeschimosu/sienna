@@ -324,6 +324,11 @@ api.get("/sitemap.xml", (c) => {
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>${origin}/terms</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>${origin}/llms.txt</loc>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
@@ -407,40 +412,34 @@ api.get("/samples/:file", async (c) => {
   const headers = new Headers(c.req.raw.headers);
   headers.delete("Range");
   const asset = await c.env.ASSETS.fetch(new Request(c.req.url, { headers }));
-  // A missing file comes back as the SPA's HTML
+  // A missing file comes back as the HTML 404 page
   if ((asset.headers.get("content-type") ?? "").includes("text/html")) {
     return c.json({ error: "Not Found" }, 404);
   }
   return serveRange(asset, c.req.header("Range"), c.req.header("If-Range"));
 });
 
-// Serve /privacy with accurate canonical, title, and OpenGraph URL metadata
-api.get("/privacy", async (c) => {
-  if (!c.env.ASSETS) {
-    return c.text("Privacy Policy", 200);
-  }
-  const assetRes = await c.env.ASSETS.fetch(c.req.raw);
-  const ct = assetRes.headers.get("content-type") || "";
-  if (!ct.includes("text/html")) return assetRes;
-  const origin = getPublicOrigin(c);
-  const html = (await assetRes.text())
-    .replace(/<title>[^<]*<\/title>/, "<title>Privacy Policy — Sienna Studio</title>")
-    .replace(
-      /<link rel="canonical" href="[^"]*"\s*\/?>/,
-      `<link rel="canonical" href="${origin}/privacy" />`
-    )
-    .replace(
-      /<meta property="og:url" content="[^"]*"\s*\/?>/,
-      `<meta property="og:url" content="${origin}/privacy" />`
-    )
-    .replace(
-      /<meta property="og:title" content="[^"]*"\s*\/?>/,
-      `<meta property="og:title" content="Privacy Policy — Sienna Studio" />`
-    );
-  const headers = new Headers(assetRes.headers);
-  headers.delete("content-length");
-  return new Response(html, { status: assetRes.status, headers });
-});
+// The legal pages are client-side routes: serve the app shell with their own title, canonical, and OpenGraph URL
+for (const [path, title] of [
+  ["/privacy", "Privacy Policy — Sienna Studio"],
+  ["/terms", "Terms of Use — Sienna Studio"],
+] as const) {
+  api.get(path, async (c) => {
+    if (!c.env?.ASSETS) return c.text(title, 200);
+    const assetRes = await c.env.ASSETS.fetch(new Request(new URL("/", c.req.url), c.req.raw));
+    const ct = assetRes.headers.get("content-type") || "";
+    if (!ct.includes("text/html")) return assetRes;
+    const url = `${getPublicOrigin(c)}${path}`;
+    const html = (await assetRes.text())
+      .replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`)
+      .replace(/<link rel="canonical" href="[^"]*"\s*\/?>/, `<link rel="canonical" href="${url}" />`)
+      .replace(/<meta property="og:url" content="[^"]*"\s*\/?>/, `<meta property="og:url" content="${url}" />`)
+      .replace(/<meta property="og:title" content="[^"]*"\s*\/?>/, `<meta property="og:title" content="${title}" />`);
+    const headers = new Headers(assetRes.headers);
+    headers.delete("content-length");
+    return new Response(html, { status: assetRes.status, headers });
+  });
+}
 
 // Fallback to Cloudflare Workers static assets
 api.all("*", async (c) => {

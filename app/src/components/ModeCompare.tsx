@@ -247,21 +247,21 @@ export function ModeCompare({ palette, light, dark, onNotify }: ModeCompareProps
                         const ok = await copyToClipboard(hex);
                         onNotify(ok ? `Copied ${title} ${name.toLowerCase()} ${hex}` : "Copy failed");
                       }}
-                      className="group grid w-full cursor-pointer grid-cols-[1rem_1fr_auto_auto_1rem] items-center gap-x-2.5 rounded-md border-t px-1.5 py-2 text-left type-sm transition-colors duration-150 hover:bg-black/5 dark:hover:bg-white/5"
+                      className="group grid w-full cursor-pointer grid-cols-[1rem_1fr_auto_auto] items-center gap-x-2.5 min-[380px]:grid-cols-[1rem_1fr_auto_auto_1rem] rounded-md border-t px-1.5 py-2 text-left type-sm transition-colors duration-150 hover:bg-black/5 dark:hover:bg-white/5"
                       style={{ borderColor: p.surfaces.border, color: p.surfaces.fg }}
                     >
                       <span className="h-4 w-4 rounded-full" style={{ backgroundColor: hex }} />
                       <span className="font-medium">{name}</span>
                       <span className="font-mono-code text-[13px]">{hex}</span>
                       <span
-                        className="w-[6.9rem] text-right font-mono-code text-[13px]"
+                        className="min-w-[4.6rem] text-right min-[380px]:w-[6.9rem] font-mono-code text-[13px]"
                         style={{ color: p.surfaces.fgSecondary }}
                       >
                         {floorContrast(ratio)} {grade}
                       </span>
                       <Copy
                         aria-hidden="true"
-                        className="h-3.5 w-3.5 opacity-45 transition-opacity group-hover:opacity-100"
+                        className="hidden h-3.5 w-3.5 opacity-45 transition-opacity min-[380px]:block group-hover:opacity-100"
                         style={{ color: p.surfaces.fgSecondary }}
                       />
                     </button>

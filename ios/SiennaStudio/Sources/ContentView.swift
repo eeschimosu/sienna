@@ -157,7 +157,7 @@ struct StudioTabView: View {
                                             .foregroundStyle(store.fgMuted.swiftUIColor)
                                             .lineLimit(2)
                                     }
-                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                                     .padding(12)
                                     .background(
                                         active ? store.bg.swiftUIColor : store.bgSubtle.swiftUIColor,

@@ -16,6 +16,7 @@ import json
 import plistlib
 import re
 import struct
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -38,15 +39,22 @@ if list(THEMES.rglob("Cached Theme.pak")):
 
 PERSONAL_PATH_RE = re.compile(r"/(?:Users|home)/(?!linuxbrew(?:/|$))[A-Za-z0-9_.-]+/")
 
-for path in THEMES.rglob("*"):
-    if not path.is_file() or path.suffix in {".png", ".vsix"}:
+try:
+    tracked_files = subprocess.check_output(["git", "ls-files"], cwd=ROOT, text=True).splitlines()
+except Exception:
+    tracked_files = [str(p.relative_to(ROOT)) for p in THEMES.rglob("*") if p.is_file()]
+
+for rel in tracked_files:
+    path = ROOT / rel
+    if not path.is_file() or path.suffix in {".png", ".jpg", ".jpeg", ".webp", ".woff2", ".vsix", ".ico"}:
         continue
     text = path.read_text(encoding="utf-8", errors="ignore")
     if PERSONAL_PATH_RE.search(text):
-        fail(f"Forbidden personal home path in {path.relative_to(ROOT)}")
-    for forbidden in ["ghostty-warm", "Ghostty Warm", "vercel-status.sh"]:
-        if forbidden in text:
-            fail(f"Forbidden stale/personal string {forbidden!r} in {path.relative_to(ROOT)}")
+        fail(f"Forbidden personal home path in {rel}")
+    if rel.startswith("themes/"):
+        for forbidden in ["ghostty-warm", "Ghostty Warm", "vercel-status.sh"]:
+            if forbidden in text:
+                fail(f"Forbidden stale/personal string {forbidden!r} in {rel}")
 
 # 2. Validate iTerm2 plist ANSI colors match palette.json
 ansi_expected = {item["slot"]: item["hex"].lower() for item in PALETTE["ansi"]}
@@ -139,6 +147,27 @@ for pkg_rel in ("app/package.json", "mobile/package.json"):
     if pkg.get("version") != canonical_version:
         fail(f"{pkg_rel} version ({pkg.get('version')}) != palette.json ({canonical_version})")
 
+mobile_app_json = json.loads((ROOT / "mobile/app.json").read_text(encoding="utf-8"))
+if mobile_app_json.get("expo", {}).get("version") != canonical_version:
+    fail(f"mobile/app.json version != palette.json ({canonical_version})")
+
+index_html_text = (ROOT / "app/index.html").read_text(encoding="utf-8")
+if f'"softwareVersion": "{canonical_version}"' not in index_html_text:
+    fail(f"app/index.html softwareVersion != palette.json ({canonical_version})")
+
+pbxproj_text = (ROOT / "ios/SiennaStudio/SiennaStudio.xcodeproj/project.pbxproj").read_text(encoding="utf-8")
+if f"MARKETING_VERSION = {canonical_version};" not in pbxproj_text:
+    fail(f"project.pbxproj MARKETING_VERSION != palette.json ({canonical_version})")
+
+app_css_text = (ROOT / "app/src/index.css").read_text(encoding="utf-8")
+expected_sage_dark = PALETTE["complements"]["sageDark"]
+if f"--sienna-sage-dark: {expected_sage_dark};" not in app_css_text:
+    fail(f"app/src/index.css --sienna-sage-dark != palette.json ({expected_sage_dark})")
+
+swift_model_text = (ROOT / "ios/SiennaStudio/Sources/PaletteModel.swift").read_text(encoding="utf-8")
+if f'var sageDark: RGBColor {{ RGBColor(hex: "{expected_sage_dark}") }}' not in swift_model_text:
+    fail(f"PaletteModel.swift sageDark != palette.json ({expected_sage_dark})")
+
 app_palette_path = ROOT / "app/src/data/palette.json"
 if app_palette_path.exists():
     app_palette = json.loads(app_palette_path.read_text(encoding="utf-8"))
@@ -148,6 +177,8 @@ if app_palette_path.exists():
 # 8. Validate iOS App Store privacy manifest, encryption exemption, and opaque 1024x1024 icon
 ios_root = ROOT / "ios/SiennaStudio"
 ios_info = plistlib.loads((ios_root / "Info.plist").read_bytes())
+if ios_info.get("CFBundleShortVersionString") != canonical_version:
+    fail(f"ios/SiennaStudio/Info.plist CFBundleShortVersionString != palette.json ({canonical_version})")
 if ios_info.get("ITSAppUsesNonExemptEncryption") is not False:
     fail("ios/SiennaStudio/Info.plist must set ITSAppUsesNonExemptEncryption = false")
 

@@ -29,7 +29,7 @@ theme,palette,terminal,color,contrast,wcag,swiftui,neovim,ghostty,developer,css,
 ### Promotional Text (145 / 170 chars)
 
 ```text
-Tune warm parchment and burnt terracotta live, check WCAG contrast, and export ready-to-use configs for Ghostty, Neovim, Xcode, SwiftUI, and CSS.
+Tune warm parchment and burnt terracotta live, check WCAG contrast, and export ready-to-use configs for Ghostty, Neovim, tmux, SwiftUI, and CSS.
 ```
 
 ### Description
@@ -47,11 +47,11 @@ WHAT YOU CAN DO IN SIENNA STUDIO
 • Pigment Lab
   Shift terracotta hue, pigment saturation, and parchment brightness with tactile sliders and curated mineral presets (Burnt Sienna, Tuscan Clay, Sun-Bleached Linen, Roman Ochre).
 
-• Full Palette & ANSI 0–15 Swatches
-  Inspect every surface, accent, complement, syntax token, and terminal ANSI slot. Tap any swatch to copy its exact hex value with haptic feedback.
+• Core Palette & ANSI 0–15 Swatches
+  Inspect 16 core surface, accent, complement, and syntax swatches alongside the full ANSI 0–15 terminal palette. Tap any swatch to copy its exact hex value with haptic feedback.
 
 • Instant Export & AirDrop
-  Generate ready-to-use color configs for Ghostty, Neovim, Xcode, SwiftUI, CSS / Tailwind v4, and JSON tokens, then copy to clipboard or share directly via AirDrop and the iOS share sheet.
+  Generate ready-to-use color configs for Ghostty, iOS SwiftUI, Neovim, Android Compose, Web CSS, and tmux, then copy to clipboard or share directly via AirDrop and the iOS share sheet.
 
 • Offline & Private by Design
   No accounts, no sign-in, no tracking, no analytics, and zero network requests. Everything runs locally on your iPhone or iPad.

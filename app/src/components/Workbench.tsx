@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { Terminal, Code2, Activity, Smartphone, Play, Pause, Copy } from "lucide-react";
 import {
   contrastRatio,
+  floorContrast,
   getCompliantPillFill,
   hexToRgb,
   wcagGrade,
@@ -88,9 +88,8 @@ const CODE_SAMPLES: Record<EditorLang, { filename: string; lines: CodeToken[][] 
         { text: "  const ", role: "keyword" },
         { text: "ratio = ", role: "plain" },
         { text: "computeContrast", role: "function" },
-        { text: "(surface.background, ", role: "plain" },
-        { text: "16.5", role: "number" },
-        { text: ");", role: "plain" },
+        { text: "(surface.background, surface.ink); ", role: "plain" },
+        { text: "// 16.5:1", role: "comment" },
       ],
       [
         { text: "  return ", role: "keyword" },
@@ -356,7 +355,7 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
       out.push({
         id: nextId + 1,
         kind: "text",
-        text: `==> Tapping eeschimosu/sienna\n==> Installing sienna v${palette.version} (warm parchment + terracotta)\n🍺  /opt/homebrew/Cellar/sienna/${palette.version}: 30 integrations ready`,
+        text: `==> Tapping eeschimosu/tap\n==> Installing sienna v${palette.version} (warm parchment + terracotta)\n🍺  /opt/homebrew/Cellar/sienna/${palette.version}: 30 integrations ready`,
       });
     } else if (cmd === "help") {
       out.push({
@@ -423,15 +422,15 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
         boxShadow: "var(--sienna-lift)",
       }}
     >
-      {/* Top chrome bar with mineral window dots & segmented tab switcher */}
+      {/* Top chrome bar with mineral window dots & centered segmented tab switcher */}
       <div
-        className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:px-6"
+        className="flex flex-wrap items-center justify-between gap-3 border-b px-4 py-3 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:px-6"
         style={{
           backgroundColor: palette.surfaces.bgSubtle,
           borderColor: palette.surfaces.border,
         }}
       >
-        <div className="hidden items-center gap-2 sm:flex" aria-hidden="true">
+        <div className="hidden items-center gap-2 justify-self-start sm:flex" aria-hidden="true">
           <span className="h-3 w-3 rounded-full" style={{ backgroundColor: palette.accent.primary }} />
           <span className="h-3 w-3 rounded-full" style={{ backgroundColor: palette.complements.golden }} />
           <span className="h-3 w-3 rounded-full" style={{ backgroundColor: palette.complements.sage }} />
@@ -440,7 +439,7 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
         <div
           role="tablist"
           aria-label="Live application preview"
-          className="grid w-full grid-cols-2 rounded-[22px] border p-1 sm:inline-flex sm:w-auto sm:rounded-full"
+          className="grid w-full grid-cols-2 rounded-[22px] border p-1 sm:inline-flex sm:w-auto sm:justify-self-center sm:rounded-full"
           style={{
             backgroundColor: palette.surfaces.bg,
             borderColor: palette.surfaces.border,
@@ -454,7 +453,7 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
                 id={`workbench-tab-${id}`}
                 role="tab"
                 aria-selected={active}
-                aria-controls={`workbench-panel-${id}`}
+                aria-controls="workbench-tabpanel"
                 tabIndex={active ? 0 : -1}
                 type="button"
                 onClick={() => {
@@ -474,19 +473,12 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
                     document.getElementById(`workbench-tab-${nextTab}`)?.focus();
                   }
                 }}
-                className="relative flex cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 py-1.5 type-sm font-medium transition-colors duration-200"
+                className="relative flex cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 py-1.5 type-sm font-medium transition-colors duration-200 max-sm:min-h-11"
                 style={{
+                  backgroundColor: active ? pillFill : "transparent",
                   color: active ? palette.surfaces.bgElevated : palette.surfaces.fgSecondary,
                 }}
               >
-                {active && (
-                  <motion.span
-                    layoutId="workbench-tab-pill"
-                    transition={{ duration: 0.3, ease: [0.2, 0.7, 0.1, 1] }}
-                    className="absolute inset-0 rounded-full"
-                    style={{ backgroundColor: pillFill }}
-                  />
-                )}
                 <Icon className="relative z-10 h-4 w-4" />
                 <span className="relative z-10">{label}</span>
               </button>
@@ -494,7 +486,10 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
           })}
         </div>
 
-        <span className="hidden font-mono-code text-[13px] lg:inline" style={{ color: "var(--sienna-fg-muted)" }}>
+        <span
+          className="hidden justify-self-end font-mono-code text-[13px] lg:inline"
+          style={{ color: "var(--sienna-fg-muted)" }}
+        >
           {palette.surfaces.bg} / {palette.accent.primary}
         </span>
       </div>
@@ -522,156 +517,158 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
 
       {/* Stage body */}
       <div
-        id={`workbench-panel-${tab}`}
+        id="workbench-tabpanel"
         role="tabpanel"
         aria-labelledby={`workbench-tab-${tab}`}
         className="min-h-[410px] p-4 sm:p-6"
         style={{ backgroundColor: palette.surfaces.bg }}
       >
-        <AnimatePresence mode="wait">
-          {tab === "ghostty" && (
-            <motion.div
-              key="ghostty"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="flex h-full flex-col justify-between gap-4"
+        {tab === "ghostty" && (
+          <div key="ghostty" className="sienna-tab-enter flex h-full flex-col justify-between gap-4">
+            <div
+              ref={termBoxRef}
+              data-lenis-prevent=""
+              role="log"
+              aria-live="polite"
+              aria-label="Ghostty terminal output"
+              tabIndex={0}
+              className="font-mono-code max-h-[300px] space-y-3 overflow-y-auto pr-1 type-sm max-sm:max-h-none"
             >
-              <div ref={termBoxRef} className="font-mono-code max-h-[300px] space-y-3 overflow-y-auto pr-1 type-sm">
-                {termLines.map((line) => (
-                  <div key={line.id}>
-                    {line.kind === "cmd" && (
-                      <div className="flex items-center gap-2">
-                        <span style={{ color: palette.accent.dark }} className="font-semibold">
-                          ~/sienna
-                        </span>
-                        <span style={{ color: palette.complements.sageDark }}>main</span>
-                        <span style={{ color: "var(--sienna-fg-muted)" }}>$</span>
-                        <span style={{ color: palette.surfaces.fg }}>{line.text}</span>
-                      </div>
-                    )}
-                    {line.kind === "text" && (
-                      <pre
-                        className="mt-1 whitespace-pre-wrap leading-relaxed"
-                        style={{ color: palette.surfaces.fgSecondary }}
-                      >
-                        {line.text}
-                      </pre>
-                    )}
-                    {line.kind === "palette" && (
-                      <div className="mt-2 grid grid-cols-4 gap-1.5 sm:gap-2 lg:grid-cols-8">
-                        {palette.ansi.map((slot) => (
-                          <button
-                            key={slot.slot}
-                            type="button"
-                            onClick={async () => {
-                              await copyToClipboard(slot.hex);
-                              onNotify(`Copied ANSI ${slot.slot} (${slot.name}) ${slot.hex}`);
-                            }}
-                            aria-label={`Copy ANSI ${slot.slot} ${slot.name} ${slot.hex}`}
-                            className="flex min-w-0 cursor-pointer flex-col items-start rounded-md border p-1.5 text-left transition-opacity duration-150 hover:opacity-75"
+              {termLines.map((line) => (
+                <div key={line.id}>
+                  {line.kind === "cmd" && (
+                    <div className="flex items-center gap-2">
+                      <span style={{ color: palette.accent.dark }} className="font-semibold">
+                        ~/sienna
+                      </span>
+                      <span style={{ color: "var(--sienna-fg-muted)" }}>main</span>
+                      <span style={{ color: "var(--sienna-fg-muted)" }}>$</span>
+                      <span style={{ color: palette.surfaces.fg }}>{line.text}</span>
+                    </div>
+                  )}
+                  {line.kind === "text" && (
+                    <pre
+                      className="mt-1 whitespace-pre-wrap leading-relaxed"
+                      style={{ color: palette.surfaces.fgSecondary }}
+                    >
+                      {line.text}
+                    </pre>
+                  )}
+                  {line.kind === "palette" && (
+                    <div className="mt-2 grid grid-cols-8 gap-1.5 sm:grid-cols-4 sm:gap-2 lg:grid-cols-8">
+                      {palette.ansi.map((slot) => (
+                        <button
+                          key={slot.slot}
+                          type="button"
+                          onClick={async () => {
+                            const ok = await copyToClipboard(slot.hex);
+                            onNotify(
+                              ok
+                                ? `Copied ANSI ${slot.slot} (${slot.name}) ${slot.hex}`
+                                : "Copy failed"
+                            );
+                          }}
+                          aria-label={`Copy ANSI ${slot.slot} ${slot.name} ${slot.hex}`}
+                          className="flex min-w-0 cursor-pointer flex-col items-start rounded-md border p-1 text-left transition-opacity duration-150 hover:opacity-75 sm:p-1.5"
+                          style={{
+                            borderColor: palette.surfaces.border,
+                            backgroundColor: palette.surfaces.bgSubtle,
+                          }}
+                        >
+                          <span
+                            className="h-6 w-full rounded-sm border sm:h-5"
                             style={{
+                              backgroundColor: slot.hex,
                               borderColor: palette.surfaces.border,
-                              backgroundColor: palette.surfaces.bgSubtle,
                             }}
-                          >
-                            <span
-                              className="h-5 w-full rounded-sm border"
-                              style={{
-                                backgroundColor: slot.hex,
-                                borderColor: palette.surfaces.border,
-                              }}
-                            />
-                            <span className="mt-1.5 flex w-full items-baseline justify-center gap-1 text-[12px] sm:justify-between sm:text-[13px]">
-                              <span className="hidden sm:inline" style={{ color: "var(--sienna-fg-muted)" }}>
-                                {slot.slot}
-                              </span>
-                              <span style={{ color: palette.surfaces.fg }}>{slot.hex}</span>
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                    {line.kind === "fastfetch" && (
-                      <div className="mt-2 grid gap-4 sm:grid-cols-[auto_1fr]">
-                        <pre style={{ color: palette.accent.primary }} className="leading-tight">
+                          />
+                          <span className="mt-1.5 hidden w-full items-baseline justify-between gap-1 text-[13px] sm:flex">
+                            <span style={{ color: "var(--sienna-fg-muted)" }}>{slot.slot}</span>
+                            <span style={{ color: palette.surfaces.fg }}>{slot.hex}</span>
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {line.kind === "fastfetch" && (
+                    <div className="mt-2 grid gap-4 sm:grid-cols-[auto_1fr]">
+                      <pre style={{ color: palette.accent.dark }} className="leading-tight">
 {`   ▄████████
   ███▀▀▀▀▀▀▀
   ▀█████████▄
      ▀▀▀▀▀███
   ▄████████▀`}
-                        </pre>
-                        <div className="space-y-0.5" style={{ color: palette.surfaces.fg }}>
-                          <div>
-                            <span style={{ color: palette.accent.primary }} className="font-semibold">
-                              Theme
-                            </span>{" "}
-                            Sienna v{palette.version} ({mode === "dark" ? "dark preview" : "warm parchment"})
-                          </div>
-                          <div>
-                            <span style={{ color: palette.accent.primary }} className="font-semibold">
-                              Surfaces
-                            </span>{" "}
-                            {palette.surfaces.bg} / {palette.surfaces.selection}
-                          </div>
-                          <div>
-                            <span style={{ color: palette.accent.primary }} className="font-semibold">
-                              Accent
-                            </span>{" "}
-                            {palette.accent.primary} terracotta
-                          </div>
-                          <div>
-                            <span style={{ color: palette.accent.primary }} className="font-semibold">
-                              Targets
-                            </span>{" "}
-                            macOS, Linux, Web PWA, iOS, Android
-                          </div>
+                      </pre>
+                      <div className="space-y-0.5" style={{ color: palette.surfaces.fg }}>
+                        <div>
+                          <span style={{ color: palette.accent.dark }} className="font-semibold">
+                            Theme
+                          </span>{" "}
+                          Sienna v{palette.version} ({mode === "dark" ? "dark preview" : "warm parchment"})
+                        </div>
+                        <div>
+                          <span style={{ color: palette.accent.dark }} className="font-semibold">
+                            Surfaces
+                          </span>{" "}
+                          {palette.surfaces.bg} / {palette.surfaces.selection}
+                        </div>
+                        <div>
+                          <span style={{ color: palette.accent.dark }} className="font-semibold">
+                            Accent
+                          </span>{" "}
+                          {palette.accent.primary} terracotta
+                        </div>
+                        <div>
+                          <span style={{ color: palette.accent.dark }} className="font-semibold">
+                            Targets
+                          </span>{" "}
+                          macOS, Linux, Web PWA, iOS, Android
                         </div>
                       </div>
-                    )}
-                    {line.kind === "git" && (
-                      <div className="mt-1 space-y-0.5">
-                        <div style={{ color: palette.surfaces.fg }}>
-                          On branch <span style={{ color: palette.accent.primary }}>main</span>
-                        </div>
-                        <div style={{ color: palette.syntax.string }}>
-                          modified: palette.json (single source of truth)
-                        </div>
-                        <div style={{ color: palette.syntax.info }}>
-                          generated: 30 integrations across desktop, web, and mobile
-                        </div>
+                    </div>
+                  )}
+                  {line.kind === "git" && (
+                    <div className="mt-1 space-y-0.5">
+                      <div style={{ color: palette.surfaces.fg }}>
+                        On branch <span style={{ color: palette.accent.dark }} className="font-semibold">main</span>
                       </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+                      <div style={{ color: palette.syntax.string }}>
+                        modified: palette.json (single source of truth)
+                      </div>
+                      <div style={{ color: palette.syntax.info }}>
+                        generated: 30 integrations across desktop, web, and mobile
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
 
-              {/* Interactive shell prompt */}
-              <div className="space-y-3 border-t pt-3" style={{ borderColor: palette.surfaces.border }}>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    runCommand(cmdInput);
+            {/* Interactive shell prompt */}
+            <div className="space-y-3 border-t pt-3" style={{ borderColor: palette.surfaces.border }}>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  runCommand(cmdInput);
+                }}
+                className="font-mono-code flex items-center gap-2 rounded-md px-1 py-0.5 type-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--sienna-accent-dark)]"
+              >
+                <span style={{ color: palette.accent.dark }} className="font-semibold">
+                  ~/sienna
+                </span>
+                <span style={{ color: "var(--sienna-fg-muted)" }}>$</span>
+                <input
+                  value={cmdInput}
+                  onChange={(e) => setCmdInput(e.target.value)}
+                  placeholder="Type a command (try fastfetch, sienna list, git status)..."
+                  aria-label="Interactive Ghostty terminal input"
+                  className="w-full bg-transparent outline-none placeholder:text-[var(--sienna-fg-muted)] max-sm:text-base"
+                  style={{
+                    color: palette.surfaces.fg,
+                    caretColor: palette.accent.cursor,
                   }}
-                  className="font-mono-code flex items-center gap-2 type-sm"
-                >
-                  <span style={{ color: palette.accent.dark }} className="font-semibold">
-                    ~/sienna
-                  </span>
-                  <span style={{ color: "var(--sienna-fg-muted)" }}>$</span>
-                  <input
-                    value={cmdInput}
-                    onChange={(e) => setCmdInput(e.target.value)}
-                    placeholder="Type a command (try fastfetch, sienna list, git status)..."
-                    aria-label="Interactive Ghostty terminal input"
-                    className="w-full bg-transparent outline-none"
-                    style={{
-                      color: palette.surfaces.fg,
-                      caretColor: palette.accent.cursor,
-                    }}
-                  />
-                </form>
+                />
+              </form>
 
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="type-sm" style={{ color: "var(--sienna-fg-muted)" }}>
@@ -694,18 +691,11 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
                   ))}
                 </div>
               </div>
-            </motion.div>
+            </div>
           )}
 
           {tab === "editor" && (
-            <motion.div
-              key="editor"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="grid gap-6 lg:grid-cols-[1fr_290px]"
-            >
+            <div key="editor" className="sienna-tab-enter grid gap-6 lg:grid-cols-[1fr_290px]">
               <div className="min-w-0">
                 <div
                   role="tablist"
@@ -772,17 +762,9 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
                         {tokens.map((tok, tIdx) => (
                           <span
                             key={tIdx}
-                            tabIndex={tok.role !== "plain" ? 0 : undefined}
                             onMouseEnter={() => setInspectedRole(tok.role)}
-                            onFocus={() => setInspectedRole(tok.role)}
                             onClick={() => setInspectedRole(tok.role)}
-                            onKeyDown={(e) => {
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                setInspectedRole(tok.role);
-                              }
-                            }}
-                            className="cursor-pointer rounded-sm outline-none focus-visible:ring-1 transition-colors duration-150"
+                            className="cursor-pointer rounded-sm transition-colors duration-150"
                             style={{
                               color: roleColorMap[tok.role].hex,
                               fontStyle: tok.role === "comment" ? "italic" : "normal",
@@ -814,11 +796,38 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
                     Token inspector
                   </p>
                   <p className="mt-1 type-sm" style={{ color: "var(--sienna-fg-muted)" }}>
-                    Hover or tap any syntax token to measure its contrast on the page.
+                    Pick a syntax role or hover code to measure its contrast on the page ground.
                   </p>
 
+                  <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label="Syntax token roles">
+                    {(["keyword", "type", "string", "function", "number", "comment", "plain"] as const).map((r) => {
+                      const active = inspectedRole === r;
+                      return (
+                        <button
+                          key={r}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setInspectedRole(r)}
+                          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-medium capitalize transition-colors"
+                          style={{
+                            borderColor: active ? palette.accent.dark : palette.surfaces.border,
+                            backgroundColor: active ? palette.surfaces.bg : "transparent",
+                            color: palette.surfaces.fg,
+                          }}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{ backgroundColor: roleColorMap[r].hex }}
+                          />
+                          {r === "plain" ? "Ink" : r}
+                        </button>
+                      );
+                    })}
+                  </div>
+
                   <div
-                    className="mt-5 h-16 w-full rounded-[6px] border"
+                    className="mt-4 h-14 w-full rounded-[6px] border"
                     style={{
                       backgroundColor: inspectedMeta.hex,
                       borderColor: palette.surfaces.border,
@@ -850,7 +859,7 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
                         className="font-mono-code whitespace-nowrap text-right font-semibold"
                         style={{ color: palette.surfaces.fg }}
                       >
-                        {inspectedRatio.toFixed(2)}:1 · {wcagGrade(inspectedRatio)}
+                        {floorContrast(inspectedRatio)}:1 · {wcagGrade(inspectedRatio) === "Low" ? "Fail" : wcagGrade(inspectedRatio)}
                       </dd>
                     </div>
                   </dl>
@@ -860,18 +869,11 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
                   {CODE_SAMPLES[lang].filename}
                 </div>
               </div>
-            </motion.div>
+            </div>
           )}
 
           {tab === "tui" && (
-            <motion.div
-              key="tui"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="grid gap-5 lg:grid-cols-2"
-            >
+            <div key="tui" className="sienna-tab-enter grid gap-5 lg:grid-cols-2">
               {/* btop live meters */}
               <div
                 className="font-mono-code min-w-0 rounded-[4px] border p-4 type-sm"
@@ -970,6 +972,7 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
                       <button
                         key={c.hash}
                         type="button"
+                        aria-pressed={selectedCommit === idx}
                         onClick={() => setSelectedCommit(idx)}
                         className="flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors duration-150"
                         style={{
@@ -1009,18 +1012,11 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
                   ))}
                 </div>
               </div>
-            </motion.div>
+            </div>
           )}
 
           {tab === "mobile" && (
-            <motion.div
-              key="mobile"
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="grid gap-6 md:grid-cols-2"
-            >
+            <div key="mobile" className="sienna-tab-enter grid gap-6 md:grid-cols-2">
               {/* iOS SwiftUI Preview */}
               <div
                 className="mx-auto flex w-full max-w-[320px] flex-col rounded-[2rem] border-2 p-4 shadow-sm"
@@ -1133,7 +1129,11 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
                     SiennaColorScheme
                   </p>
                   <p className="mt-1 type-sm" style={{ color: "var(--sienna-fg-muted)" }}>
-                    Tap a Material 3 navigation item to test surface contrast.
+                    Active chip contrast ({androidChip}):{" "}
+                    <span className="font-mono-code font-semibold" style={{ color: palette.surfaces.fg }}>
+                      {floorContrast(contrastRatio(palette.surfaces.fg, palette.accent.light))}:1{" "}
+                      {wcagGrade(contrastRatio(palette.surfaces.fg, palette.accent.light))}
+                    </span>
                   </p>
 
                   <div className="mt-3 grid grid-cols-3 gap-1.5">
@@ -1143,6 +1143,7 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
                         <button
                           key={item}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => {
                             pulseHaptic(8);
                             setAndroidChip(item);
@@ -1166,8 +1167,8 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
                   type="button"
                   onClick={async () => {
                     const kotlinSnippet = `${mode === "dark" ? "// Sienna Dark, site preview\n" : ""}val SiennaPrimary = Color(0xFF${palette.accent.primary.slice(1)})\nval SiennaBackground = Color(0xFF${palette.surfaces.bg.slice(1)})`;
-                    await copyToClipboard(kotlinSnippet);
-                    onNotify(`Copied Compose primary (${palette.accent.primary})`);
+                    const ok = await copyToClipboard(kotlinSnippet);
+                    onNotify(ok ? `Copied Compose primary (${palette.accent.primary})` : "Copy failed");
                   }}
                   className="mt-4 flex w-full cursor-pointer items-center justify-between rounded-full px-4 py-2.5 text-left transition-colors duration-200"
                   style={{ backgroundColor: palette.surfaces.selection }}
@@ -1178,9 +1179,8 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
                   <Copy className="h-4 w-4 shrink-0" style={{ color: "var(--sienna-fg-muted)" }} />
                 </button>
               </div>
-            </motion.div>
+            </div>
           )}
-        </AnimatePresence>
       </div>
     </div>
   );

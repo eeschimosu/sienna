@@ -23,7 +23,8 @@ export function DeployStrip({ palette, onNotify }: DeployStripProps) {
   return (
     <section
       id="deploy"
-      className="w-full py-14 sm:py-20"
+      tabIndex={-1}
+      className="w-full py-14 scroll-mt-20 outline-none sm:py-20"
       style={{ backgroundColor: palette.surfaces.bg }}
     >
       <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
@@ -66,21 +67,28 @@ export function DeployStrip({ palette, onNotify }: DeployStripProps) {
 
                 <button
                   type="button"
+                  aria-label={`Copy ${title} command`}
                   onClick={async () => {
-                    await copyToClipboard(command);
+                    const ok = await copyToClipboard(command);
+                    if (!ok) {
+                      onNotify("Copy failed");
+                      return;
+                    }
                     setCopiedId(id);
                     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
                     timerRef.current = window.setTimeout(() => setCopiedId(null), 1800);
                     onNotify(`Copied ${title} command`);
                   }}
-                  className="mt-5 flex w-full cursor-pointer items-center justify-between gap-2 rounded-full border px-4 py-2.5 text-left transition-colors duration-200"
+                  className="mt-5 flex w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] border px-4 py-2.5 text-left transition-colors duration-200"
                   style={{
                     borderColor: isCopied ? palette.accent.dark : palette.surfaces.border,
                     backgroundColor: palette.surfaces.bg,
                     color: palette.surfaces.fg,
                   }}
                 >
-                  <code className="font-mono-code truncate type-sm">{command}</code>
+                  <code className="font-mono-code whitespace-normal break-all type-sm leading-relaxed">
+                    {command}
+                  </code>
                   {isCopied ? (
                     <Check className="h-4 w-4 shrink-0" style={{ color: palette.accent.dark }} />
                   ) : (

@@ -64,14 +64,15 @@ function applySecurityHeaders(c: Context<{ Bindings: Env }>) {
 
 export const api = new Hono<{ Bindings: Env }>();
 
-// Permanently redirect legacy host to the canonical SITE_URL preserving path & query
+// Permanently redirect legacy host to the canonical SITE_URL preserving path, query, and HTTP method (308 for non-GET/HEAD)
 api.use("*", async (c, next) => {
   try {
     const url = new URL(c.req.url);
     if (LEGACY_HOSTS.has(url.hostname)) {
       const canonical = new URL(getPublicOrigin(c));
       if (canonical.hostname !== url.hostname) {
-        return c.redirect(`${canonical.origin}${url.pathname}${url.search}`, 301);
+        const status = c.req.method === "GET" || c.req.method === "HEAD" ? 301 : 308;
+        return c.redirect(`${canonical.origin}${url.pathname}${url.search}`, status);
       }
     }
   } catch {
@@ -103,7 +104,7 @@ for (const pattern of [
     cors({
       origin: "*",
       allowMethods: ["GET", "POST", "OPTIONS"],
-      allowHeaders: ["Content-Type", "Accept", "Mcp-Session-Id"],
+      allowHeaders: ["Content-Type", "Accept", "Mcp-Session-Id", "Mcp-Protocol-Version"],
     })
   );
 }
@@ -365,6 +366,34 @@ api.all("/mcp", (c) => {
 api.all("/api/*", (c) => c.json({ error: "Not Found" }, 404));
 api.all("/i/*", (c) => c.json({ error: "Not Found" }, 404));
 api.all("/.well-known/*", (c) => c.json({ error: "Not Found" }, 404));
+
+// Serve /privacy with accurate canonical, title, and OpenGraph URL metadata
+api.get("/privacy", async (c) => {
+  if (!c.env.ASSETS) {
+    return c.text("Privacy Policy", 200);
+  }
+  const assetRes = await c.env.ASSETS.fetch(c.req.raw);
+  const ct = assetRes.headers.get("content-type") || "";
+  if (!ct.includes("text/html")) return assetRes;
+  const origin = getPublicOrigin(c);
+  const html = (await assetRes.text())
+    .replace(/<title>[^<]*<\/title>/, "<title>Privacy Policy — Sienna Studio</title>")
+    .replace(
+      /<link rel="canonical" href="[^"]*"\s*\/?>/,
+      `<link rel="canonical" href="${origin}/privacy" />`
+    )
+    .replace(
+      /<meta property="og:url" content="[^"]*"\s*\/?>/,
+      `<meta property="og:url" content="${origin}/privacy" />`
+    )
+    .replace(
+      /<meta property="og:title" content="[^"]*"\s*\/?>/,
+      `<meta property="og:title" content="Privacy Policy — Sienna Studio" />`
+    );
+  const headers = new Headers(assetRes.headers);
+  headers.delete("content-length");
+  return new Response(html, { status: assetRes.status, headers });
+});
 
 // Fallback to Cloudflare Workers static assets
 api.all("*", async (c) => {

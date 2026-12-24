@@ -10,12 +10,14 @@ marker_copied = { fg = "#8BAF80", bg = "#8BAF80" }
 marker_cut = { fg = "#B85535", bg = "#B85535" }
 border_style = { fg = "#d5d0c8" }
 
+[mode]
+normal_main = { bg = "#D77757", fg = "#FAF9F5", bold = true }
+select_main = { bg = "#8BAF80", fg = "#FAF9F5", bold = true }
+unset_main = { bg = "#b0a99e", fg = "#FAF9F5", bold = true }
+
 [status]
 sep_left = { open = "", close = "" }
 sep_right = { open = "", close = "" }
-mode_normal = { bg = "#D77757", fg = "#FAF9F5", bold = true }
-mode_select = { bg = "#8BAF80", fg = "#FAF9F5", bold = true }
-mode_unset = { bg = "#b0a99e", fg = "#FAF9F5", bold = true }
 perm_read = { fg = "#D4A276" }
 perm_write = { fg = "#D77757" }
 perm_exec = { fg = "#8BAF80" }

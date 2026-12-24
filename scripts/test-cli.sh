@@ -70,20 +70,33 @@ STATUS_OUT="$("$CLI" status)"
 assert_contains "$STATUS_OUT" "tmux.*installed"
 assert_contains "$STATUS_OUT" "neovim.*installed"
 
-# Re-install must NOT clobber original .sienna.bak
-"$CLI" install tmux >/dev/null
-grep -q "my original tmux config" "$HOME/.config/tmux/sienna.conf.sienna.bak"
+# Verify Ghostty installs to ~/.config/ghostty/themes/sienna (H3)
+[[ -f "$HOME/.config/ghostty/themes/sienna" ]]
 
-# Modify one installed file; uninstall must KEEP it instead of deleting user edits
+# Re-install must NOT clobber original .sienna.bak, AND if user edited tmux after install, must save numbered backup (H1)
+printf '\n# user tmux tweak\n' >> "$HOME/.config/tmux/sienna.conf"
+REINSTALL_OUT="$("$CLI" install tmux)"
+assert_contains "$REINSTALL_OUT" "sienna\.bak\.1"
+grep -q "my original tmux config" "$HOME/.config/tmux/sienna.conf.sienna.bak"
+grep -q "user tmux tweak" "$HOME/.config/tmux/sienna.conf.sienna.bak.1"
+
+# Modify one installed file that has a .sienna.bak (tmux) AND one without (neovim); uninstall must KEEP BOTH (H1)
+printf '\n# another tmux tweak\n' >> "$HOME/.config/tmux/sienna.conf"
 printf '\n-- user customization\n' >> "$HOME/.config/nvim/colors/sienna.lua"
 assert_contains "$("$CLI" status)" "neovim.*modified"
 
 UNINSTALL_OUT="$("$CLI" uninstall all)"
-assert_contains "$UNINSTALL_OUT" "restored.*tmux"
+assert_contains "$UNINSTALL_OUT" "kept.*tmux"
 assert_contains "$UNINSTALL_OUT" "kept.*neovim"
 assert_contains "$UNINSTALL_OUT" "removed.*btop"
 
-# Verify original tmux file restored and backup removed
+# Verify modified tmux file kept AND original backup still intact
+grep -q "another tmux tweak" "$HOME/.config/tmux/sienna.conf"
+grep -q "my original tmux config" "$HOME/.config/tmux/sienna.conf.sienna.bak"
+# Re-install unmodified tmux, then uninstall restores original .sienna.bak cleanly
+"$CLI" install tmux >/dev/null
+RESTORE_OUT="$("$CLI" uninstall tmux)"
+assert_contains "$RESTORE_OUT" "restored.*tmux"
 grep -q "my original tmux config" "$HOME/.config/tmux/sienna.conf"
 [[ ! -e "$HOME/.config/tmux/sienna.conf.sienna.bak" ]]
 # Verify modified neovim file kept

@@ -28,7 +28,7 @@ export function ClosingWordmark({ palette, platform, onOpenPrivacy }: ClosingWor
         container.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
       const natural = el.offsetWidth;
       if (natural > 0 && available > 0) {
-        el.style.fontSize = `${(PROBE * available * 0.97) / natural}px`;
+        el.style.fontSize = `${(PROBE * available) / natural}px`;
       }
     };
 
@@ -41,7 +41,7 @@ export function ClosingWordmark({ palette, platform, onOpenPrivacy }: ClosingWor
 
   return (
     <footer
-      className="w-full pt-16 pb-24 sm:pt-24 md:pb-12"
+      className="w-full pt-16 pb-24 sm:pt-24 lg:pb-12"
       style={{ backgroundColor: stoneSurface }}
     >
       <div ref={containerRef} className="mx-auto w-full max-w-6xl px-5 sm:px-8">
@@ -52,6 +52,7 @@ export function ClosingWordmark({ palette, platform, onOpenPrivacy }: ClosingWor
             style={{
               lineHeight: 0.82,
               letterSpacing: "-0.02em",
+              paddingRight: "0.02em",
               color: palette.surfaces.fg,
             }}
           >
@@ -68,12 +69,12 @@ export function ClosingWordmark({ palette, platform, onOpenPrivacy }: ClosingWor
             {palette.surfaces.bg} / {palette.accent.primary} · v{palette.version} · 30 TARGETS · {platform} · MIT
           </span>
 
-          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
             <a
               href={SITE_CONTENT.repoUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1 underline decoration-dotted underline-offset-4 transition-colors duration-200 hover:underline"
+              className="inline-flex items-center gap-1 py-2 underline decoration-dotted underline-offset-4 transition-colors duration-200 hover:underline"
               style={{ color: palette.surfaces.fg }}
             >
               github.com/eeschimosu/sienna
@@ -83,7 +84,7 @@ export function ClosingWordmark({ palette, platform, onOpenPrivacy }: ClosingWor
               href="/api/health"
               target="_blank"
               rel="noreferrer"
-              className="underline decoration-dotted underline-offset-4"
+              className="py-2 underline decoration-dotted underline-offset-4"
               style={{ color: palette.surfaces.fg }}
             >
               API
@@ -92,7 +93,7 @@ export function ClosingWordmark({ palette, platform, onOpenPrivacy }: ClosingWor
               href="/openapi.json"
               target="_blank"
               rel="noreferrer"
-              className="underline decoration-dotted underline-offset-4"
+              className="py-2 underline decoration-dotted underline-offset-4"
               style={{ color: palette.surfaces.fg }}
             >
               OPENAPI
@@ -101,7 +102,7 @@ export function ClosingWordmark({ palette, platform, onOpenPrivacy }: ClosingWor
               href="/llms.txt"
               target="_blank"
               rel="noreferrer"
-              className="underline decoration-dotted underline-offset-4"
+              className="py-2 underline decoration-dotted underline-offset-4"
               style={{ color: palette.surfaces.fg }}
             >
               LLMS.TXT
@@ -110,7 +111,7 @@ export function ClosingWordmark({ palette, platform, onOpenPrivacy }: ClosingWor
               href="/.well-known/mcp.json"
               target="_blank"
               rel="noreferrer"
-              className="underline decoration-dotted underline-offset-4"
+              className="py-2 underline decoration-dotted underline-offset-4"
               style={{ color: palette.surfaces.fg }}
             >
               MCP
@@ -122,7 +123,7 @@ export function ClosingWordmark({ palette, platform, onOpenPrivacy }: ClosingWor
                 e.preventDefault();
                 onOpenPrivacy();
               }}
-              className="underline decoration-dotted underline-offset-4"
+              className="py-2 underline decoration-dotted underline-offset-4"
               style={{ color: palette.surfaces.fg }}
             >
               PRIVACY

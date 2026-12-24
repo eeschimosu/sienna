@@ -1,14 +1,11 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Check, Layers, Palette, Rocket, Terminal } from "lucide-react";
 import { Hero } from "./components/Hero";
 import { ModeCompare } from "./components/ModeCompare";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { PigmentLab } from "./components/PigmentLab";
-import { IntegrationExplorer } from "./components/IntegrationExplorer";
 import { DeployStrip } from "./components/DeployStrip";
 import { ClosingWordmark } from "./components/ClosingWordmark";
-import { PrivacyPage } from "./components/PrivacyPage";
 import { SITE_CONTENT } from "./content";
 import {
   DEFAULT_CONTROLS,
@@ -21,6 +18,13 @@ import {
 import { onScrollY, scrollToTarget, startScroll, watchReveals } from "./lib/engine";
 import { applyMode, readInitialMode, switchMode } from "./lib/theme";
 import { copyToClipboard, getRuntimePlatform, pulseHaptic } from "./lib/native";
+
+const IntegrationExplorer = lazy(() =>
+  import("./components/IntegrationExplorer").then((m) => ({ default: m.IntegrationExplorer }))
+);
+const PrivacyPage = lazy(() =>
+  import("./components/PrivacyPage").then((m) => ({ default: m.PrivacyPage }))
+);
 
 const NAV_LINKS = [
   { href: "#workbench", label: "Workbench", icon: Terminal },
@@ -83,8 +87,12 @@ export default function App() {
     };
   }, []);
 
-  // Mark the section under the middle of the screen in the mobile dock
+  // Mark the section under the middle of the screen in the mobile/tablet dock
   useEffect(() => {
+    if (route !== "home") {
+      setActiveSection("");
+      return;
+    }
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -95,14 +103,22 @@ export default function App() {
       },
       { rootMargin: "-50% 0px -50% 0px" }
     );
-    for (const { href } of NAV_LINKS) {
-      const el = document.querySelector(href);
-      if (el) io.observe(el);
-    }
-    return () => io.disconnect();
-  }, []);
+    const observeSections = () => {
+      for (const { href } of NAV_LINKS) {
+        const el = document.querySelector(href);
+        if (el) io.observe(el);
+      }
+    };
+    observeSections();
+    const mo = new MutationObserver(observeSections);
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      mo.disconnect();
+      io.disconnect();
+    };
+  }, [route]);
 
-  // Sync theme mode, live palette tokens into :root CSS variables, meta theme-color, and shareable URL query
+  // Sync theme mode, live palette tokens into :root CSS variables, and meta theme-color
   useLayoutEffect(() => {
     applyMode(mode);
     const root = document.documentElement.style;
@@ -119,19 +135,29 @@ export default function App() {
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) metaTheme.setAttribute("content", palette.surfaces.bg);
+  }, [palette, stoneSurface, mode]);
 
-    const url = new URL(window.location.href);
-    if (controls.hueShift === 0 && controls.warmth === 0 && controls.paperTone === 0) {
-      url.searchParams.delete("h");
-      url.searchParams.delete("w");
-      url.searchParams.delete("p");
-    } else {
-      url.searchParams.set("h", String(controls.hueShift));
-      url.searchParams.set("w", String(controls.warmth));
-      url.searchParams.set("p", String(controls.paperTone));
-    }
-    window.history.replaceState({}, "", url.toString());
-  }, [palette, stoneSurface, controls, mode]);
+  // Debounce URL query sync so rapid slider drags never trip Safari's history.replaceState limit
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      try {
+        const url = new URL(window.location.href);
+        if (controls.hueShift === 0 && controls.warmth === 0 && controls.paperTone === 0) {
+          url.searchParams.delete("h");
+          url.searchParams.delete("w");
+          url.searchParams.delete("p");
+        } else {
+          url.searchParams.set("h", String(controls.hueShift));
+          url.searchParams.set("w", String(controls.warmth));
+          url.searchParams.set("p", String(controls.paperTone));
+        }
+        window.history.replaceState({}, "", url.toString());
+      } catch {
+        // Ignore SecurityError if browser throttles history updates
+      }
+    }, 250);
+    return () => window.clearTimeout(id);
+  }, [controls, route]);
 
   const handleModeChange = (next: ThemeMode, origin: Element | null) => {
     if (next !== mode) switchMode(next, () => setMode(next), origin);
@@ -146,11 +172,15 @@ export default function App() {
   }, [toast]);
 
   const handlePrimaryInstall = async () => {
-    await copyToClipboard(SITE_CONTENT.brewInstallCmd);
+    const ok = await copyToClipboard(SITE_CONTENT.brewInstallCmd);
+    if (!ok) {
+      notify("Copy failed");
+      return;
+    }
     setCopiedHeroCmd(true);
     if (heroCopyTimerRef.current !== null) window.clearTimeout(heroCopyTimerRef.current);
     heroCopyTimerRef.current = window.setTimeout(() => setCopiedHeroCmd(false), 2000);
-    notify("Copied Homebrew tap & install command");
+    notify("Copied Homebrew install command");
   };
 
   const handleCyclePigmentDot = () => {
@@ -181,11 +211,25 @@ export default function App() {
 
   const navigate = (path: "/" | "/privacy") => {
     const nextRoute = path === "/privacy" ? "privacy" : "home";
-    if (window.location.pathname !== path) {
-      window.history.pushState({}, "", path);
+    const nextUrl = `${path}${window.location.search}`;
+    if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+      window.history.pushState({}, "", nextUrl);
     }
     setRoute(nextRoute);
-    window.scrollTo({ top: 0 });
+    scrollToTarget(0);
+    requestAnimationFrame(() => {
+      document.getElementById("top")?.focus({ preventScroll: true });
+    });
+  };
+
+  const focusAndScroll = (href: string) => {
+    if (href === "#top") {
+      scrollToTarget(0);
+      document.getElementById("top")?.focus({ preventScroll: true });
+      return;
+    }
+    scrollToTarget(href);
+    document.querySelector<HTMLElement>(href)?.focus({ preventScroll: true });
   };
 
   const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
@@ -194,205 +238,228 @@ export default function App() {
     if (route !== "home") {
       navigate("/");
       if (href !== "#top") {
-        window.setTimeout(() => scrollToTarget(href), 60);
+        window.setTimeout(() => focusAndScroll(href), 90);
       }
       return;
     }
-    scrollToTarget(href === "#top" ? 0 : href);
+    focusAndScroll(href);
   };
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div
-        className="min-h-screen"
-        style={{ backgroundColor: palette.surfaces.bg, color: palette.surfaces.fg }}
+    <div
+      className="min-h-screen"
+      style={{ backgroundColor: palette.surfaces.bg, color: palette.surfaces.fg }}
+    >
+      <a href="#top" className="skip-link" onClick={(e) => handleAnchorClick(e, "#top")}>
+        Skip to content
+      </a>
+
+      {/* Single-line sticky navigation bar (centered nav on lg+, bottom dock below lg) */}
+      <header
+        className="fixed inset-x-0 top-0 z-40 transition-colors duration-200"
+        style={{
+          paddingTop: "env(safe-area-inset-top)",
+          backgroundColor: scrolled ? `${palette.surfaces.bg}eb` : "transparent",
+          backdropFilter: scrolled ? "blur(12px)" : "none",
+          borderBottom: scrolled
+            ? `1px solid ${palette.surfaces.border}`
+            : "1px solid transparent",
+        }}
       >
-        {/* Single-line sticky navigation bar */}
-        <header
-          className="fixed inset-x-0 top-0 z-40 transition-colors duration-200"
-          style={{
-            paddingTop: "env(safe-area-inset-top)",
-            backgroundColor: scrolled ? `${palette.surfaces.bg}eb` : "transparent",
-            backdropFilter: scrolled ? "blur(12px)" : "none",
-            borderBottom: scrolled
-              ? `1px solid ${palette.surfaces.border}`
-              : "1px solid transparent",
-          }}
-        >
-          <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+          <a
+            href="#top"
+            onClick={(e) => handleAnchorClick(e, "#top")}
+            className="font-display inline-flex shrink-0 items-center gap-2.5 justify-self-start text-xl font-extrabold tracking-tight"
+            style={{ color: palette.surfaces.fg }}
+          >
+            <img
+              src="/icons/icon-192.png"
+              alt=""
+              width={26}
+              height={26}
+              className="h-6.5 w-6.5 shrink-0 rounded-[6px] border object-cover"
+              style={{ borderColor: palette.surfaces.border }}
+            />
+            {SITE_CONTENT.brand}
+          </a>
+
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center justify-center gap-6 lg:flex lg:gap-7"
+          >
+            {NAV_LINKS.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                onClick={(e) => handleAnchorClick(e, link.href)}
+                className="type-sm whitespace-nowrap font-medium transition-colors duration-200 hover:opacity-70"
+                style={{ color: palette.surfaces.fgSecondary }}
+              >
+                {link.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="flex shrink-0 items-center justify-end gap-3 justify-self-end sm:gap-4">
+            <ThemeToggle palette={palette} mode={mode} onModeChange={handleModeChange} />
             <a
-              href="#top"
-              onClick={(e) => handleAnchorClick(e, "#top")}
-              className="font-display inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight"
-              style={{ color: palette.surfaces.fg }}
+              href={SITE_CONTENT.repoUrl}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Sienna open-source repository on GitHub (MIT license)"
+              className="hidden shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 type-sm font-medium transition-opacity duration-200 hover:opacity-75 sm:inline-flex"
+              style={{
+                backgroundColor: "var(--sienna-raised)",
+                borderColor: palette.surfaces.border,
+                color: palette.surfaces.fg,
+              }}
             >
-              <img
-                src="/icons/icon-192.png"
-                alt=""
-                width={26}
-                height={26}
-                className="h-6.5 w-6.5 rounded-[6px] border object-cover"
-                style={{ borderColor: palette.surfaces.border }}
-              />
-              {SITE_CONTENT.brand}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 16 16"
+                fill="currentColor"
+                className="h-3.5 w-3.5 shrink-0"
+              >
+                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+              </svg>
+              <span>GitHub</span>
+              <span
+                className="hidden font-mono-code text-[11px] xl:inline"
+                style={{ color: "var(--sienna-fg-muted)" }}
+              >
+                MIT
+              </span>
+              <ArrowUpRight className="h-3.5 w-3.5" style={{ color: "var(--sienna-fg-muted)" }} />
             </a>
-
-            <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex lg:gap-7">
-              {NAV_LINKS.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={(e) => handleAnchorClick(e, link.href)}
-                  className="type-sm font-medium transition-colors duration-200 hover:opacity-70"
-                  style={{ color: palette.surfaces.fgSecondary }}
-                >
-                  {link.label}
-                </a>
-              ))}
-            </nav>
-
-            <div className="flex items-center gap-3 sm:gap-4">
-              <ThemeToggle palette={palette} mode={mode} onModeChange={handleModeChange} />
-              <a
-                href={SITE_CONTENT.repoUrl}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Sienna open-source repository on GitHub (MIT license)"
-                className="hidden items-center gap-1.5 rounded-full border px-3 py-1 type-sm font-medium transition-opacity duration-200 hover:opacity-75 sm:inline-flex"
-                style={{
-                  backgroundColor: "var(--sienna-raised)",
-                  borderColor: palette.surfaces.border,
-                  color: palette.surfaces.fg,
-                }}
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 16 16"
-                  fill="currentColor"
-                  className="h-3.5 w-3.5 shrink-0"
-                >
-                  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-                </svg>
-                <span>GitHub</span>
-                <span
-                  className="hidden font-mono-code text-[11px] lg:inline"
-                  style={{ color: "var(--sienna-fg-muted)" }}
-                >
-                  MIT
-                </span>
-                <ArrowUpRight className="h-3.5 w-3.5" style={{ color: "var(--sienna-fg-muted)" }} />
-              </a>
-              <a
-                href="/api/palette"
-                target="_blank"
-                rel="noreferrer"
-                className="hidden font-mono-code type-sm font-medium transition-opacity duration-200 hover:opacity-70 lg:inline"
-                style={{ color: palette.accent.dark }}
-              >
-                v{palette.version}
-              </a>
-            </div>
+            <a
+              href="/api/palette"
+              target="_blank"
+              rel="noreferrer"
+              className="hidden shrink-0 font-mono-code type-sm font-medium transition-opacity duration-200 hover:opacity-70 xl:inline"
+              style={{ color: palette.accent.dark }}
+            >
+              v{palette.version}
+            </a>
           </div>
-        </header>
+        </div>
+      </header>
 
-        {/* Alternating grounds: Paper (Hero + Workbench) -> Stone (Two lights) -> Paper (Pigment) -> Stone (Integrations) -> Paper (Deploy) -> Stone (Wordmark) */}
-        <main id="top">
-          {route === "privacy" ? (
+      {/* Alternating grounds: Paper (Hero + Workbench) -> Stone (Two lights) -> Paper (Pigment) -> Stone (Integrations) -> Paper (Deploy) -> Stone (Wordmark) */}
+      <main id="top" tabIndex={-1} className="outline-none">
+        {route === "privacy" ? (
+          <Suspense fallback={<div className="min-h-[60vh]" />}>
             <PrivacyPage palette={palette} onBack={() => navigate("/")} />
-          ) : (
-            <>
-              <Hero
-                palette={palette}
-                mode={mode}
-                copiedInstall={copiedHeroCmd}
-                onCopyInstall={handlePrimaryInstall}
-                onCyclePigment={handleCyclePigmentDot}
-                onModeChange={handleModeChange}
-                onNotify={notify}
-              />
+          </Suspense>
+        ) : (
+          <>
+            <Hero
+              palette={palette}
+              mode={mode}
+              copiedInstall={copiedHeroCmd}
+              onCopyInstall={handlePrimaryInstall}
+              onCyclePigment={handleCyclePigmentDot}
+              onModeChange={handleModeChange}
+              onNotify={notify}
+            />
 
-              <ModeCompare palette={palette} light={lightPalette} dark={darkPalette} onNotify={notify} />
+            <ModeCompare palette={palette} light={lightPalette} dark={darkPalette} onNotify={notify} />
 
-              <PigmentLab
-                palette={palette}
-                mode={mode}
-                controls={controls}
-                onChange={setControls}
-                onNotify={notify}
-              />
+            <PigmentLab
+              palette={palette}
+              mode={mode}
+              controls={controls}
+              onChange={setControls}
+              onNotify={notify}
+            />
 
+            <Suspense
+              fallback={
+                <section
+                  id="integrations"
+                  tabIndex={-1}
+                  className="w-full py-20 scroll-mt-20"
+                  style={{ backgroundColor: stoneSurface }}
+                />
+              }
+            >
               <IntegrationExplorer
                 palette={palette}
                 exportPalette={lightPalette}
                 controls={controls}
                 onNotify={notify}
               />
+            </Suspense>
 
-              <DeployStrip palette={palette} onNotify={notify} />
-            </>
-          )}
-        </main>
+            <DeployStrip palette={palette} onNotify={notify} />
+          </>
+        )}
+      </main>
 
-        <ClosingWordmark
-          palette={palette}
-          platform={platform}
-          onOpenPrivacy={() => navigate("/privacy")}
-        />
+      <ClosingWordmark
+        palette={palette}
+        platform={platform}
+        onOpenPrivacy={() => navigate("/privacy")}
+      />
 
-        {/* Thumb-friendly mobile bottom dock */}
-        <nav
-          aria-label="Mobile navigation"
-          className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t md:hidden"
-          style={{
-            backgroundColor: `${palette.surfaces.bg}f2`,
-            backdropFilter: "blur(14px)",
-            borderColor: palette.surfaces.border,
-            paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))",
-          }}
-        >
-          {NAV_LINKS.map(({ href, label, icon: Icon }) => (
+      {/* Opaque thumb-friendly mobile & tablet bottom dock (< lg) */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t lg:hidden"
+        style={{
+          backgroundColor: palette.surfaces.bg,
+          borderColor: palette.surfaces.border,
+          paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))",
+        }}
+      >
+        {NAV_LINKS.map(({ href, label, icon: Icon }) => {
+          const isActive = activeSection === href;
+          return (
             <a
               key={href}
               href={href}
               onClick={(e) => handleAnchorClick(e, href)}
-              aria-current={activeSection === href ? "true" : undefined}
-              className="flex flex-col items-center gap-1 pt-2.5 pb-1 type-sm font-medium"
-              style={{ color: palette.surfaces.fgSecondary }}
+              aria-current={isActive ? "true" : undefined}
+              className="flex flex-col items-center gap-1 pt-2.5 pb-1 type-sm"
+              style={{
+                color: isActive ? palette.accent.dark : palette.surfaces.fgSecondary,
+                fontWeight: isActive ? 700 : 500,
+              }}
             >
               <Icon
                 className="h-4 w-4"
                 style={{
-                  color: activeSection === href ? palette.accent.dark : "var(--sienna-fg-muted)",
+                  color: isActive ? palette.accent.dark : "var(--sienna-fg-muted)",
                 }}
               />
               <span className="text-[13px]">{label}</span>
             </a>
-          ))}
-        </nav>
+          );
+        })}
+      </nav>
 
-        {/* Global floating toast */}
-        <AnimatePresence>
-          {toast && (
-            <motion.div
-              role="status"
-              aria-live="polite"
-              initial={{ opacity: 0, y: 16, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.96 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="fixed bottom-20 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border px-4 py-2 type-sm font-medium md:bottom-6"
-              style={{
-                backgroundColor: palette.surfaces.fg,
-                color: palette.surfaces.bg,
-                borderColor: palette.surfaces.fgSecondary,
-              }}
-            >
-              <Check className="h-4 w-4 shrink-0" style={{ color: palette.accent.primary }} />
-              <span className="whitespace-nowrap">{toast}</span>
-            </motion.div>
-          )}
-        </AnimatePresence>
+      {/* Permanent live-region container so screen readers reliably announce toasts */}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="pointer-events-none fixed left-1/2 z-50 -translate-x-1/2 bottom-[calc(5rem+env(safe-area-inset-bottom))] lg:bottom-6"
+      >
+        {toast && (
+          <div
+            key={toast}
+            className="sienna-toast-enter flex w-max max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border px-4 py-2 type-sm font-medium"
+            style={{
+              backgroundColor: palette.surfaces.fg,
+              color: palette.surfaces.bg,
+              borderColor: palette.surfaces.fgSecondary,
+            }}
+          >
+            <Check className="h-4 w-4 shrink-0" style={{ color: palette.accent.primary }} />
+            <span className="leading-snug">{toast}</span>
+          </div>
+        )}
       </div>
-    </MotionConfig>
+    </div>
   );
 }

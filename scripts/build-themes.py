@@ -139,7 +139,7 @@ def build_all(p: dict) -> None:
     # 1. Ghostty (dedicated theme file, never overwrites main config!)
     ghostty_lines = [
         "# Sienna theme for Ghostty",
-        "# Install to ~/.config/ghostty/themes/sienna (or macOS Application Support)",
+        "# Install to ~/.config/ghostty/themes/sienna (macOS and Linux)",
         "# and add `theme = sienna` to your Ghostty config.",
         f"background = {s['bg']}",
         f"foreground = {s['fg']}",
@@ -252,12 +252,14 @@ marker_copied = {{ fg = "{c['sage']}", bg = "{c['sage']}" }}
 marker_cut = {{ fg = "{a['dark']}", bg = "{a['dark']}" }}
 border_style = {{ fg = "{s['border']}" }}
 
+[mode]
+normal_main = {{ bg = "{a['primary']}", fg = "{s['bg']}", bold = true }}
+select_main = {{ bg = "{c['sage']}", fg = "{s['bg']}", bold = true }}
+unset_main = {{ bg = "{s['inactive']}", fg = "{s['bg']}", bold = true }}
+
 [status]
 sep_left = {{ open = "", close = "" }}
 sep_right = {{ open = "", close = "" }}
-mode_normal = {{ bg = "{a['primary']}", fg = "{s['bg']}", bold = true }}
-mode_select = {{ bg = "{c['sage']}", fg = "{s['bg']}", bold = true }}
-mode_unset = {{ bg = "{s['inactive']}", fg = "{s['bg']}", bold = true }}
 perm_read = {{ fg = "{c['golden']}" }}
 perm_write = {{ fg = "{a['primary']}" }}
 perm_exec = {{ fg = "{c['sage']}" }}
@@ -627,15 +629,19 @@ gui:
 """,
     )
 
-    # 10. dooit (clean, zero unused imports)
+    # 10. dooit (clean, registers theme via Startup hook)
     write_text(
         "dooit/config.py",
         f"""# Sienna theme for dooit v3
-# https://dooit.readthedocs.io/en/latest/customization/theming/
+# https://github.com/dooit-org/dooit
+from dooit.api import DooitAPI, subscribe
+from dooit.api.events import Startup
 from dooit.api.theme import DooitThemeBase
 
 
 class Sienna(DooitThemeBase):
+    _name: str = "sienna"
+
     # Surfaces
     background1: str = "{s['bg']}"
     background2: str = "{s['bgSubtle']}"
@@ -664,7 +670,9 @@ class Sienna(DooitThemeBase):
     accent3: str = "{c['steel']}"
 
 
-theme = Sienna
+@subscribe(Startup)
+def apply_sienna(api: DooitAPI, _):
+    api.css.set_theme(Sienna)
 """,
     )
 
@@ -764,12 +772,12 @@ selection_bg = "{s['selection']}"
 selection_fg = "{s['fg']}"
 match_fg = "{a['primary']}"
 preview_title_fg = "{a['primary']}"
-mode_remote_control_fg = "{s['bg']}"
-mode_remote_control_bg = "{a['primary']}"
-mode_channel_fg = "{s['bg']}"
-mode_channel_bg = "{x['info']}"
-mode_send_to_channel_fg = "{s['bg']}"
-mode_send_to_channel_bg = "{x['string']}"
+channel_mode_fg = "{s['bg']}"
+channel_mode_bg = "{x['info']}"
+remote_control_mode_fg = "{s['bg']}"
+remote_control_mode_bg = "{a['primary']}"
+action_picker_mode_fg = "{s['bg']}"
+action_picker_mode_bg = "{x['string']}"
 """,
     )
 
@@ -807,8 +815,8 @@ help_text_color: "{x['comment']}"
     # 16. abtop
     write_text(
         "abtop/config.toml",
-        """# Sienna theme for abtop (uses the built-in `sienna` theme)
-theme = "sienna"
+        """# Sienna-compatible light preset for abtop (inherits Sienna ANSI 0-15 from your terminal)
+theme = "light"
 """,
     )
 
@@ -1321,12 +1329,14 @@ wtf:
   --sienna-border: {s['border']};
   --sienna-inactive: {s['inactive']};
   --sienna-meter-bg: {s['meterBg']};
+  --sienna-indent: {s['indent']};
 
   /* Accent ladder */
   --sienna-accent: {a['primary']};
   --sienna-accent-hover: {a['hover']};
   --sienna-accent-dark: {a['dark']};
   --sienna-accent-light: {a['light']};
+  --sienna-accent-warm: {a['warm']};
   --sienna-cursor: {a['cursor']};
 
   /* Complements */
@@ -1334,8 +1344,11 @@ wtf:
   --sienna-caramel: {c['caramel']};
   --sienna-sage: {c['sage']};
   --sienna-sage-dark: {c['sageDark']};
+  --sienna-sage-light: {c['sageLight']};
   --sienna-steel: {c['steel']};
   --sienna-steel-dark: {c['steelDark']};
+  --sienna-steel-light: {c['steelLight']};
+  --sienna-warm-mid: {c['warmMid']};
 
   /* Syntax & Semantic */
   --sienna-comment: {x['comment']};
@@ -1344,9 +1357,43 @@ wtf:
   --sienna-function: {x['function']};
   --sienna-type: {x['type']};
   --sienna-number: {x['number']};
+  --sienna-variable: {x['variable']};
   --sienna-error: {x['error']};
   --sienna-warning: {x['warning']};
   --sienna-info: {x['info']};
+  --sienna-added: {x['added']};
+  --sienna-diff-add-bg: {x['diffAddBg']};
+  --sienna-diff-add-emph-bg: {x['diffAddEmphBg']};
+  --sienna-diff-del-bg: {x['diffDelBg']};
+  --sienna-diff-del-emph-bg: {x['diffDelEmphBg']};
+  --sienna-diff-change-bg: {x['diffChangeBg']};
+}}
+
+@theme {{
+  --color-sienna-bg: {s['bg']};
+  --color-sienna-bg-subtle: {s['bgSubtle']};
+  --color-sienna-bg-elevated: {s['bgElevated']};
+  --color-sienna-fg: {s['fg']};
+  --color-sienna-fg-secondary: {s['fgSecondary']};
+  --color-sienna-selection: {s['selection']};
+  --color-sienna-border: {s['border']};
+  --color-sienna-inactive: {s['inactive']};
+  --color-sienna-indent: {s['indent']};
+  --color-sienna-accent: {a['primary']};
+  --color-sienna-accent-hover: {a['hover']};
+  --color-sienna-accent-dark: {a['dark']};
+  --color-sienna-accent-light: {a['light']};
+  --color-sienna-accent-warm: {a['warm']};
+  --color-sienna-golden: {c['golden']};
+  --color-sienna-caramel: {c['caramel']};
+  --color-sienna-sage: {c['sage']};
+  --color-sienna-sage-dark: {c['sageDark']};
+  --color-sienna-steel: {c['steel']};
+  --color-sienna-steel-dark: {c['steelDark']};
+  --color-sienna-error: {x['error']};
+  --color-sienna-warning: {x['warning']};
+  --color-sienna-info: {x['info']};
+  --color-sienna-added: {x['added']};
 }}
 """,
     )
@@ -1360,34 +1407,53 @@ wtf:
     write_text(
         "ios/SiennaTheme.swift",
         f"""// Sienna Theme for SwiftUI (iOS / macOS / visionOS)
-// Generated from palette.json v{ver} — always warm cream, never dark mode.
+// Generated from palette.json v{ver} — warm cream light scheme.
 import SwiftUI
 
 public enum SiennaTheme {{
     // Surfaces
-    public static let background      = {swift_rgb(s['bg'])}       // {s['bg']}
+    public static let background       = {swift_rgb(s['bg'])}       // {s['bg']}
     public static let backgroundSubtle = {swift_rgb(s['bgSubtle'])} // {s['bgSubtle']}
-    public static let surfaceElevated = {swift_rgb(s['bgElevated'])} // {s['bgElevated']}
-    public static let foreground      = {swift_rgb(s['fg'])}       // {s['fg']}
-    public static let foregroundMuted = {swift_rgb(x['comment'])}  // {x['comment']}
-    public static let selection       = {swift_rgb(s['selection'])} // {s['selection']}
-    public static let border          = {swift_rgb(s['border'])}   // {s['border']}
+    public static let surfaceElevated  = {swift_rgb(s['bgElevated'])} // {s['bgElevated']}
+    public static let foreground       = {swift_rgb(s['fg'])}       // {s['fg']}
+    public static let foregroundSecondary = {swift_rgb(s['fgSecondary'])} // {s['fgSecondary']}
+    public static let foregroundMuted  = {swift_rgb(x['comment'])}  // {x['comment']}
+    public static let selection        = {swift_rgb(s['selection'])} // {s['selection']}
+    public static let border           = {swift_rgb(s['border'])}   // {s['border']}
+    public static let inactive         = {swift_rgb(s['inactive'])} // {s['inactive']}
+    public static let indent           = {swift_rgb(s['indent'])}   // {s['indent']}
 
     // Accent ladder
-    public static let accent          = {swift_rgb(a['primary'])}  // {a['primary']}
-    public static let accentHover     = {swift_rgb(a['hover'])}    // {a['hover']}
-    public static let accentDark      = {swift_rgb(a['dark'])}     // {a['dark']}
-    public static let accentLight     = {swift_rgb(a['light'])}    // {a['light']}
+    public static let accent           = {swift_rgb(a['primary'])}  // {a['primary']}
+    public static let accentHover      = {swift_rgb(a['hover'])}    // {a['hover']}
+    public static let accentDark       = {swift_rgb(a['dark'])}     // {a['dark']}
+    public static let accentLight      = {swift_rgb(a['light'])}    // {a['light']}
+    public static let accentWarm       = {swift_rgb(a['warm'])}     // {a['warm']}
+    public static let cursor           = {swift_rgb(a['cursor'])}   // {a['cursor']}
 
-    // Complements & Semantic
-    public static let caramel         = {swift_rgb(c['caramel'])}  // {c['caramel']}
-    public static let sage            = {swift_rgb(c['sage'])}     // {c['sage']}
-    public static let sageDark        = {swift_rgb(c['sageDark'])} // {c['sageDark']}
-    public static let steel           = {swift_rgb(c['steel'])}    // {c['steel']}
-    public static let steelDark       = {swift_rgb(c['steelDark'])} // {c['steelDark']}
-    public static let error           = {swift_rgb(x['error'])}    // {x['error']}
-    public static let warning         = {swift_rgb(x['warning'])}  // {x['warning']}
-    public static let info            = {swift_rgb(x['info'])}     // {x['info']}
+    // Complements
+    public static let golden           = {swift_rgb(c['golden'])}   // {c['golden']}
+    public static let caramel          = {swift_rgb(c['caramel'])}  // {c['caramel']}
+    public static let sage             = {swift_rgb(c['sage'])}     // {c['sage']}
+    public static let sageDark         = {swift_rgb(c['sageDark'])} // {c['sageDark']}
+    public static let sageLight        = {swift_rgb(c['sageLight'])} // {c['sageLight']}
+    public static let steel            = {swift_rgb(c['steel'])}    // {c['steel']}
+    public static let steelDark        = {swift_rgb(c['steelDark'])} // {c['steelDark']}
+    public static let steelLight       = {swift_rgb(c['steelLight'])} // {c['steelLight']}
+    public static let warmMid          = {swift_rgb(c['warmMid'])}  // {c['warmMid']}
+
+    // Syntax & Semantic
+    public static let comment          = {swift_rgb(x['comment'])}  // {x['comment']}
+    public static let string           = {swift_rgb(x['string'])}   // {x['string']}
+    public static let keyword          = {swift_rgb(x['keyword'])}  // {x['keyword']}
+    public static let function         = {swift_rgb(x['function'])} // {x['function']}
+    public static let type             = {swift_rgb(x['type'])}     // {x['type']}
+    public static let number           = {swift_rgb(x['number'])}   // {x['number']}
+    public static let variable         = {swift_rgb(x['variable'])} // {x['variable']}
+    public static let error            = {swift_rgb(x['error'])}    // {x['error']}
+    public static let warning          = {swift_rgb(x['warning'])}  // {x['warning']}
+    public static let info             = {swift_rgb(x['info'])}     // {x['info']}
+    public static let added            = {swift_rgb(x['added'])}    // {x['added']}
 }}
 """,
     )
@@ -1408,23 +1474,38 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
 object SiennaPalette {{
-    val Background       = Color({kt_hex(s['bg'])})
-    val BackgroundSubtle = Color({kt_hex(s['bgSubtle'])})
-    val SurfaceElevated  = Color({kt_hex(s['bgElevated'])})
-    val Foreground       = Color({kt_hex(s['fg'])})
-    val ForegroundMuted  = Color({kt_hex(x['comment'])})
-    val Selection        = Color({kt_hex(s['selection'])})
-    val Border           = Color({kt_hex(s['border'])})
-    val Accent           = Color({kt_hex(a['primary'])})
-    val AccentHover      = Color({kt_hex(a['hover'])})
-    val AccentDark       = Color({kt_hex(a['dark'])})
-    val AccentLight      = Color({kt_hex(a['light'])})
-    val Caramel          = Color({kt_hex(c['caramel'])})
-    val Sage             = Color({kt_hex(c['sage'])})
-    val Steel            = Color({kt_hex(c['steel'])})
-    val Error            = Color({kt_hex(x['error'])})
-    val Warning          = Color({kt_hex(x['warning'])})
-    val Info             = Color({kt_hex(x['info'])})
+    val Background          = Color({kt_hex(s['bg'])})
+    val BackgroundSubtle    = Color({kt_hex(s['bgSubtle'])})
+    val SurfaceElevated     = Color({kt_hex(s['bgElevated'])})
+    val Foreground          = Color({kt_hex(s['fg'])})
+    val ForegroundSecondary = Color({kt_hex(s['fgSecondary'])})
+    val ForegroundMuted     = Color({kt_hex(x['comment'])})
+    val Selection           = Color({kt_hex(s['selection'])})
+    val Border              = Color({kt_hex(s['border'])})
+    val Inactive            = Color({kt_hex(s['inactive'])})
+    val Indent              = Color({kt_hex(s['indent'])})
+    val Accent              = Color({kt_hex(a['primary'])})
+    val AccentHover         = Color({kt_hex(a['hover'])})
+    val AccentDark          = Color({kt_hex(a['dark'])})
+    val AccentLight         = Color({kt_hex(a['light'])})
+    val AccentWarm          = Color({kt_hex(a['warm'])})
+    val Cursor              = Color({kt_hex(a['cursor'])})
+    val Golden              = Color({kt_hex(c['golden'])})
+    val Caramel             = Color({kt_hex(c['caramel'])})
+    val Sage                = Color({kt_hex(c['sage'])})
+    val SageDark            = Color({kt_hex(c['sageDark'])})
+    val Steel               = Color({kt_hex(c['steel'])})
+    val SteelDark           = Color({kt_hex(c['steelDark'])})
+    val Comment             = Color({kt_hex(x['comment'])})
+    val String              = Color({kt_hex(x['string'])})
+    val Keyword             = Color({kt_hex(x['keyword'])})
+    val Function            = Color({kt_hex(x['function'])})
+    val Type                = Color({kt_hex(x['type'])})
+    val Number              = Color({kt_hex(x['number'])})
+    val Error               = Color({kt_hex(x['error'])})
+    val Warning             = Color({kt_hex(x['warning'])})
+    val Info                = Color({kt_hex(x['info'])})
+    val Added               = Color({kt_hex(x['added'])})
 }}
 
 val SiennaColorScheme = lightColorScheme(
@@ -1461,19 +1542,35 @@ fun SiennaTheme(content: @Composable () -> Unit) {{
 <resources>
     <color name="sienna_bg">{s['bg']}</color>
     <color name="sienna_bg_subtle">{s['bgSubtle']}</color>
+    <color name="sienna_bg_elevated">{s['bgElevated']}</color>
     <color name="sienna_fg">{s['fg']}</color>
+    <color name="sienna_fg_secondary">{s['fgSecondary']}</color>
     <color name="sienna_selection">{s['selection']}</color>
     <color name="sienna_border">{s['border']}</color>
+    <color name="sienna_inactive">{s['inactive']}</color>
+    <color name="sienna_indent">{s['indent']}</color>
     <color name="sienna_accent">{a['primary']}</color>
     <color name="sienna_accent_hover">{a['hover']}</color>
     <color name="sienna_accent_dark">{a['dark']}</color>
     <color name="sienna_accent_light">{a['light']}</color>
+    <color name="sienna_accent_warm">{a['warm']}</color>
+    <color name="sienna_cursor">{a['cursor']}</color>
+    <color name="sienna_golden">{c['golden']}</color>
     <color name="sienna_caramel">{c['caramel']}</color>
     <color name="sienna_sage">{c['sage']}</color>
+    <color name="sienna_sage_dark">{c['sageDark']}</color>
     <color name="sienna_steel">{c['steel']}</color>
+    <color name="sienna_steel_dark">{c['steelDark']}</color>
+    <color name="sienna_comment">{x['comment']}</color>
+    <color name="sienna_string">{x['string']}</color>
+    <color name="sienna_keyword">{x['keyword']}</color>
+    <color name="sienna_function">{x['function']}</color>
+    <color name="sienna_type">{x['type']}</color>
+    <color name="sienna_number">{x['number']}</color>
     <color name="sienna_error">{x['error']}</color>
     <color name="sienna_warning">{x['warning']}</color>
     <color name="sienna_info">{x['info']}</color>
+    <color name="sienna_added">{x['added']}</color>
 </resources>
 """,
     )

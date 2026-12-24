@@ -1,4 +1,4 @@
-import { RotateCcw, Check, Share2 } from "lucide-react";
+import { RotateCcw, Check, Copy, Share2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { SITE_CONTENT } from "../content";
 import {
@@ -6,6 +6,7 @@ import {
   PIGMENT_PRESETS,
   buildLivePalette,
   contrastRatio,
+  floorContrast,
   getStoneSurface,
   shiftHex,
   wcagGrade,
@@ -27,7 +28,7 @@ interface PigmentLabProps {
 function shortGrade(ratio: number): string {
   const g = wcagGrade(ratio);
   if (g === "AA Large") return "AA LG";
-  if (g === "Low") return "—";
+  if (g === "Low") return "Fail";
   return g;
 }
 
@@ -39,23 +40,23 @@ export function PigmentLab({ palette, mode, controls, onChange, onNotify }: Pigm
   const isModified =
     controls.hueShift !== 0 || controls.warmth !== 0 || controls.paperTone !== 0;
 
-  const swatches: Array<{ name: string; hex: string; group: string; surfaceTag?: string }> = [
-    { name: mode === "dark" ? "Umber" : "Parchment", hex: palette.surfaces.bg, group: "Surface", surfaceTag: "Base" },
-    { name: mode === "dark" ? "Umber subtle" : "Paper subtle", hex: palette.surfaces.bgSubtle, group: "Surface", surfaceTag: "Surface" },
-    { name: "Ink", hex: palette.surfaces.fg, group: "Surface" },
-    { name: "Selection", hex: palette.surfaces.selection, group: "Surface", surfaceTag: "Highlight" },
-    { name: "Border", hex: palette.surfaces.border, group: "Surface", surfaceTag: "Rule" },
-    { name: "Terracotta", hex: palette.accent.primary, group: "Accent" },
-    { name: "Hover clay", hex: palette.accent.hover, group: "Accent" },
-    { name: mode === "dark" ? "Bright sienna" : "Dark sienna", hex: palette.accent.dark, group: "Accent" },
-    { name: "Light wash", hex: palette.accent.light, group: "Accent", surfaceTag: "Tint" },
-    { name: "Caramel", hex: palette.complements.caramel, group: "Complement" },
-    { name: "Sage", hex: palette.complements.sage, group: "Complement" },
-    { name: "Steel", hex: palette.complements.steel, group: "Complement" },
-    { name: "String green", hex: palette.syntax.string, group: "Syntax" },
-    { name: "Keyword plum", hex: palette.syntax.keyword, group: "Syntax" },
-    { name: "Function blue", hex: palette.syntax.function, group: "Syntax" },
-    { name: "Error rust", hex: palette.syntax.error, group: "Syntax" },
+  const swatches: Array<{ id: string; name: string; hex: string; group: string; surfaceTag?: string }> = [
+    { id: "bg", name: mode === "dark" ? "Umber" : "Parchment", hex: palette.surfaces.bg, group: "Surface", surfaceTag: "Base" },
+    { id: "bg-subtle", name: mode === "dark" ? "Umber subtle" : "Paper subtle", hex: palette.surfaces.bgSubtle, group: "Surface", surfaceTag: "Surface" },
+    { id: "fg", name: "Ink", hex: palette.surfaces.fg, group: "Surface" },
+    { id: "selection", name: "Selection", hex: palette.surfaces.selection, group: "Surface", surfaceTag: "Highlight" },
+    { id: "border", name: "Border", hex: palette.surfaces.border, group: "Surface", surfaceTag: "Rule" },
+    { id: "accent-primary", name: "Terracotta", hex: palette.accent.primary, group: "Accent" },
+    { id: "accent-hover", name: "Hover clay", hex: palette.accent.hover, group: "Accent" },
+    { id: "accent-dark", name: mode === "dark" ? "Bright sienna" : "Dark sienna", hex: palette.accent.dark, group: "Accent" },
+    { id: "accent-light", name: "Light wash", hex: palette.accent.light, group: "Accent", surfaceTag: "Tint" },
+    { id: "caramel", name: "Caramel", hex: palette.complements.caramel, group: "Complement" },
+    { id: "sage", name: "Sage", hex: palette.complements.sage, group: "Complement" },
+    { id: "steel", name: "Steel", hex: palette.complements.steel, group: "Complement" },
+    { id: "string", name: "String green", hex: palette.syntax.string, group: "Syntax" },
+    { id: "keyword", name: "Keyword plum", hex: palette.syntax.keyword, group: "Syntax" },
+    { id: "function", name: "Function blue", hex: palette.syntax.function, group: "Syntax" },
+    { id: "error", name: "Error rust", hex: palette.syntax.error, group: "Syntax" },
   ];
 
   const base = buildLivePalette(DEFAULT_CONTROLS, mode);
@@ -63,7 +64,11 @@ export function PigmentLab({ palette, mode, controls, onChange, onNotify }: Pigm
     ({ "--track": `linear-gradient(90deg, ${stops.join(", ")})` }) as React.CSSProperties;
 
   const handleCopy = async (hex: string, name: string) => {
-    await copyToClipboard(hex);
+    const ok = await copyToClipboard(hex);
+    if (!ok) {
+      onNotify("Copy failed");
+      return;
+    }
     setCopiedHex(hex);
     onNotify(`Copied ${name} (${hex}${mode === "dark" ? ", preview only" : ""})`);
     if (copyTimerRef.current !== null) window.clearTimeout(copyTimerRef.current);
@@ -71,8 +76,16 @@ export function PigmentLab({ palette, mode, controls, onChange, onNotify }: Pigm
   };
 
   const handleCopyShareUrl = async () => {
-    const shareUrl = typeof window !== "undefined" ? window.location.href : `${SITE_URL}/`;
-    await copyToClipboard(shareUrl);
+    const origin = typeof window !== "undefined" ? window.location.origin : SITE_URL;
+    const qs = isModified
+      ? `?h=${controls.hueShift}&w=${controls.warmth}&p=${controls.paperTone}`
+      : "";
+    const shareUrl = `${origin}/${qs}`;
+    const ok = await copyToClipboard(shareUrl);
+    if (!ok) {
+      onNotify("Copy failed");
+      return;
+    }
     setCopiedShare(true);
     if (shareTimerRef.current !== null) window.clearTimeout(shareTimerRef.current);
     shareTimerRef.current = window.setTimeout(() => setCopiedShare(false), 1800);
@@ -82,7 +95,8 @@ export function PigmentLab({ palette, mode, controls, onChange, onNotify }: Pigm
   return (
     <section
       id="pigment-lab"
-      className="w-full py-14 sm:py-20"
+      tabIndex={-1}
+      className="w-full py-14 scroll-mt-20 outline-none sm:py-20"
       style={{ backgroundColor: palette.surfaces.bg }}
     >
       <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
@@ -166,7 +180,7 @@ export function PigmentLab({ palette, mode, controls, onChange, onNotify }: Pigm
                       pulseHaptic(10);
                       onChange(preset.controls);
                     }}
-                    className="sienna-card cursor-pointer p-4 text-left transition-colors duration-200"
+                    className="sienna-card flex cursor-pointer flex-col justify-start p-4 text-left transition-colors duration-200"
                     style={{
                       borderColor: selected ? palette.accent.dark : palette.surfaces.border,
                       backgroundColor: selected ? palette.surfaces.bg : palette.surfaces.bgSubtle,
@@ -288,14 +302,18 @@ export function PigmentLab({ palette, mode, controls, onChange, onNotify }: Pigm
         </div>
 
         {/* Swatch & WCAG contrast wall */}
-        <div className="mt-10 grid grid-cols-3 gap-2 sm:grid-cols-4 sm:gap-3.5">
+        <p className="mt-8 type-sm" style={{ color: "var(--sienna-fg-muted)" }}>
+          Contrast ratios are measured against the active page ground ({palette.surfaces.bg}). Click any swatch to copy its hex value.
+        </p>
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3.5">
           {swatches.map((sw, idx) => {
             const ratio = contrastRatio(sw.hex, palette.surfaces.bg);
-            const chipText = sw.surfaceTag ?? `${ratio.toFixed(1)}:1 ${shortGrade(ratio)}`;
+            const chipText = sw.surfaceTag ?? `${floorContrast(ratio)}:1 ${shortGrade(ratio)}`;
             return (
               <button
-                key={sw.name}
+                key={sw.id}
                 type="button"
+                aria-label={`Copy ${sw.name} ${sw.hex}`}
                 data-reveal=""
                 style={
                   {
@@ -305,21 +323,29 @@ export function PigmentLab({ palette, mode, controls, onChange, onNotify }: Pigm
                   } as React.CSSProperties
                 }
                 onClick={() => handleCopy(sw.hex, sw.name)}
-                className="hover-lift flex rounded-[14px] border cursor-pointer flex-col overflow-hidden text-left transition-transform duration-200 hover:-translate-y-0.5"
+                className="group hover-lift flex cursor-pointer flex-col overflow-hidden rounded-[14px] border text-left transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <div
-                  className="flex h-14 w-full sm:h-20 items-end justify-end p-2.5"
+                  className="flex h-14 w-full items-end justify-end p-2.5 sm:h-20"
                   style={{
                     backgroundColor: sw.hex,
                     borderBottom: `1px solid ${palette.surfaces.border}`,
                   }}
                 >
-                  {copiedHex === sw.hex && (
+                  {copiedHex === sw.hex ? (
                     <span
                       className="inline-flex h-6 w-6 items-center justify-center rounded-full"
                       style={{ backgroundColor: palette.surfaces.bg, color: palette.surfaces.fg }}
                     >
                       <Check className="h-3.5 w-3.5" />
+                    </span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-full opacity-0 transition-opacity duration-150 group-hover:opacity-100"
+                      style={{ backgroundColor: palette.surfaces.bg, color: palette.surfaces.fg }}
+                    >
+                      <Copy className="h-3 w-3" />
                     </span>
                   )}
                 </div>

@@ -11,7 +11,7 @@ interface PrivacyPageProps {
 const SECTIONS = [
   {
     title: "Data Not Collected",
-    body: "Sienna Studio (iOS, iPadOS, macOS, and Web) and the Sienna CLI collect zero personal data, zero telemetry, zero analytics, and zero crash reports. There are no user accounts, no login screens, and no third-party advertising or tracking SDKs.",
+    body: "Sienna Studio (iOS, iPadOS, macOS, and Web) and the Sienna CLI collect zero personal data, zero user profiles, zero cookies, and zero third-party analytics or advertising SDKs. There are no user accounts and no login screens.",
   },
   {
     title: "iOS & iPadOS App (Sienna Studio)",
@@ -19,7 +19,7 @@ const SECTIONS = [
   },
   {
     title: "Web Workbench & Edge API",
-    body: "The website at sienna.iglustar.io stores a single local browser preference (sienna-theme in localStorage) only if you toggle between Sienna Light and Sienna Dark. Pigment Lab parameters (?h=&w=&p=) live only in the URL. Cloudflare serves static assets and stateless read-only API/MCP responses with standard edge rate-limiting and zero persistent user profiles or cookies.",
+    body: "The website at sienna.iglustar.io stores a single local browser preference (sienna-theme in localStorage) only if you toggle between Sienna Light and Sienna Dark. Pigment Lab parameters (?h=&w=&p=) live only in the URL. Cloudflare serves static assets and stateless read-only API/MCP responses with standard operational edge request logs and in-memory rate-limiting — no persistent user profiles or tracking cookies.",
   },
   {
     title: "CLI & Homebrew Tap",
@@ -124,11 +124,11 @@ export function PrivacyPage({ palette, onBack }: PrivacyPageProps) {
             href={`${SITE_CONTENT.repoUrl}/issues`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1 font-semibold underline decoration-dotted underline-offset-4"
-            style={{ color: palette.accent.dark }}
+            className="inline-flex items-center gap-1 py-1 font-semibold underline decoration-dotted underline-offset-4"
+            style={{ color: palette.surfaces.fg, textDecorationColor: palette.accent.dark }}
           >
             GitHub Issues &amp; Security
-            <ArrowUpRight className="h-3.5 w-3.5" />
+            <ArrowUpRight className="h-3.5 w-3.5" style={{ color: palette.accent.dark }} />
           </a>
         </div>
       </div>

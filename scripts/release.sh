@@ -1,12 +1,18 @@
 #!/usr/bin/env bash
-# Safe release helper for eeschimosu/sienna.
-# Ensures themes are freshly built & verified, tags the release, and hashes the real
-# tarball (failing fast on HTTP 404/401 so a 404 body is NEVER hashed into Formula/sienna.rb).
+# Safe release tarball hash helper for eeschimosu/sienna.
+# Ensures themes are freshly built & verified, checks version parity against palette.json,
+# and hashes the real published tag tarball (failing fast on HTTP 404/401 so a 404 body is NEVER hashed).
 set -euo pipefail
 
 VER="${1:-}"
 if [[ -z "$VER" || ! "$VER" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   echo "usage: ./scripts/release.sh <X.Y.Z>" >&2
+  exit 1
+fi
+
+PALETTE_VER="$(python3 -c 'import json; print(json.load(open("palette.json"))["version"])')"
+if [[ "$VER" != "$PALETTE_VER" ]]; then
+  echo "error: requested version $VER != palette.json version $PALETTE_VER" >&2
   exit 1
 fi
 

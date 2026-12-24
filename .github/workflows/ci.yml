@@ -25,10 +25,11 @@ jobs:
           cache: "pnpm"
           cache-dependency-path: app/pnpm-lock.yaml
 
-      - name: Verify generated themes match palette.json
+      - name: Verify generated themes and synced app data match palette.json
         run: |
           python3 scripts/build-themes.py
-          git diff --exit-code themes/
+          python3 scripts/sync-app-data.py
+          git diff --exit-code themes/ app/src/data/
           python3 scripts/verify.py
 
       - name: Verify CLI syntax and isolated E2E tests

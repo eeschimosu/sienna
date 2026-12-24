@@ -1,4 +1,3 @@
-import integrationsData from "../data/integrations.json";
 import {
   buildLivePalette,
   contrastRatio,
@@ -38,7 +37,23 @@ export interface NavigatorWithModelContext {
   modelContext?: ModelContextLike;
 }
 
-const INTEGRATIONS = integrationsData as IntegrationRecord[];
+// Keep the 76 kB integrations payload off the initial critical path — load lazily on tool call
+const INTEGRATION_IDS = [
+  "ghostty", "iterm2", "terminal", "tmux", "neovim", "vscode", "xcode",
+  "btop", "yazi", "superfile", "television", "lazygit", "lazydocker",
+  "delta", "fzf", "bat", "fastfetch", "dooit", "slumber", "nap",
+  "harlequin", "abtop", "onefetch", "wtfutil", "alfred", "chrome",
+  "web-css", "ios-swiftui", "android-compose", "android-xml",
+] as const;
+
+let cachedIntegrations: IntegrationRecord[] | null = null;
+async function loadIntegrations(): Promise<IntegrationRecord[]> {
+  if (!cachedIntegrations) {
+    const mod = await import("../data/integrations.json");
+    cachedIntegrations = mod.default as IntegrationRecord[];
+  }
+  return cachedIntegrations;
+}
 
 function clampControls(args: Record<string, unknown>): PigmentControls {
   const clamp = (raw: unknown, min: number, max: number): number => {
@@ -72,7 +87,6 @@ export function registerSiennaWebMcpTools(
     return [];
   }
 
-  // Prevent duplicate registration when invoked without an explicit test harness navigator
   if (!targetNavigator && registered) {
     return [];
   }
@@ -99,6 +113,8 @@ export function registerSiennaWebMcpTools(
         const controls = clampControls(args);
         const palette = buildLivePalette(controls);
         const inkOnCream = Number(contrastRatio(palette.surfaces.fg, palette.surfaces.bg).toFixed(2));
+        const accentOnCream = Number(contrastRatio(palette.accent.primary, palette.surfaces.bg).toFixed(2));
+        const accentDarkOnCream = Number(contrastRatio(palette.accent.dark, palette.surfaces.bg).toFixed(2));
         const whiteOnAccentDark = Number(
           contrastRatio(palette.surfaces.bgElevated, palette.accent.dark).toFixed(2)
         );
@@ -107,6 +123,8 @@ export function registerSiennaWebMcpTools(
           palette,
           contrast: {
             inkOnCream: { ratio: inkOnCream, grade: wcagGrade(inkOnCream) },
+            accentOnCream: { ratio: accentOnCream, grade: wcagGrade(accentOnCream) },
+            accentDarkOnCream: { ratio: accentDarkOnCream, grade: wcagGrade(accentDarkOnCream) },
             whiteOnAccentDark: { ratio: whiteOnAccentDark, grade: wcagGrade(whiteOnAccentDark) },
           },
         };
@@ -121,32 +139,37 @@ export function registerSiennaWebMcpTools(
         additionalProperties: false,
         required: ["id"],
         properties: {
-          id: { type: "string", enum: INTEGRATIONS.map((i) => i.id) },
+          id: { type: "string", enum: [...INTEGRATION_IDS] },
           hueShift: { type: "integer", minimum: -24, maximum: 24, default: 0 },
           warmth: { type: "integer", minimum: -15, maximum: 15, default: 0 },
           paperTone: { type: "integer", minimum: -4, maximum: 3, default: 0 },
         },
       },
       annotations: { readOnlyHint: true },
-      execute: (args = {}) => {
+      execute: async (args = {}) => {
+        const integrations = await loadIntegrations();
         const id = typeof args.id === "string" ? args.id.trim() : "";
-        const item = INTEGRATIONS.find((i) => i.id === id);
+        const item = integrations.find((i) => i.id === id);
         if (!item) {
           return {
             error: `Unknown integration '${id}'`,
-            available: INTEGRATIONS.map((i) => i.id),
+            available: integrations.map((i) => i.id),
           };
         }
         const controls = clampControls(args);
         const palette = buildLivePalette(controls);
         const content = patchConfigWithPalette(item.content, palette);
+        const qs =
+          controls.hueShift || controls.warmth || controls.paperTone
+            ? `?h=${controls.hueShift}&w=${controls.warmth}&p=${controls.paperTone}`
+            : "";
         return {
           id: item.id,
           name: item.name,
           filename: item.filename,
           dest: item.dest,
           installCmd: item.installCmd,
-          exportUrl: `${baseOrigin}/api/export/${item.id}`,
+          exportUrl: `${baseOrigin}/api/export/${item.id}${qs}`,
           content,
         };
       },

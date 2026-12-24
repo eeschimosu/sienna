@@ -17,7 +17,7 @@ Sienna Studio runs as a single Cloudflare Worker (`app/`) serving both the stati
 
 - `domains` binds the Worker to your custom domain with managed Cloudflare TLS and DNS.
 - `workersDev: false` prevents duplicate `*.workers.dev` indexing.
-- Static assets use SPA fallback (`notFoundHandling: "single-page-application"`) with `runWorkerFirst` for `/api/*`, `/i/*`, `/openapi.json`, `/mcp`, `/llms.txt`, `/.well-known/*`, `/robots.txt`, and `/sitemap.xml`.
+- Static assets use SPA fallback (`notFoundHandling: "single-page-application"`) with `runWorkerFirst` for `/`, `/privacy`, `/api/*`, `/i/*`, `/openapi.json`, `/mcp`, `/llms.txt`, `/.well-known/*`, `/robots.txt`, and `/sitemap.xml`.
 
 ## Deploying to Your Own Domain
 

@@ -19,12 +19,24 @@ VERSION="1.1.0"
 BREW_ROOT=""
 
 # Locate theme assets (SIENNA_ROOT > Homebrew pkgshare > local checkout > standard prefixes).
+resolve_script_dir() {
+  local src="${BASH_SOURCE[0]}"
+  while [[ -L "$src" ]]; do
+    local dir
+    dir="$(cd -P "$(dirname "$src")" && pwd)"
+    src="$(readlink "$src")"
+    [[ "$src" != /* ]] && src="$dir/$src"
+  done
+  cd -P "$(dirname "$src")" && pwd
+}
+SCRIPT_DIR="$(resolve_script_dir)"
+
 if [[ -n "${SIENNA_ROOT:-}" ]]; then
   ROOT="$SIENNA_ROOT"
 elif [[ -n "$BREW_ROOT" && -d "$BREW_ROOT/themes" ]]; then
   ROOT="$BREW_ROOT"
-elif [[ -d "$(dirname "${BASH_SOURCE[0]}")/../themes" ]]; then
-  ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+elif [[ -d "$SCRIPT_DIR/../themes" ]]; then
+  ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 elif [[ -d "/opt/homebrew/share/sienna/themes" ]]; then
   ROOT="/opt/homebrew/share/sienna"
 elif [[ -d "/usr/local/share/sienna/themes" ]]; then
@@ -56,19 +68,24 @@ else
   C_ACCENT='' C_FG='' C_DIM='' C_OK='' C_WARN='' C_ERR='' C_RESET=''
 fi
 
-# Platform-aware paths
+# Platform-aware paths (Ghostty uses ~/.config/ghostty/themes on both macOS and Linux)
+GHOSTTY_DEST="${XDG_CONFIG_HOME:-~/.config}/ghostty/themes/sienna"
 if [[ "$IS_MACOS" -eq 1 ]]; then
-  GHOSTTY_DEST="~/Library/Application Support/com.mitchellh.ghostty/themes/sienna"
   SUPERFILE_DEST="~/Library/Application Support/superfile/theme/sienna.toml"
   DOOIT_DEST="~/Library/Application Support/dooit/config.py"
   SLUMBER_DEST="~/Library/Application Support/slumber/config.yml"
   ABTOP_DEST="~/Library/Application Support/abtop/config.toml"
+  LAZYGIT_DEST="~/Library/Application Support/lazygit/config.yml"
+  LAZYDOCKER_DEST="~/Library/Application Support/jesseduffield/lazydocker/config.yml"
+  NAP_DEST="~/.nap/config.yaml"
 else
-  GHOSTTY_DEST="~/.config/ghostty/themes/sienna"
   SUPERFILE_DEST="~/.config/superfile/theme/sienna.toml"
   DOOIT_DEST="~/.config/dooit/config.py"
   SLUMBER_DEST="~/.config/slumber/config.yml"
   ABTOP_DEST="~/.config/abtop/config.toml"
+  LAZYGIT_DEST="~/.config/lazygit/config.yml"
+  LAZYDOCKER_DEST="~/.config/lazydocker/config.yml"
+  NAP_DEST="${XDG_CONFIG_HOME:-~/.config}/nap/config.yaml"
 fi
 
 # ---------------------------------------------------------------------------
@@ -86,14 +103,14 @@ yazi          write    yazi/theme.toml                         ~/.config/yazi/th
 neovim        write    neovim/sienna.lua                       ~/.config/nvim/colors/sienna.lua
 superfile     write    superfile/sienna.toml                   $SUPERFILE_DEST
 television    write    television/sienna.toml                  ~/.config/television/themes/sienna.toml
-lazygit       snippet  lazygit/config.yml                      ~/.config/lazygit/config.yml
-lazydocker    snippet  lazydocker/config.yml                   ~/.config/jesseduffield/lazydocker/config.yml
+lazygit       snippet  lazygit/config.yml                      $LAZYGIT_DEST
+lazydocker    snippet  lazydocker/config.yml                   $LAZYDOCKER_DEST
 bat           snippet  bat/config                              ~/.config/bat/config
 fastfetch     snippet  fastfetch/config.jsonc                  ~/.config/fastfetch/config.jsonc
 dooit         snippet  dooit/config.py                         $DOOIT_DEST
 harlequin     snippet  harlequin/harlequin.toml                ~/.harlequin.toml
 slumber       snippet  slumber/config.yml                      $SLUMBER_DEST
-nap           snippet  nap/config.yaml                         ~/.nap/config.yaml
+nap           snippet  nap/config.yaml                         $NAP_DEST
 abtop         snippet  abtop/config.toml                       $ABTOP_DEST
 delta         snippet  delta/gitconfig.snippet                 ~/.gitconfig
 fzf           snippet  fzf/options.env                         your shell rc (~/.zshrc, ~/.bashrc)
@@ -128,7 +145,7 @@ activation_hint() {
     btop)       echo "Set color_theme = \"sienna\" in ~/.config/btop/btop.conf" ;;
     neovim)     echo "Run :colorscheme sienna (or add vim.cmd.colorscheme('sienna') to init.lua)" ;;
     superfile)  echo "Set theme = 'sienna' in your superfile config.toml" ;;
-    television) echo "Set theme = \"sienna\" in ~/.config/television/config.toml" ;;
+    television) echo "Set theme = \"sienna\" under [ui] in ~/.config/television/config.toml" ;;
     *)          echo "" ;;
   esac
 }
@@ -270,12 +287,19 @@ cmd_install() {
         return
       fi
       ensure_parent "$abs_dest"
-      # Never overwrite an existing .sienna.bak — preserve the user's original file!
+      # Never overwrite an existing .sienna.bak — and never clobber subsequent user customizations!
       if [[ -e "$abs_dest" || -L "$abs_dest" ]]; then
         if ! cmp -s "$abs_src" "$abs_dest" 2>/dev/null; then
           if [[ ! -e "$abs_dest.sienna.bak" ]]; then
             cp -pL "$abs_dest" "$abs_dest.sienna.bak" 2>/dev/null || cp -p "$abs_dest" "$abs_dest.sienna.bak"
             printf "${C_WARN}backed up${C_RESET}  %s -> %s.sienna.bak\n" "$abs_dest" "$abs_dest"
+          elif ! cmp -s "$abs_dest" "$abs_dest.sienna.bak" 2>/dev/null; then
+            local n=1
+            while [[ -e "$abs_dest.sienna.bak.$n" ]]; do
+              n=$((n + 1))
+            done
+            cp -pL "$abs_dest" "$abs_dest.sienna.bak.$n" 2>/dev/null || cp -p "$abs_dest" "$abs_dest.sienna.bak.$n"
+            printf "${C_WARN}backed up${C_RESET}  %s -> %s.sienna.bak.%d (preserved user edits)\n" "$abs_dest" "$abs_dest" "$n"
           fi
         fi
       fi
@@ -330,17 +354,22 @@ cmd_uninstall() {
   abs_src="$THEMES/$src"
   abs_dest="$(expand_home "$dest")"
 
-  if [[ -e "$abs_dest.sienna.bak" ]]; then
-    mv "$abs_dest.sienna.bak" "$abs_dest"
-    printf "${C_OK}restored${C_RESET}   %-14s <- .sienna.bak\n" "$target"
-  elif [[ -e "$abs_dest" ]]; then
-    # Safety: only remove if it matches Sienna's shipped file (never delete unrelated user configs)
+  if [[ -e "$abs_dest" ]]; then
+    # Safety: never overwrite or delete a file the user customized after installing Sienna.
     if cmp -s "$abs_src" "$abs_dest" 2>/dev/null; then
-      rm -f "$abs_dest"
-      printf "${C_OK}removed${C_RESET}    %-14s (unmodified Sienna file)\n" "$target"
+      if [[ -e "$abs_dest.sienna.bak" ]]; then
+        mv "$abs_dest.sienna.bak" "$abs_dest"
+        printf "${C_OK}restored${C_RESET}   %-14s <- .sienna.bak\n" "$target"
+      else
+        rm -f "$abs_dest"
+        printf "${C_OK}removed${C_RESET}    %-14s (unmodified Sienna file)\n" "$target"
+      fi
     else
       printf "${C_WARN}kept${C_RESET}       %-14s (modified or not installed by Sienna; remove manually: %s)\n" "$target" "$abs_dest"
     fi
+  elif [[ -e "$abs_dest.sienna.bak" ]]; then
+    mv "$abs_dest.sienna.bak" "$abs_dest"
+    printf "${C_OK}restored${C_RESET}   %-14s <- .sienna.bak\n" "$target"
   else
     printf "${C_DIM}skip       %-14s (nothing installed)${C_RESET}\n" "$target"
   fi

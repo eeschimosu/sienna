@@ -8,11 +8,15 @@ from these values.
 | Role            | Hex       | RGB                | Used for                                      |
 |-----------------|-----------|--------------------|-----------------------------------------------|
 | Background      | `#FAF9F5` | rgb(250, 249, 245) | Window background, default surface             |
-| Foreground      | `#1a1a1a` | rgb(26, 26, 26)    | Body text, default ink                          |
-| Selection       | `#E0DDD5` | rgb(224, 221, 213) | Selected text/row background                    |
-| Border          | `#d5d0c8` | rgb(213, 208, 200) | Inactive panel borders                          |
-| Inactive        | `#b0a99e` | rgb(176, 169, 158) | Muted/dimmed text                               |
-| Meter bg        | `#E8C4A8` | rgb(232, 196, 168) | Progress-bar troughs (light terracotta)         |
+| Bg subtle       | `#F3F0E8` | rgb(243, 240, 232) | Recessed panels, cards, subtle fills           |
+| Bg elevated     | `#FFFFFF` | rgb(255, 255, 255) | Elevated sheets and button label ink           |
+| Foreground      | `#1a1a1a` | rgb(26, 26, 26)    | Body text, default ink                         |
+| Fg secondary    | `#2c2c2c` | rgb(44, 44, 44)    | Secondary text, identifiers                    |
+| Selection       | `#E0DDD5` | rgb(224, 221, 213) | Selected text/row background                   |
+| Border          | `#d5d0c8` | rgb(213, 208, 200) | Inactive panel borders                         |
+| Inactive        | `#b0a99e` | rgb(176, 169, 158) | Muted/dimmed chrome                            |
+| Meter bg        | `#E8C4A8` | rgb(232, 196, 168) | Progress-bar troughs (light terracotta)        |
+| Indent          | `#EDEAE2` | rgb(237, 234, 226) | Editor indent guides                           |
 
 ## Accent ladder
 
@@ -23,6 +27,7 @@ from these values.
 | Accent dark     | `#B85535` | Pressed state, dark sienna accents                        |
 | Cursor          | `#D97757` | Terminal cursor (~accent, slightly warmer)                |
 | Light accent    | `#E8C4A8` | Subtle highlights, cherry-picked commits                  |
+| Warm accent     | `#E8A87C` | Soft terracotta highlight                                 |
 
 ## Complementary palette
 
@@ -36,6 +41,7 @@ from these values.
 | Steel           | `#7A92A8` | Cool complement (blue family)         |
 | Steel dark      | `#5A7490` | Deep steel; info/secondary text       |
 | Steel light     | `#A0B0C0` | Subtle info states                    |
+| Warm mid        | `#c2bab0` | Mid warm gray for dividers            |
 
 ## Syntax / status
 
@@ -52,6 +58,11 @@ from these values.
 | Warning    | `#c9984a` | Warnings                              |
 | Info       | `#3d7ab5` | Info messages, links                  |
 | Added      | `#4a8c5c` | Git additions                         |
+| Diff add   | `#d4eedb` | Pastel diff addition background       |
+| Diff add+  | `#a8d8b5` | Emphasized diff addition background   |
+| Diff del   | `#f7d4d4` | Pastel diff deletion background       |
+| Diff del+  | `#efafaf` | Emphasized diff deletion background   |
+| Diff chg   | `#e8e4d0` | Pastel diff change background         |
 
 ## ANSI 0–15 (terminal palette)
 

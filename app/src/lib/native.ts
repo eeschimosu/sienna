@@ -29,13 +29,14 @@ export async function copyToClipboard(text: string): Promise<boolean> {
   try {
     const area = document.createElement("textarea");
     area.value = text;
+    area.setAttribute("readonly", "");
     area.style.position = "fixed";
     area.style.opacity = "0";
     document.body.appendChild(area);
     area.select();
-    document.execCommand("copy");
+    const ok = document.execCommand("copy");
     document.body.removeChild(area);
-    return true;
+    return ok;
   } catch {
     return false;
   }
@@ -45,7 +46,7 @@ export async function downloadOrShareFile(
   filename: string,
   content: string,
   mimeType = "text/plain;charset=utf-8"
-): Promise<"shared" | "downloaded"> {
+): Promise<"shared" | "downloaded" | "cancelled"> {
   pulseHaptic(16);
 
   const isTouch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
@@ -59,8 +60,11 @@ export async function downloadOrShareFile(
         });
         return "shared";
       }
-    } catch {
-      // Fall through to browser download
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return "cancelled";
+      }
+      // Fall through to browser download on unsupported share errors
     }
   }
 

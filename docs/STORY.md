@@ -51,7 +51,7 @@ Theme stickers come and go. The pain isn't picking a theme — it's keeping
 *twenty* config files in sync when you tweak one color or add one app.
 
 Sienna is a single source of truth: the palette is defined once, the
-per-app configs are generated from it, and `brew install sienna` applies
+per-app configs are generated from it, and `brew install eeschimosu/tap/sienna` applies
 the whole stack to a fresh machine in under a minute.
 
 If you change `#D77757` here, every app changes the next time you reinstall.
@@ -60,9 +60,9 @@ If you change `#D77757` here, every app changes the next time you reinstall.
 
 - **Not a dark theme.** Sienna only ships a light variant. A dark variant
   ("nocturne sienna"?) is plausible but separate.
-- **Not a brand kit.** The Sienna palette overlaps with the Anthropic accent
-  by coincidence — both reach for the same warm terracotta — but Sienna is
-  a personal workstation theme, not affiliated.
+- **Not a brand kit.** Sienna is inspired by warm editorial paper and
+  terracotta UI palettes, but it is an independent personal workstation theme,
+  not affiliated with any company.
 - **Not opinionated about fonts.** Sienna is a color palette only. Pair it
   with whatever monospace you like; SF Mono and Berkeley Mono both look
   great.

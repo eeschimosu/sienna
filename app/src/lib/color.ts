@@ -313,8 +313,12 @@ export function buildLivePalette(
   };
 
   const liveAnsi = base.ansi.map((slot) => {
+    if (slot.slot === 6) return { ...slot, hex: liveComplements.steelDark };
     if (slot.slot === 9) return { ...slot, hex: liveAccent.primary };
+    if (slot.slot === 10) return { ...slot, hex: liveComplements.sageDark };
+    if (slot.slot === 12) return { ...slot, hex: liveComplements.steel };
     if (slot.slot === 13) return { ...slot, hex: liveAccent.dark };
+    if (slot.slot === 14) return { ...slot, hex: liveComplements.sage };
     if (slot.slot === 15 && mode === "light") return { ...slot, hex: liveSurfaces.bg };
     return slot;
   });
@@ -329,30 +333,155 @@ export function buildLivePalette(
   };
 }
 
+export function floorContrast(ratio: number): string {
+  return (Math.floor(ratio * 10) / 10).toFixed(1);
+}
+
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 export function patchConfigWithPalette(
   rawConfig: string,
   live: CanonicalPalette
 ): string {
-  const pairs: Array<[string, string]> = [
+  const rawPairs: Array<[string, string]> = [
     [canonicalPalette.surfaces.bg, live.surfaces.bg],
     [canonicalPalette.surfaces.bgSubtle, live.surfaces.bgSubtle],
     [canonicalPalette.surfaces.selection, live.surfaces.selection],
     [canonicalPalette.surfaces.border, live.surfaces.border],
+    [canonicalPalette.surfaces.meterBg, live.surfaces.meterBg],
     [canonicalPalette.accent.primary, live.accent.primary],
     [canonicalPalette.accent.hover, live.accent.hover],
     [canonicalPalette.accent.dark, live.accent.dark],
     [canonicalPalette.accent.cursor, live.accent.cursor],
     [canonicalPalette.accent.light, live.accent.light],
+    [canonicalPalette.accent.warm, live.accent.warm],
     [canonicalPalette.complements.caramel, live.complements.caramel],
     [canonicalPalette.complements.golden, live.complements.golden],
+    [canonicalPalette.complements.sage, live.complements.sage],
+    [canonicalPalette.complements.sageDark, live.complements.sageDark],
+    [canonicalPalette.complements.steel, live.complements.steel],
+    [canonicalPalette.complements.steelDark, live.complements.steelDark],
     [canonicalPalette.syntax.number, live.syntax.number],
   ];
 
-  let out = rawConfig;
-  for (const [from, to] of pairs) {
-    if (from.toLowerCase() === to.toLowerCase()) continue;
-    const re = new RegExp(from.replace("#", "#?"), "gi");
-    out = out.replace(re, (match) => (match.startsWith("#") ? to : to.slice(1)));
+  // Deduplicate by lowercase source hex and skip unchanged tokens
+  const seen = new Set<string>();
+  const pairs: Array<[string, string]> = [];
+  for (const [from, to] of rawPairs) {
+    const key = from.toLowerCase();
+    if (seen.has(key) || key === to.toLowerCase()) continue;
+    seen.add(key);
+    pairs.push([from, to]);
   }
+  if (pairs.length === 0) return rawConfig;
+
+  let out = rawConfig;
+
+  // 1. Hex tokens (#RRGGBB and bare RRGGBB / 0xFFRRGGBB) — single-pass map avoids cascade collisions
+  const hexMap = new Map(pairs.map(([from, to]) => [from.slice(1).toLowerCase(), to]));
+  const hexPattern = new RegExp(
+    `#?(${pairs.map(([from]) => escapeRegExp(from.slice(1))).join("|")})`,
+    "gi"
+  );
+  out = out.replace(hexPattern, (match, digits: string) => {
+    const replacement = hexMap.get(digits.toLowerCase());
+    if (!replacement) return match;
+    return match.startsWith("#") ? replacement : replacement.slice(1);
+  });
+
+  // 2. SwiftUI float triples: Color(red: 0.8431, green: 0.4667, blue: 0.3412)
+  if (out.includes("Color(red:")) {
+    const swiftMap = new Map(
+      pairs.map(([from, to]) => {
+        const [fr, fg, fb] = hexToRgb(from).map((v) => (v / 255).toFixed(4));
+        const [tr, tg, tb] = hexToRgb(to).map((v) => (v / 255).toFixed(4));
+        return [`${fr},${fg},${fb}`, `Color(red: ${tr}, green: ${tg}, blue: ${tb})`];
+      })
+    );
+    out = out.replace(
+      /Color\(red:\s*(\d\.\d{4}),\s*green:\s*(\d\.\d{4}),\s*blue:\s*(\d\.\d{4})\)/g,
+      (m, r: string, g: string, b: string) => swiftMap.get(`${r},${g},${b}`) ?? m
+    );
+  }
+
+  // 3. Fastfetch / ANSI 24-bit RGB triples: 38;2;R;G;B or 48;2;R;G;B
+  if (out.includes(";2;")) {
+    const rgbMap = new Map(
+      pairs.map(([from, to]) => [hexToRgb(from).join(";"), hexToRgb(to).join(";")])
+    );
+    out = out.replace(/(38|48);2;(\d{1,3});(\d{1,3});(\d{1,3})/g, (m, prefix: string, r: string, g: string, b: string) => {
+      const rep = rgbMap.get(`${r};${g};${b}`);
+      return rep ? `${prefix};2;${rep}` : m;
+    });
+  }
+
+  // 4. Xcode float strings: "0.843137 0.466667 0.341176 1.000000"
+  if (out.includes("DVT")) {
+    const xcodeMap = new Map(
+      pairs.map(([from, to]) => {
+        const fk = hexToRgb(from)
+          .map((v) => (v / 255).toFixed(6))
+          .join(" ");
+        const tv = hexToRgb(to)
+          .map((v) => (v / 255).toFixed(6))
+          .join(" ");
+        return [fk, tv];
+      })
+    );
+    out = out.replace(
+      /(\d\.\d{6}\s+\d\.\d{6}\s+\d\.\d{6})(\s+\d\.\d{6})/g,
+      (m, rgb: string, alpha: string) => {
+        const rep = xcodeMap.get(rgb);
+        return rep ? `${rep}${alpha}` : m;
+      }
+    );
+  }
+
+  // 5. Alfred rgba(R,G,B,A)
+  if (out.includes("rgba(")) {
+    const rgbaMap = new Map(
+      pairs.map(([from, to]) => [hexToRgb(from).join(","), hexToRgb(to).join(",")])
+    );
+    out = out.replace(/rgba\((\d{1,3}),\s*(\d{1,3}),\s*(\d{1,3}),/g, (m, r: string, g: string, b: string) => {
+      const rep = rgbaMap.get(`${r},${g},${b}`);
+      return rep ? `rgba(${rep},` : m;
+    });
+  }
+
+  // 6. Chrome JSON RGB arrays: [250, 249, 245] (single or multi-line)
+  if (out.includes('"manifest_version"')) {
+    const arrMap = new Map(
+      pairs.map(([from, to]) => [hexToRgb(from).join(","), hexToRgb(to)])
+    );
+    out = out.replace(
+      /\[\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*\]/g,
+      (m, r: string, g: string, b: string) => {
+        const rep = arrMap.get(`${r},${g},${b}`);
+        if (!rep) return m;
+        return m.includes("\n")
+          ? `[\n        ${rep[0]},\n        ${rep[1]},\n        ${rep[2]}\n      ]`
+          : `[${rep[0]}, ${rep[1]}, ${rep[2]}]`;
+      }
+    );
+  }
+
+  // 7. iTerm2 XML plist color dicts (Blue/Green/Red Component <real>)
+  if (out.includes("<key>Blue Component</key>")) {
+    const itermMap = new Map(
+      pairs.map(([from, to]) => [hexToRgb(from).join(","), hexToRgb(to)])
+    );
+    out = out.replace(
+      /(<key>Blue Component<\/key>\s*<real>)([0-9.eE+-]+)(<\/real>\s*<key>Color Space<\/key>\s*<string>sRGB<\/string>\s*<key>Green Component<\/key>\s*<real>)([0-9.eE+-]+)(<\/real>\s*<key>Red Component<\/key>\s*<real>)([0-9.eE+-]+)(<\/real>)/g,
+      (m, p1: string, bStr: string, p2: string, gStr: string, p3: string, rStr: string, p4: string) => {
+        const key = `${Math.round(Number(rStr) * 255)},${Math.round(Number(gStr) * 255)},${Math.round(Number(bStr) * 255)}`;
+        const rep = itermMap.get(key);
+        if (!rep) return m;
+        return `${p1}${rep[2] / 255}${p2}${rep[1] / 255}${p3}${rep[0] / 255}${p4}`;
+      }
+    );
+  }
+
   return out;
 }

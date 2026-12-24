@@ -196,6 +196,10 @@ describe("Hono 4 Cloudflare Worker API", () => {
       "https://sienna.iglustar.io/i/ghostty?h=-8&w=10"
     );
 
+    const legacyPostRedirect = await api.request("https://sienna.ichim.me/mcp", { method: "POST" });
+    expect(legacyPostRedirect.status).toBe(308);
+    expect(legacyPostRedirect.headers.get("Location")).toBe("https://sienna.iglustar.io/mcp");
+
     const flippedOg = await api.request("/api/og.svg", {}, { SITE_URL: "https://siennatheme.com" });
     expect(await flippedOg.text()).toContain("siennatheme.com");
 
@@ -360,10 +364,44 @@ describe("SEO/AEO & Agent-Ready Layer (OpenAPI 3.1, llms.txt, Streamable HTTP MC
     const badTargetBody = (await badTarget.json()) as { result: { isError: boolean } };
     expect(badTargetBody.result.isError).toBe(true);
 
+    // Arbitrary JSON-RPC notification (no id) returns 202
+    const cancelNotif = await postMcp({ jsonrpc: "2.0", method: "notifications/cancelled" });
+    expect(cancelNotif.status).toBe(202);
+
+    // Unknown method returns HTTP 200 with JSON-RPC -32601 error object
+    const unknownMethod = await postMcp({ jsonrpc: "2.0", id: 7, method: "nope/method" });
+    expect(unknownMethod.status).toBe(200);
+    const unknownBody = (await unknownMethod.json()) as { error: { code: number } };
+    expect(unknownBody.error.code).toBe(-32601);
+
     // GET /mcp returns 405 Method Not Allowed
     const getRes = await api.request("/mcp");
     expect(getRes.status).toBe(405);
     expect(getRes.headers.get("Allow")).toContain("POST");
+  });
+
+  it("GET /api/export/:id patches multi-format targets (SwiftUI, fastfetch, Xcode, iTerm2, Alfred, Chrome)", async () => {
+    const tunedRes = await api.request("/api/palette?h=12&w=6&p=-2");
+    const tunedJson = (await tunedRes.json()) as {
+      palette: { accent: { primary: string }; ansi: Array<{ slot: number; hex: string }> };
+    };
+    expect(tunedJson.palette.ansi.find((a) => a.slot === 14)?.hex).not.toBe("#8BAF80");
+
+    for (const id of ["ios-swiftui", "fastfetch", "xcode", "iterm2", "alfred", "chrome"]) {
+      const baseRes = await api.request(`/api/export/${id}`);
+      const modRes = await api.request(`/api/export/${id}?h=12&w=6&p=-2`);
+      expect(baseRes.status).toBe(200);
+      expect(modRes.status).toBe(200);
+      const baseText = await baseRes.text();
+      const modText = await modRes.text();
+      expect(modText).not.toBe(baseText);
+      if (id === "ios-swiftui") {
+        expect(modText).not.toContain("Color(red: 0.8431, green: 0.4667, blue: 0.3412)");
+      }
+      if (id === "fastfetch") {
+        expect(modText).not.toContain("38;2;215;119;87");
+      }
+    }
   });
 
   it("POST /mcp enforces per-IP rate limiting (429 + Retry-After)", async () => {
@@ -405,13 +443,25 @@ describe("SEO/AEO & Agent-Ready Layer (OpenAPI 3.1, llms.txt, Streamable HTTP MC
     expect(expTool?.annotations?.readOnlyHint).toBe(true);
 
     const palOut = (await palTool?.execute({ hueShift: 0, warmth: 0, paperTone: 0 })) as {
-      contrast: { inkOnCream: { grade: string }; whiteOnAccentDark: { ratio: number } };
+      contrast: {
+        inkOnCream: { grade: string };
+        accentOnCream: { ratio: number };
+        accentDarkOnCream: { ratio: number };
+        whiteOnAccentDark: { ratio: number };
+      };
     };
     expect(palOut.contrast.inkOnCream.grade).toBe("AAA");
+    expect(palOut.contrast.accentOnCream.ratio).toBeGreaterThan(2.5);
+    expect(palOut.contrast.accentDarkOnCream.ratio).toBeGreaterThanOrEqual(4.5);
     expect(palOut.contrast.whiteOnAccentDark.ratio).toBeGreaterThanOrEqual(4.5);
 
-    const expOut = (await expTool?.execute({ id: "neovim" })) as { filename: string; content: string };
+    const expOut = (await expTool?.execute({ id: "neovim", hueShift: 8 })) as {
+      filename: string;
+      exportUrl: string;
+      content: string;
+    };
     expect(expOut.filename).toBe("sienna.lua");
+    expect(expOut.exportUrl).toContain("?h=8&w=0&p=0");
     expect(expOut.content).toContain("sienna");
   });
 });

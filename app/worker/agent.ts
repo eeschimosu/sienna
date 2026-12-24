@@ -22,7 +22,7 @@ export interface IntegrationRecord {
 }
 
 export const INTEGRATIONS = integrationsData as IntegrationRecord[];
-export const MCP_PROTOCOL_VERSION = "2025-03-26";
+export const MCP_PROTOCOL_VERSION = "2025-06-18";
 
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 60;
@@ -549,6 +549,9 @@ export function buildOpenApiSpec(origin: string) {
             "202": {
               description: "Notification accepted",
             },
+            "400": {
+              description: "Invalid JSON or malformed JSON-RPC 2.0 request",
+            },
             "429": {
               description: "Rate limit exceeded",
             },
@@ -633,6 +636,7 @@ export function handleMcpJsonRpc(
   }
 
   const req = rawBody as JsonRpcRequest;
+  const isNotification = !Object.prototype.hasOwnProperty.call(req, "id");
   const id = req.id !== undefined ? req.id : null;
 
   if (req.jsonrpc !== "2.0" || typeof req.method !== "string") {
@@ -644,6 +648,11 @@ export function handleMcpJsonRpc(
         error: { code: -32600, message: "Invalid Request: jsonrpc must be '2.0' and method a string" },
       },
     };
+  }
+
+  // Any JSON-RPC notification (no id) receives HTTP 202 with empty body per Streamable HTTP MCP spec
+  if (isNotification) {
+    return { status: 202, body: null };
   }
 
   switch (req.method) {
@@ -793,7 +802,7 @@ export function handleMcpJsonRpc(
       }
 
       return {
-        status: 400,
+        status: 200,
         body: {
           jsonrpc: "2.0",
           id,
@@ -804,7 +813,7 @@ export function handleMcpJsonRpc(
 
     default: {
       return {
-        status: 400,
+        status: 200,
         body: {
           jsonrpc: "2.0",
           id,

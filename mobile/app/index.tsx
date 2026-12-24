@@ -13,9 +13,9 @@ import palette from "../../palette.json";
 
 const PRESETS = [
   { name: "Burnt Sienna", bg: palette.surfaces.bg, accent: palette.accent.primary },
-  { name: "Tuscan Clay", bg: "#F4EFE4", accent: "#C65D3B" },
-  { name: "Sun-Bleached Linen", bg: "#FDFCF9", accent: "#DC8466" },
-  { name: "Roman Ochre", bg: "#F8F4EA", accent: "#D08A47" },
+  { name: "Tuscan Clay", bg: "#F7F5EE", accent: "#E15E4D" },
+  { name: "Sun-Bleached Linen", bg: "#FDFDFB", accent: "#CD825C" },
+  { name: "Roman Ochre", bg: "#F9F8F2", accent: "#E19C51" },
 ] as const;
 
 export default function SiennaMobileScreen() {

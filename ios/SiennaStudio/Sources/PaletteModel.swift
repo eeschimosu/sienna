@@ -90,6 +90,19 @@ struct RGBColor: Equatable, Hashable, Sendable {
         }
         return RGBColor(r: r1 + m, g: g1 + m, b: b1 + m)
     }
+
+    func ensureMinContrast(against backgrounds: [RGBColor], minRatio: Double = 4.5) -> RGBColor {
+        let isDarkGround = backgrounds.contains { $0.relativeLuminance < 0.18 }
+        let step = isDarkGround ? 2.0 : -2.0
+        var candidate = self
+        for _ in 0..<30 {
+            if backgrounds.allSatisfy({ candidate.contrastRatio(against: $0) >= minRatio }) {
+                return candidate
+            }
+            candidate = candidate.shifted(hueDelta: 0, satDelta: 0, lightDelta: step)
+        }
+        return candidate
+    }
 }
 
 struct SwatchItem: Identifiable, Hashable {
@@ -145,12 +158,17 @@ final class SiennaPaletteStore {
 
     var accent: RGBColor { RGBColor(hex: "#D77757").shifted(hueDelta: hueShift, satDelta: warmth, lightDelta: 0) }
     var accentHover: RGBColor { RGBColor(hex: "#C06040").shifted(hueDelta: hueShift, satDelta: warmth, lightDelta: 0) }
-    var accentDark: RGBColor { RGBColor(hex: "#B85535").shifted(hueDelta: hueShift, satDelta: warmth, lightDelta: 0) }
+    var accentDark: RGBColor {
+        let raw = RGBColor(hex: "#B85535").shifted(hueDelta: hueShift, satDelta: warmth, lightDelta: 0)
+        return raw.ensureMinContrast(against: [RGBColor(hex: "#FFFFFF"), bg], minRatio: 4.5)
+    }
+    var cursor: RGBColor { RGBColor(hex: "#D97757").shifted(hueDelta: hueShift, satDelta: warmth, lightDelta: 0) }
     var accentLight: RGBColor { RGBColor(hex: "#E8C4A8").shifted(hueDelta: hueShift, satDelta: warmth * 0.6, lightDelta: paperTone * 0.4) }
 
     var caramel: RGBColor { RGBColor(hex: "#C08B5C").shifted(hueDelta: hueShift * 0.7, satDelta: warmth * 0.5, lightDelta: 0) }
     var sage: RGBColor { RGBColor(hex: "#8BAF80") }
-    var sageDark: RGBColor { RGBColor(hex: "#4a8c5c") }
+    var sageDark: RGBColor { RGBColor(hex: "#6E9A62") }
+    var stringColor: RGBColor { RGBColor(hex: "#4a8c5c") }
     var steel: RGBColor { RGBColor(hex: "#7A92A8") }
     var info: RGBColor { RGBColor(hex: "#3d7ab5") }
     var keyword: RGBColor { RGBColor(hex: "#7c5cc4") }
@@ -171,7 +189,7 @@ final class SiennaPaletteStore {
             SwatchItem(id: "caramel", name: "Caramel", group: "Complements", color: caramel),
             SwatchItem(id: "sage", name: "Sage", group: "Complements", color: sage),
             SwatchItem(id: "steel", name: "Steel", group: "Complements", color: steel),
-            SwatchItem(id: "str", name: "String", group: "Syntax", color: sageDark),
+            SwatchItem(id: "str", name: "String", group: "Syntax", color: stringColor),
             SwatchItem(id: "kw", name: "Keyword", group: "Syntax", color: keyword),
             SwatchItem(id: "fn", name: "Function", group: "Syntax", color: info),
             SwatchItem(id: "err", name: "Error", group: "Syntax", color: error),
@@ -182,7 +200,7 @@ final class SiennaPaletteStore {
         [
             (0, "ink", fg),
             (1, "red", error),
-            (2, "green", sageDark),
+            (2, "green", stringColor),
             (3, "yellow", RGBColor(hex: "#c9984a")),
             (4, "blue", info),
             (5, "magenta", keyword),
@@ -190,7 +208,7 @@ final class SiennaPaletteStore {
             (7, "white", RGBColor(hex: "#2c2c2c")),
             (8, "comment", RGBColor(hex: "#8c8c8c")),
             (9, "terracotta", accent),
-            (10, "sage dark", RGBColor(hex: "#6E9A62")),
+            (10, "sage dark", sageDark),
             (11, "gold", typeColor),
             (12, "steel", steel),
             (13, "dark sienna", accentDark),
@@ -200,7 +218,10 @@ final class SiennaPaletteStore {
     }
 
     var exports: [ThemeExportItem] {
-        [
+        let ghosttyPalette = ansiSlots
+            .map { "palette = \($0.0)=\($0.2.hex)" }
+            .joined(separator: "\n")
+        return [
             ThemeExportItem(
                 id: "ghostty",
                 name: "Ghostty",
@@ -211,16 +232,11 @@ final class SiennaPaletteStore {
                 # Sienna theme for Ghostty
                 background = \(bg.hex)
                 foreground = \(fg.hex)
-                cursor-color = \(accent.hex)
+                cursor-color = \(cursor.hex)
+                cursor-text = \(bg.hex)
                 selection-background = \(selection.hex)
                 selection-foreground = \(fg.hex)
-                palette = 0=\(fg.hex)
-                palette = 1=\(error.hex)
-                palette = 2=\(sageDark.hex)
-                palette = 9=\(accent.hex)
-                palette = 13=\(accentDark.hex)
-                palette = 14=\(sage.hex)
-                palette = 15=\(bg.hex)
+                \(ghosttyPalette)
                 """
             ),
             ThemeExportItem(
@@ -256,7 +272,7 @@ final class SiennaPaletteStore {
                 vim.api.nvim_set_hl(0, "Normal", { fg = "\(fg.hex)", bg = "\(bg.hex)" })
                 vim.api.nvim_set_hl(0, "Visual", { bg = "\(selection.hex)" })
                 vim.api.nvim_set_hl(0, "StatusLine", { fg = "\(bg.hex)", bg = "\(accent.hex)", bold = true })
-                vim.api.nvim_set_hl(0, "String", { fg = "\(sageDark.hex)" })
+                vim.api.nvim_set_hl(0, "String", { fg = "\(stringColor.hex)" })
                 vim.api.nvim_set_hl(0, "Keyword", { fg = "\(keyword.hex)" })
                 vim.api.nvim_set_hl(0, "Function", { fg = "\(info.hex)" })
                 """
@@ -369,7 +385,8 @@ final class SiennaPaletteStore {
     func wcagLabel(for color: RGBColor) -> String {
         if color.hex == bg.hex { return "Base" }
         let ratio = color.contrastRatio(against: bg)
-        let grade = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "AA+" : "Low"
-        return String(format: "%.1f:1 %@", ratio, grade)
+        let floored = floor(ratio * 10.0) / 10.0
+        let grade = ratio >= 7 ? "AAA" : ratio >= 4.5 ? "AA" : ratio >= 3 ? "AA Large" : "Fail"
+        return String(format: "%.1f:1 %@", floored, grade)
     }
 }

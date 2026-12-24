@@ -1,7 +1,7 @@
-import { useEffect, useRef } from "react";
-import { MoveHorizontal } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Copy, MoveHorizontal } from "lucide-react";
 import { SITE_CONTENT } from "../content";
-import { contrastRatio, getStoneSurface, wcagGrade, type CanonicalPalette } from "../lib/color";
+import { contrastRatio, floorContrast, getStoneSurface, wcagGrade, type CanonicalPalette } from "../lib/color";
 import { clamp, lerp, registerScene, smoothstep } from "../lib/engine";
 import { copyToClipboard } from "../lib/native";
 
@@ -137,6 +137,7 @@ export function ModeCompare({ palette, light, dark, onNotify }: ModeCompareProps
   const frameRef = useRef<HTMLDivElement | null>(null);
   const rangeRef = useRef<HTMLInputElement | null>(null);
   const takenOverRef = useRef(false);
+  const [splitPct, setSplitPct] = useState(58);
 
   const setSplit = (value: number) => {
     frameRef.current?.style.setProperty("--split", `${value}%`);
@@ -148,7 +149,7 @@ export function ModeCompare({ palette, light, dark, onNotify }: ModeCompareProps
     if (!frame || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     return registerScene(frame, (p) => {
       if (takenOverRef.current) return;
-      const value = lerp(92, 50, smoothstep(clamp((p - 0.2) / 0.4)));
+      const value = lerp(82, 50, smoothstep(clamp((p - 0.15) / 0.45)));
       setSplit(value);
       if (rangeRef.current) rangeRef.current.value = String(Math.round(value));
     });
@@ -177,7 +178,9 @@ export function ModeCompare({ palette, light, dark, onNotify }: ModeCompareProps
           className="compare-frame relative mt-9 h-[400px] overflow-hidden rounded-[20px] border sm:h-[470px]"
           style={{ borderColor: palette.surfaces.border, boxShadow: "var(--sienna-lift)" }}
         >
-          <EditorScene palette={light} />
+          <div aria-hidden="true" className="h-full">
+            <EditorScene palette={light} />
+          </div>
           <div aria-hidden="true" className="compare-dark absolute inset-0">
             <EditorScene palette={dark} />
           </div>
@@ -188,12 +191,15 @@ export function ModeCompare({ palette, light, dark, onNotify }: ModeCompareProps
             max={100}
             defaultValue={58}
             aria-label="Share of the editor shown in Sienna Light"
+            aria-valuetext={`${splitPct}% Sienna Light, ${100 - splitPct}% Sienna Dark`}
             onPointerDown={() => {
               takenOverRef.current = true;
             }}
             onChange={(e) => {
+              const next = Number(e.target.value);
               takenOverRef.current = true;
-              setSplit(Number(e.target.value));
+              setSplitPct(next);
+              setSplit(next);
             }}
             className="compare-range"
           />
@@ -231,15 +237,17 @@ export function ModeCompare({ palette, light, dark, onNotify }: ModeCompareProps
                 {ROLES.map(({ name, tone }) => {
                   const hex = tone(p).toUpperCase();
                   const ratio = contrastRatio(hex, p.surfaces.bg);
+                  const grade = wcagGrade(ratio) === "Low" ? "Fail" : wcagGrade(ratio);
                   return (
                     <button
                       key={name}
                       type="button"
+                      aria-label={`Copy ${title} ${name} ${hex}`}
                       onClick={async () => {
-                        await copyToClipboard(hex);
-                        onNotify(`Copied ${title} ${name.toLowerCase()} ${hex}`);
+                        const ok = await copyToClipboard(hex);
+                        onNotify(ok ? `Copied ${title} ${name.toLowerCase()} ${hex}` : "Copy failed");
                       }}
-                      className="grid w-full cursor-pointer grid-cols-[1rem_1fr_auto_auto] items-center gap-x-3 border-t py-2 text-left type-sm"
+                      className="group grid w-full cursor-pointer grid-cols-[1rem_1fr_auto_auto_1rem] items-center gap-x-2.5 rounded-md border-t px-1.5 py-2 text-left type-sm transition-colors duration-150 hover:bg-black/5 dark:hover:bg-white/5"
                       style={{ borderColor: p.surfaces.border, color: p.surfaces.fg }}
                     >
                       <span className="h-4 w-4 rounded-full" style={{ backgroundColor: hex }} />
@@ -249,8 +257,13 @@ export function ModeCompare({ palette, light, dark, onNotify }: ModeCompareProps
                         className="w-[6.9rem] text-right font-mono-code text-[13px]"
                         style={{ color: p.surfaces.fgSecondary }}
                       >
-                        {ratio.toFixed(1)} {wcagGrade(ratio)}
+                        {floorContrast(ratio)} {grade}
                       </span>
+                      <Copy
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5 opacity-45 transition-opacity group-hover:opacity-100"
+                        style={{ color: p.surfaces.fgSecondary }}
+                      />
                     </button>
                   );
                 })}

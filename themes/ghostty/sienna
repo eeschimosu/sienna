@@ -1,5 +1,5 @@
 # Sienna theme for Ghostty
-# Install to ~/.config/ghostty/themes/sienna (or macOS Application Support)
+# Install to ~/.config/ghostty/themes/sienna (macOS and Linux)
 # and add `theme = sienna` to your Ghostty config.
 background = #FAF9F5
 foreground = #1a1a1a

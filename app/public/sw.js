@@ -1,7 +1,6 @@
-const CACHE_NAME = "sienna-studio-v5";
+const CACHE_NAME = "sienna-studio-v6";
 const PRECACHE = [
   "./",
-  "./index.html",
   "./boot.js",
   "./manifest.webmanifest",
   "./icons/icon-192.png",
@@ -23,10 +22,9 @@ self.addEventListener("activate", (event) => {
     caches.keys().then(async (keys) => {
       await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
       await self.clients.claim();
-      // v1 to v4 served pages from the cache first, so these tabs show the previous design: refresh them once
+      // v1 to v4 served pages from the cache first, so those tabs show the previous design: refresh them once
       if (keys.some((k) => /^sienna-studio-v[1-4]$/.test(k))) {
         const tabs = await self.clients.matchAll({ type: "window" });
-        // Not awaited: the reload itself waits for this activation to finish
         for (const tab of tabs) tab.navigate(tab.url).catch(() => {});
       }
     })
@@ -49,18 +47,19 @@ self.addEventListener("fetch", (event) => {
   ) {
     return;
   }
-  // Pages come from the network first so a deploy shows on the first visit; the cache is the offline copy
+  // Pages come from the network first so a deploy shows on the first visit; cache HTML only for offline fallback
   if (event.request.mode === "navigate") {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
-          if (res.ok) {
+          const ct = res.headers.get("content-type") || "";
+          if (res.ok && !res.redirected && ct.includes("text/html")) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put("./", copy));
           }
           return res;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() => caches.match("./"))
     );
     return;
   }
@@ -68,7 +67,7 @@ self.addEventListener("fetch", (event) => {
     caches.match(event.request).then((cached) => {
       const network = fetch(event.request)
         .then((res) => {
-          if (res.ok) {
+          if (res.ok && !res.redirected) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
           }

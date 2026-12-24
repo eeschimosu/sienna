@@ -1,5 +1,4 @@
 import { useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import { Check, Copy, Download, Link2, Search, Share2, Sun, Terminal, X } from "lucide-react";
 import integrationsData from "../data/integrations.json";
 import { SITE_CONTENT } from "../content";
@@ -100,13 +99,21 @@ export function IntegrationExplorer({
   }, [active.id, controls]);
 
   const handleCopyConfig = async () => {
-    await copyToClipboard(liveContent);
+    const ok = await copyToClipboard(liveContent);
+    if (!ok) {
+      onNotify("Copy failed");
+      return;
+    }
     markCopied("file");
     onNotify(`Copied ${active.name} config`);
   };
 
   const handleCopyCmd = async () => {
-    await copyToClipboard(active.installCmd);
+    const ok = await copyToClipboard(active.installCmd);
+    if (!ok) {
+      onNotify("Copy failed");
+      return;
+    }
     markCopied("cmd");
     onNotify(`Copied: ${active.installCmd}`);
   };
@@ -114,20 +121,28 @@ export function IntegrationExplorer({
   const handleCopyEdgeCurl = async () => {
     const origin = typeof window !== "undefined" ? window.location.origin : SITE_URL;
     const cmd = `curl -fsSL "${origin}${vanityExportPath}"`;
-    await copyToClipboard(cmd);
+    const ok = await copyToClipboard(cmd);
+    if (!ok) {
+      onNotify("Copy failed");
+      return;
+    }
     markCopied("curl");
     onNotify(`Copied live edge curl command for ${active.name}`);
   };
 
   const handleDownload = async () => {
     const res = await downloadOrShareFile(active.filename, liveContent);
+    if (res === "cancelled") return;
     onNotify(res === "shared" ? `Shared ${active.filename}` : `Downloaded ${active.filename}`);
   };
+
+  const isTuned = controls.hueShift !== 0 || controls.warmth !== 0 || controls.paperTone !== 0;
 
   return (
     <section
       id="integrations"
-      className="w-full py-14 sm:py-20"
+      tabIndex={-1}
+      className="w-full py-14 scroll-mt-20 outline-none sm:py-20"
       style={{ backgroundColor: stoneSurface }}
     >
       <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
@@ -144,7 +159,7 @@ export function IntegrationExplorer({
           </div>
 
           <label
-            className="flex w-full items-center gap-2 rounded-full border px-4 py-2.5 sm:w-64"
+            className="flex w-full items-center gap-2 rounded-full border px-4 py-2.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--sienna-accent-dark)] sm:w-64"
             style={{
               borderColor: palette.surfaces.border,
               backgroundColor: palette.surfaces.bg,
@@ -156,7 +171,7 @@ export function IntegrationExplorer({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter apps"
               aria-label="Filter integrations"
-              className="w-full bg-transparent type-sm outline-none"
+              className="w-full bg-transparent type-sm outline-none placeholder:text-[var(--sienna-fg-muted)] max-sm:text-base"
               style={{ color: palette.surfaces.fg }}
             />
             {query && (
@@ -216,19 +231,12 @@ export function IntegrationExplorer({
                         document.getElementById(`category-tab-${nextSlug}`)?.focus();
                       }
                     }}
-                    className="relative cursor-pointer whitespace-nowrap rounded-full px-4 py-1.5 type-sm font-medium transition-colors duration-200"
+                    className="relative cursor-pointer whitespace-nowrap rounded-full px-4 py-1.5 type-sm font-medium transition-colors duration-200 max-sm:min-h-11"
                     style={{
+                      backgroundColor: isSelected ? pillFill : "transparent",
                       color: isSelected ? palette.surfaces.bgElevated : palette.surfaces.fgSecondary,
                     }}
                   >
-                    {isSelected && (
-                      <motion.span
-                        layoutId="category-rail-pill"
-                        transition={{ duration: 0.3, ease: [0.2, 0.7, 0.1, 1] }}
-                        className="absolute inset-0 rounded-full"
-                        style={{ backgroundColor: pillFill }}
-                      />
-                    )}
                     <span className="relative z-10">{cat}</span>
                   </button>
                 );
@@ -253,6 +261,7 @@ export function IntegrationExplorer({
         >
           {/* App list */}
           <div
+            data-lenis-prevent=""
             className="max-h-[220px] overflow-y-auto border-b p-2.5 lg:h-0 lg:max-h-none lg:min-h-full lg:border-r lg:border-b-0"
             style={{
               borderColor: palette.surfaces.border,
@@ -286,6 +295,7 @@ export function IntegrationExplorer({
                     <button
                       key={item.id}
                       type="button"
+                      aria-pressed={isSelected}
                       onClick={() => {
                         pulseHaptic(6);
                         setSelectedId(item.id);
@@ -335,7 +345,7 @@ export function IntegrationExplorer({
                       }}
                     >
                       <Sun className="h-3 w-3" style={{ color: palette.accent.dark }} />
-                      Ships light
+                      {isTuned && active.id === "terminal" ? "Canonical light plist" : "Ships light"}
                     </span>
                   </h3>
                   <p className="mt-1 type-sm" style={{ color: "var(--sienna-fg-muted)" }}>
@@ -389,7 +399,8 @@ export function IntegrationExplorer({
                   >
                     <Download className="hidden h-4 w-4 sm:inline" />
                     <Share2 className="h-4 w-4 sm:hidden" />
-                    Download
+                    <span className="hidden sm:inline">Download</span>
+                    <span className="sm:hidden">Share</span>
                   </button>
                 </div>
               </div>
@@ -424,6 +435,7 @@ export function IntegrationExplorer({
 
               {/* Live config source (4px inner radius) */}
               <pre
+                data-lenis-prevent=""
                 className="font-mono-code mt-4 max-h-[340px] overflow-auto rounded-[4px] border p-4 type-sm leading-relaxed"
                 style={{
                   borderColor: palette.surfaces.border,

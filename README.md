@@ -38,10 +38,10 @@ brew install eeschimosu/tap/sienna && sienna install all
 
 ```bash
 # Ghostty
-curl -fsSL https://sienna.iglustar.io/i/ghostty -o ~/.config/ghostty/themes/sienna
+curl -fsSL --create-dirs https://sienna.iglustar.io/i/ghostty -o ~/.config/ghostty/themes/sienna
 
 # Neovim
-curl -fsSL https://sienna.iglustar.io/i/neovim -o ~/.config/nvim/colors/sienna.lua
+curl -fsSL --create-dirs https://sienna.iglustar.io/i/neovim -o ~/.config/nvim/colors/sienna.lua
 
 # Tuned shade from Pigment Lab (?h=hue, ?w=warmth, ?p=paper)
 curl -fsSL "https://sienna.iglustar.io/i/ghostty?h=-8&w=10&p=-1"

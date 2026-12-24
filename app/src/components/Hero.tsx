@@ -35,21 +35,23 @@ export function Hero({
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-8">
         <div className="relative z-10 mx-auto text-center">
-          <h1 className="type-hero" style={{ color: palette.surfaces.fg }}>
-            <span className="block lg:inline">{SITE_CONTENT.hero.lineOne}</span>{" "}
-            <span className="whitespace-nowrap">
-              {SITE_CONTENT.hero.lineTwoPrefix}
-              <em className="type-serif-word">{SITE_CONTENT.hero.lineTwoSerif}</em>
-              <button
-                type="button"
-                onClick={onCyclePigment}
-                title="Try the next mineral pigment"
-                aria-label="Try the next mineral pigment"
-                className="relative ml-[0.08em] inline-block h-[0.2em] w-[0.2em] cursor-pointer rounded-full align-baseline transition-transform duration-200 after:absolute after:-inset-3 after:content-[''] hover:scale-125 active:scale-90"
-                style={{ backgroundColor: palette.accent.primary }}
-              />
-            </span>
-          </h1>
+          <div className="inline-flex flex-wrap items-baseline justify-center">
+            <h1 className="type-hero inline" style={{ color: palette.surfaces.fg }}>
+              <span className="block lg:inline">{SITE_CONTENT.hero.lineOne}</span>{" "}
+              <span className="whitespace-nowrap">
+                {SITE_CONTENT.hero.lineTwoPrefix}
+                <em className="type-serif-word">{SITE_CONTENT.hero.lineTwoSerif}</em>
+              </span>
+            </h1>
+            <button
+              type="button"
+              onClick={onCyclePigment}
+              title="Try the next mineral pigment"
+              aria-label="Try the next mineral pigment"
+              className="type-hero relative ml-[0.08em] inline-block h-[0.2em] w-[0.2em] cursor-pointer rounded-full align-baseline transition-transform duration-200 after:absolute after:-inset-3 after:content-[''] hover:scale-125 active:scale-90"
+              style={{ backgroundColor: palette.accent.primary }}
+            />
+          </div>
 
           <p
             className="mx-auto mt-5 max-w-[46rem] type-body max-sm:text-balance"
@@ -70,31 +72,28 @@ export function Hero({
               boxShadow: "var(--sienna-lift)",
             }}
           >
-            <span className="flex min-w-0 items-center gap-2 font-mono-code type-sm">
+            <span className="flex min-w-0 items-center gap-2 font-mono-code text-[12px] sm:text-[14px]">
               <span aria-hidden="true" className="font-semibold" style={{ color: palette.accent.dark }}>
                 $
               </span>
-              <code className="hidden truncate sm:inline" style={{ color: palette.surfaces.fg }}>
+              <code className="truncate" style={{ color: palette.surfaces.fg }}>
                 {SITE_CONTENT.brewInstallCmd}
-              </code>
-              <code className="truncate sm:hidden" style={{ color: palette.surfaces.fg }}>
-                brew install … sienna
               </code>
             </span>
             <span
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 type-sm font-semibold transition-colors duration-200"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-2 type-sm font-semibold transition-colors duration-200 sm:px-4"
               style={{
                 backgroundColor: copiedInstall ? palette.surfaces.fg : getCompliantPillFill(palette),
                 color: palette.surfaces.bgElevated,
               }}
             >
               {copiedInstall ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-              {copiedInstall ? "Copied" : "Copy"}
+              <span className="hidden sm:inline">{copiedInstall ? "Copied" : "Copy"}</span>
             </span>
           </button>
         </div>
 
-        <div id="workbench" className="relative mt-20 scroll-mt-20 sm:mt-12">
+        <div id="workbench" tabIndex={-1} className="relative mt-20 scroll-mt-20 outline-none sm:mt-12">
           <img
             src={`/brand/sienna-plate-${mode}.webp`}
             alt=""

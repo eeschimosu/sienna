@@ -95,7 +95,7 @@ Happy to answer questions about the color choices, plist generation, or the them
 
   - Single source of truth (`palette.json`) compiled into `themes/neovim/sienna.lua` alongside Ghostty, tmux, delta, lazygit, fzf, bat, yazi, and 22 more tools so your entire terminal stack matches.
   - Grab just the Neovim theme directly:
-    `curl -fsSL https://sienna.iglustar.io/i/neovim -o ~/.config/nvim/colors/sienna.lua`
+    `curl -fsSL --create-dirs https://sienna.iglustar.io/i/neovim -o ~/.config/nvim/colors/sienna.lua`
   - Or install the CLI via Homebrew:
     `brew install eeschimosu/tap/sienna && sienna install neovim`
   - Live syntax token inspector (shows exact WCAG contrast per token) and Pigment Lab: https://sienna.iglustar.io

@@ -69,6 +69,7 @@ export function startScroll(): () => void {
       smoothWheel: true,
       wheelMultiplier: 0.9,
       autoRaf: false,
+      allowNestedScroll: true,
     });
   }
 
@@ -115,6 +116,7 @@ export function scrollToTarget(hashOrY: string | number): void {
     typeof hashOrY === "number" ? hashOrY : document.querySelector<HTMLElement>(hashOrY);
   if (target == null) return;
   if (lenis) {
+    lenis.resize();
     lenis.scrollTo(target, { duration: 1.25 });
   } else if (typeof target === "number") {
     window.scrollTo({ top: target });
@@ -154,9 +156,18 @@ export function watchReveals(root: ParentNode = document): () => void {
   };
   observeNew();
 
+  const showVisible = () => {
+    const vh = window.innerHeight || 900;
+    root.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in)").forEach((el) => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top < vh * 1.15 && rect.bottom > -vh * 0.15) {
+        el.classList.add("is-in");
+      }
+    });
+  };
   const mo = new MutationObserver(observeNew);
   mo.observe(root === document ? document.body : root, { childList: true, subtree: true });
-  const safetyTimer = window.setTimeout(showAll, 2000);
+  const safetyTimer = window.setTimeout(showVisible, 2000);
 
   return () => {
     window.clearTimeout(safetyTimer);

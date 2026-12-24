@@ -1,9 +1,13 @@
 # Sienna theme for dooit v3
-# https://dooit.readthedocs.io/en/latest/customization/theming/
+# https://github.com/dooit-org/dooit
+from dooit.api import DooitAPI, subscribe
+from dooit.api.events import Startup
 from dooit.api.theme import DooitThemeBase
 
 
 class Sienna(DooitThemeBase):
+    _name: str = "sienna"
+
     # Surfaces
     background1: str = "#FAF9F5"
     background2: str = "#F3F0E8"
@@ -32,4 +36,6 @@ class Sienna(DooitThemeBase):
     accent3: str = "#7A92A8"
 
 
-theme = Sienna
+@subscribe(Startup)
+def apply_sienna(api: DooitAPI, _):
+    api.css.set_theme(Sienna)

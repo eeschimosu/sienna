@@ -36,7 +36,11 @@ export function ThemeToggle({ palette, mode, onModeChange }: ThemeToggleProps) {
             }}
             className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 type-sm font-semibold sm:h-8"
             style={{
-              backgroundColor: active ? "var(--sienna-raised)" : "transparent",
+              backgroundColor: active
+                ? mode === "dark"
+                  ? palette.surfaces.selection
+                  : "var(--sienna-raised)"
+                : "transparent",
               color: active ? palette.surfaces.fg : "var(--sienna-fg-muted)",
               boxShadow: active ? `0 0 0 1px ${palette.surfaces.border}` : "none",
             }}

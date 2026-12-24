@@ -12,12 +12,14 @@
   --sienna-border: #d5d0c8;
   --sienna-inactive: #b0a99e;
   --sienna-meter-bg: #E8C4A8;
+  --sienna-indent: #EDEAE2;
 
   /* Accent ladder */
   --sienna-accent: #D77757;
   --sienna-accent-hover: #C06040;
   --sienna-accent-dark: #B85535;
   --sienna-accent-light: #E8C4A8;
+  --sienna-accent-warm: #E8A87C;
   --sienna-cursor: #D97757;
 
   /* Complements */
@@ -25,8 +27,11 @@
   --sienna-caramel: #C08B5C;
   --sienna-sage: #8BAF80;
   --sienna-sage-dark: #6E9A62;
+  --sienna-sage-light: #A8C4A0;
   --sienna-steel: #7A92A8;
   --sienna-steel-dark: #5A7490;
+  --sienna-steel-light: #A0B0C0;
+  --sienna-warm-mid: #c2bab0;
 
   /* Syntax & Semantic */
   --sienna-comment: #8c8c8c;
@@ -35,7 +40,41 @@
   --sienna-function: #3d7ab5;
   --sienna-type: #b5873d;
   --sienna-number: #C15F3C;
+  --sienna-variable: #2c2c2c;
   --sienna-error: #c44d4d;
   --sienna-warning: #c9984a;
   --sienna-info: #3d7ab5;
+  --sienna-added: #4a8c5c;
+  --sienna-diff-add-bg: #d4eedb;
+  --sienna-diff-add-emph-bg: #a8d8b5;
+  --sienna-diff-del-bg: #f7d4d4;
+  --sienna-diff-del-emph-bg: #efafaf;
+  --sienna-diff-change-bg: #e8e4d0;
+}
+
+@theme {
+  --color-sienna-bg: #FAF9F5;
+  --color-sienna-bg-subtle: #F3F0E8;
+  --color-sienna-bg-elevated: #FFFFFF;
+  --color-sienna-fg: #1a1a1a;
+  --color-sienna-fg-secondary: #2c2c2c;
+  --color-sienna-selection: #E0DDD5;
+  --color-sienna-border: #d5d0c8;
+  --color-sienna-inactive: #b0a99e;
+  --color-sienna-indent: #EDEAE2;
+  --color-sienna-accent: #D77757;
+  --color-sienna-accent-hover: #C06040;
+  --color-sienna-accent-dark: #B85535;
+  --color-sienna-accent-light: #E8C4A8;
+  --color-sienna-accent-warm: #E8A87C;
+  --color-sienna-golden: #D4A276;
+  --color-sienna-caramel: #C08B5C;
+  --color-sienna-sage: #8BAF80;
+  --color-sienna-sage-dark: #6E9A62;
+  --color-sienna-steel: #7A92A8;
+  --color-sienna-steel-dark: #5A7490;
+  --color-sienna-error: #c44d4d;
+  --color-sienna-warning: #c9984a;
+  --color-sienna-info: #3d7ab5;
+  --color-sienna-added: #4a8c5c;
 }

@@ -1,0 +1,938 @@
+{
+  "project": "Sienna",
+  "repo": "https://github.com/eeschimosu/sienna",
+  "site_url": "https://sienna.iglustar.io",
+  "install_cmd": "brew install eeschimosu/tap/sienna",
+  "license": "MIT",
+  "generated_for": [
+    "ClipFoundry",
+    "LaunchMachine"
+  ],
+  "usage_notes": [
+    "Draft content. A person reviews and publishes every item; nothing here is scheduled.",
+    "Publish day 1 only after the v1.1.1 formula is live in the Homebrew tap. Posts 9 and 10 and videos 4 and 8 describe v1.1.1 behavior.",
+    "Post body = hook, blank line, copy. Every body is 280 characters or fewer. Put the cta in the first reply on X and at the end of the post elsewhere.",
+    "The website's shell is a simulation. For footage of a real terminal, record Ghostty itself.",
+    "Re-check numbers (contrast, bundle size, target count) against the repo if palette.json or the web app changes."
+  ],
+  "posts": [
+    {
+      "day": 1,
+      "week": 1,
+      "pillar": "architecture",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "linkedin"
+      ],
+      "hook": "One 74-line JSON file generates every Sienna theme.",
+      "copy": "palette.json holds the surfaces, accents, syntax colors and ANSI 0-15. A Python script compiles it into 30 targets: Ghostty, Neovim, Xcode, tmux, SwiftUI, CSS and 24 more. Nobody edits the outputs by hand.",
+      "visual_asset": "Split-screen still: palette.json on the left, the themes/ directory tree on the right.",
+      "cta": "Read palette.json: https://github.com/eeschimosu/sienna/blob/main/palette.json"
+    },
+    {
+      "day": 2,
+      "week": 1,
+      "pillar": "color",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "threads"
+      ],
+      "hook": "The Sienna background is #FAF9F5, not #FFFFFF.",
+      "copy": "It is warm enough to stop looking like a blank browser tab, and pale enough that it does not read as yellow. Ink is #1a1a1a. The pair measures 16.5:1, well past the 7:1 that WCAG AAA asks for.",
+      "visual_asset": "Two swatches side by side, #FFFFFF and #FAF9F5, each with the same #1a1a1a code sample.",
+      "cta": "See it live: https://sienna.iglustar.io"
+    },
+    {
+      "day": 3,
+      "week": 1,
+      "pillar": "cli",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon"
+      ],
+      "hook": "A theme installer has no business editing your ~/.gitconfig.",
+      "copy": "Sienna writes 7 dedicated theme files. The 13 shared configs (delta, fzf, lazygit...) are print-only: you get a snippet and decide where it goes. The 6 GUI apps get import instructions.",
+      "visual_asset": "Terminal recording: `sienna list`, with the MODE column visible (write / snippet / manual).",
+      "cta": "brew install eeschimosu/tap/sienna && sienna list"
+    },
+    {
+      "day": 4,
+      "week": 1,
+      "pillar": "cli",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon"
+      ],
+      "hook": "`sienna preview delta >> ~/.gitconfig` appends config and nothing else.",
+      "copy": "In a terminal, preview prints a banner with mode, source and destination. When stdout is a pipe or a file, it drops the banner and ANSI codes. The check is one line of Bash: [[ ! -t 1 ]] && raw=1",
+      "visual_asset": "Terminal recording: `sienna preview delta`, then `sienna preview delta | head -5`, showing the banner disappear.",
+      "cta": "CLI source: https://github.com/eeschimosu/sienna/blob/main/bin/sienna"
+    },
+    {
+      "day": 5,
+      "week": 1,
+      "pillar": "apple-formats",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon"
+      ],
+      "hook": "Terminal.app does not store its colors as hex.",
+      "copy": "Each color in a .terminal profile is an NSKeyedArchiver blob inside an XML plist. Sienna's generator writes those archives, and CI decodes all 16 ANSI colors back to hex and compares them with palette.json.",
+      "visual_asset": "Three-step still: hex value, the archived <data> block in Sienna.terminal, the decoded hex from verify.py.",
+      "cta": "Generator: https://github.com/eeschimosu/sienna/blob/main/scripts/build-themes.py"
+    },
+    {
+      "day": 6,
+      "week": 1,
+      "pillar": "web-studio",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "threads"
+      ],
+      "hook": "You can tune the theme before you install it.",
+      "copy": "Pigment Lab has three sliders: hue (-24 to 24), warmth (-15 to 15) and paper (-4 to 3). The values live in the URL as ?h=&w=&p=, so a shade is a link you can send to someone.",
+      "visual_asset": "Screen capture: drag the hue slider, watch the previews recolor and the URL update.",
+      "cta": "Try Tuscan Clay: https://sienna.iglustar.io/?h=-8&w=10&p=-2"
+    },
+    {
+      "day": 7,
+      "week": 1,
+      "pillar": "honesty",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "linkedin"
+      ],
+      "hook": "Our own accent color fails WCAG AA as body text.",
+      "copy": "#D77757 on #FAF9F5 is 2.99:1. It works for borders, cursors and focus. Where a button label needs to be readable, Sienna uses the darker #B85535: white on it measures 4.78:1.",
+      "visual_asset": "Contrast card: #D77757 at 2.99:1 next to #B85535 at 4.54:1 on parchment.",
+      "cta": "Accent and ink ratios, as JSON: https://sienna.iglustar.io/api/palette"
+    },
+    {
+      "day": 8,
+      "week": 2,
+      "pillar": "edge-api",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon"
+      ],
+      "hook": "Every Sienna config has a curl URL.",
+      "copy": "GET /i/ghostty is a 302 to /api/export/ghostty, so keep the -L in curl -fsSL. Add --create-dirs when saving, because ~/.config/ghostty/themes may not exist yet. A Hono 4 Worker on Cloudflare serves it.",
+      "visual_asset": "Terminal recording: the curl command, then `head -8` of the saved Ghostty theme.",
+      "cta": "curl -fsSL --create-dirs https://sienna.iglustar.io/i/ghostty -o ~/.config/ghostty/themes/sienna"
+    },
+    {
+      "day": 9,
+      "week": 2,
+      "pillar": "bug-story",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "linkedin"
+      ],
+      "hook": "v1.1.0 of the Sienna CLI had a bug that could eat your edits.",
+      "copy": "If you customized a theme after install, uninstall restored the old backup over it. Now uninstall compares the file with the shipped version first, and keeps it if you changed anything. The case is in the CLI tests.",
+      "visual_asset": "Diff still of cmd_uninstall in bin/sienna, before and after the cmp check.",
+      "cta": "The test: https://github.com/eeschimosu/sienna/blob/main/scripts/test-cli.sh"
+    },
+    {
+      "day": 10,
+      "week": 2,
+      "pillar": "cli",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon"
+      ],
+      "hook": "Reinstalling a theme should not destroy the first backup.",
+      "copy": "Sienna saves your original as .sienna.bak once. If you edit the theme and install again, your edit goes to .sienna.bak.1, then .bak.2. The original backup is never overwritten.",
+      "visual_asset": "Terminal recording: install the tmux theme over an existing file, edit it, reinstall, then `ls ~/.config/tmux`.",
+      "cta": "Preview first: sienna install all --dry-run"
+    },
+    {
+      "day": 11,
+      "week": 2,
+      "pillar": "color",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "linkedin"
+      ],
+      "hook": "Move the hue slider and an accessible color can stop being accessible.",
+      "copy": "In the Roman Ochre preset the dark accent lands on #BF762E, 3.35:1 on paper. ensureMinContrast lowers its lightness in 2-point steps until it passes 4.5:1. Result: #9E6226 at 4.64:1.",
+      "visual_asset": "Two swatches with ratios: raw #BF762E (3.35:1) and corrected #9E6226 (4.64:1).",
+      "cta": "Roman Ochre: https://sienna.iglustar.io/?h=15&w=6&p=-1"
+    },
+    {
+      "day": 12,
+      "week": 2,
+      "pillar": "testing",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon"
+      ],
+      "hook": "The contrast tests run at the slider extremes, not just the defaults.",
+      "copy": "Vitest checks all four presets plus both corners (24/15/3 and -24/-15/-4). Ink must stay above 7:1. The dark accent must stay above 4.5:1 on paper and under white button labels.",
+      "visual_asset": "Code still: the `cases` array and the three assertions from sienna.test.ts.",
+      "cta": "Tests: https://github.com/eeschimosu/sienna/blob/main/app/tests/sienna.test.ts"
+    },
+    {
+      "day": 13,
+      "week": 2,
+      "pillar": "performance",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "linkedin"
+      ],
+      "hook": "Removing framer-motion took a 125 kB chunk out of the Sienna site.",
+      "copy": "The motion bundle was 124.87 kB minified, 40.68 kB gzipped. It was doing tab fades and small entrances. CSS keyframes do that now, and the tabs still fade in.",
+      "visual_asset": "Two Vite build outputs side by side, with the motion chunk highlighted in the first.",
+      "cta": "The commit: https://github.com/eeschimosu/sienna/commit/d188749"
+    },
+    {
+      "day": 14,
+      "week": 2,
+      "pillar": "design-decision",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "threads"
+      ],
+      "hook": "The Sienna site opens in light mode even if your OS is set to dark.",
+      "copy": "It is a light theme, so the first thing you see should be the thing you would install. A small boot script checks only your saved choice. A test fails if that script ever mentions prefers-color-scheme.",
+      "visual_asset": "Screen capture: OS in dark mode, the site opening in Sienna Light, then the header toggle.",
+      "cta": "Open it: https://sienna.iglustar.io"
+    },
+    {
+      "day": 15,
+      "week": 3,
+      "pillar": "design-decision",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "threads"
+      ],
+      "hook": "There is a dark Sienna, but you cannot download it.",
+      "copy": "The site has a dark preview on warm umber (#211813), with a divider you can drag to compare the two. All 30 shipped configs are light. The dark tokens exist only in the web app, not in palette.json.",
+      "visual_asset": "Screen capture: drag the light/dark divider slowly across the editor preview.",
+      "cta": "Drag the divider: https://sienna.iglustar.io"
+    },
+    {
+      "day": 16,
+      "week": 3,
+      "pillar": "architecture",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon"
+      ],
+      "hook": "The Worker has to recognize the same color in seven notations.",
+      "copy": "Hex, SwiftUI floats, ANSI RGB triples, Xcode float strings, rgba(), Chrome's JSON arrays and iTerm2 plist values. Terminal.app's archived colors are not covered, so that profile always has the standard shade.",
+      "visual_asset": "Still: #D77757 in the center, its seven encodings around it, each labeled with the app.",
+      "cta": "patchConfigWithPalette: https://github.com/eeschimosu/sienna/blob/main/app/src/lib/color.ts"
+    },
+    {
+      "day": 17,
+      "week": 3,
+      "pillar": "engineering",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon"
+      ],
+      "hook": "Replacing colors one at a time has a nasty failure mode.",
+      "copy": "If A becomes B and a later rule turns B into C, the first color ends up wrong. Sienna builds one regex from all the source hex values and swaps them in a single pass through a map.",
+      "visual_asset": "Diagram: chained replace giving the wrong color, single-pass map giving the right one.",
+      "cta": "Source: https://github.com/eeschimosu/sienna/blob/main/app/src/lib/color.ts"
+    },
+    {
+      "day": 18,
+      "week": 3,
+      "pillar": "honesty",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon"
+      ],
+      "hook": "Not all 30 Sienna targets are full custom themes.",
+      "copy": "Harlequin did not accept custom hex themes when this was built, so its config selects flexoki, the closest warm built-in. abtop uses its light preset. bat uses the ANSI theme and inherits your terminal's colors.",
+      "visual_asset": "Still: the three config files, each a few lines long, with their comments visible.",
+      "cta": "All 30, with notes: https://sienna.iglustar.io"
+    },
+    {
+      "day": 19,
+      "week": 3,
+      "pillar": "color",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon"
+      ],
+      "hook": "Theme your terminal's 16 ANSI colors and many tools follow for free.",
+      "copy": "bat with --theme=ansi and onefetch both read them. In Sienna, bright red is the terracotta accent and bright white is the paper color, so apps that print bright white text on the default background hide it.",
+      "visual_asset": "Screenshot: `sienna palette` above a bat file preview in Ghostty.",
+      "cta": "Full ANSI table: https://github.com/eeschimosu/sienna/blob/main/docs/PALETTE.md"
+    },
+    {
+      "day": 20,
+      "week": 3,
+      "pillar": "testing",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "linkedin"
+      ],
+      "hook": "CI rebuilds every theme and fails if a single byte differs.",
+      "copy": "Regenerate all targets, run git diff --exit-code, then verify the plists, the VS Code package and version numbers. If someone hand-edits a theme file, the pull request goes red.",
+      "visual_asset": "Still: the verify step from ci.yml next to a passing GitHub Actions run.",
+      "cta": "Workflow: https://github.com/eeschimosu/sienna/blob/main/.github/workflows/ci.yml"
+    },
+    {
+      "day": 21,
+      "week": 3,
+      "pillar": "testing",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon"
+      ],
+      "hook": "A .vsix is a zip, and zips store timestamps.",
+      "copy": "Build the same extension twice and the bytes can differ. Sienna's generator pins every entry to 2026-01-01, so rebuilding does not create a diff. verify.py also checks the theme inside the package against the JSON in the repo.",
+      "visual_asset": "Terminal still: a zip listing of sienna-theme.vsix with identical dates on every row.",
+      "cta": "Build script: https://github.com/eeschimosu/sienna/blob/main/scripts/build-themes.py"
+    },
+    {
+      "day": 22,
+      "week": 4,
+      "pillar": "mcp",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "linkedin"
+      ],
+      "hook": "Sienna has a small MCP server with two read-only tools.",
+      "copy": "One computes a palette with contrast ratios. The other returns a config for any of the 30 targets. It is POST /mcp over Streamable HTTP, needs no login and is limited to 60 requests a minute.",
+      "visual_asset": "Screenshot: an MCP client calling export_terminal_theme with id=ghostty.",
+      "cta": "Discovery file: https://sienna.iglustar.io/.well-known/mcp.json"
+    },
+    {
+      "day": 23,
+      "week": 4,
+      "pillar": "mcp",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon"
+      ],
+      "hook": "The Sienna site also registers its tools in the browser.",
+      "copy": "Where navigator.modelContext exists (WebMCP, still experimental), the page offers the same palette and export tools to an in-browser agent. Where it does not exist, nothing happens. Config data loads on demand.",
+      "visual_asset": "Code still: the registerTool call from webmcp.ts.",
+      "cta": "Source: https://github.com/eeschimosu/sienna/blob/main/app/src/lib/webmcp.ts"
+    },
+    {
+      "day": 24,
+      "week": 4,
+      "pillar": "release",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "linkedin"
+      ],
+      "hook": "verify.py in Sienna blocks one specific SHA-256.",
+      "copy": "It is the hash of the text \"Not Found\". Hash a release tarball that is not public yet and you can pin an error page in your Homebrew formula. The release script uses curl -f, so a 404 now stops it.",
+      "visual_asset": "Code still: the forbidden hash check in verify.py and the curl -fsSL guard in release.sh.",
+      "cta": "release.sh: https://github.com/eeschimosu/sienna/blob/main/scripts/release.sh"
+    },
+    {
+      "day": 25,
+      "week": 4,
+      "pillar": "ios",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "threads"
+      ],
+      "hook": "The Sienna repo includes a SwiftUI app for iPhone and iPad.",
+      "copy": "Swift 6, iOS 18 and up. It has the same three sliders, a contrast view, tap-to-copy swatches and export through the share sheet. It makes no network requests. For now you build it from source.",
+      "visual_asset": "Simulator capture: Studio tab, drag Terracotta hue, switch to Contrast.",
+      "cta": "Source: https://github.com/eeschimosu/sienna/tree/main/ios/SiennaStudio"
+    },
+    {
+      "day": 26,
+      "week": 4,
+      "pillar": "engineering",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon"
+      ],
+      "hook": "The contrast math exists twice in Sienna: TypeScript and Swift.",
+      "copy": "The iOS app works offline, so it cannot ask the Worker. Both versions darken in the same 2-point steps. verify.py checks one shared Swift value, the dark sage, against palette.json. The rest still needs a check.",
+      "visual_asset": "Split code still: ensureMinContrast in color.ts and in PaletteModel.swift.",
+      "cta": "Swift version: https://github.com/eeschimosu/sienna/blob/main/ios/SiennaStudio/Sources/PaletteModel.swift"
+    },
+    {
+      "day": 27,
+      "week": 4,
+      "pillar": "color",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "threads"
+      ],
+      "hook": "Bright red and green diff backgrounds are hard to read on a light theme.",
+      "copy": "Sienna's delta config uses #d4eedb for added lines and #f7d4d4 for removed ones. The changed words inside a line get a stronger tint. The code itself stays dark on top.",
+      "visual_asset": "Screenshot: a real git diff through delta with the Sienna snippet applied.",
+      "cta": "Print the snippet: sienna preview delta"
+    },
+    {
+      "day": 28,
+      "week": 4,
+      "pillar": "edge-api",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon"
+      ],
+      "hook": "Moving a site to a new domain should not break people's curl commands.",
+      "copy": "Sienna's old host answers GET with a 301 and keeps the path and query. Other methods get a 308, because a 301 can turn a POST into a GET, and /mcp only accepts POST.",
+      "visual_asset": "Code still: the LEGACY_HOSTS middleware in app/worker/index.ts, status line highlighted.",
+      "cta": "Worker source: https://github.com/eeschimosu/sienna/blob/main/app/worker/index.ts"
+    },
+    {
+      "day": 29,
+      "week": 5,
+      "pillar": "tokens",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "linkedin"
+      ],
+      "hook": "Use the same palette in your app, not only in your terminal.",
+      "copy": "sienna export prints CSS variables with Tailwind v4 tokens, JSON, SwiftUI colors, Jetpack Compose or Android XML. It writes to stdout, so you choose the filename.",
+      "visual_asset": "Terminal recording: `sienna export css | head -20`, then the same tokens in a small web page.",
+      "cta": "sienna export css > sienna.css"
+    },
+    {
+      "day": 30,
+      "week": 5,
+      "pillar": "community",
+      "platforms": [
+        "x",
+        "bluesky",
+        "mastodon",
+        "linkedin"
+      ],
+      "hook": "Zed is not one of Sienna's 30 targets yet.",
+      "copy": "Adding a target means a generator in build-themes.py, one line in the CLI registry and one entry for the site. CI checks the rest. If you use Zed in daylight, that is a good first pull request.",
+      "visual_asset": "Still: the 'Adding a New Integration' section of CONTRIBUTING.md.",
+      "cta": "Start here: https://github.com/eeschimosu/sienna/blob/main/CONTRIBUTING.md"
+    }
+  ],
+  "video_scripts": [
+    {
+      "id": "sienna-v01",
+      "title": "One JSON file, 30 themes",
+      "aspect_ratio": "9:16",
+      "duration_sec": 28,
+      "hook_0_3s": "This JSON file themes thirty developer tools.",
+      "audio_vibe": "Quiet lo-fi beat, soft key clicks, no drop",
+      "scenes": [
+        {
+          "t": "0-3s",
+          "visual": "Full-frame palette.json in an editor, cursor on #D77757.",
+          "voiceover": "This JSON file themes thirty developer tools.",
+          "on_screen_caption": "1 file, 30 targets"
+        },
+        {
+          "t": "3-9s",
+          "visual": "Terminal: python3 scripts/build-themes.py runs, the themes/ tree fills the lower half.",
+          "voiceover": "A Python script reads it and writes every config: Ghostty, Neovim, tmux, Xcode, even Android.",
+          "on_screen_caption": "build-themes.py"
+        },
+        {
+          "t": "9-16s",
+          "visual": "Quick cuts: Ghostty, Neovim, btop and VS Code, all in Sienna.",
+          "voiceover": "So the terminal, the editor and the system monitor use exactly the same colors.",
+          "on_screen_caption": "Same hex everywhere"
+        },
+        {
+          "t": "16-23s",
+          "visual": "A hand-edited theme file, then a red CI check on git diff --exit-code.",
+          "voiceover": "If somebody edits a generated file by hand, CI rebuilds it, sees a difference and fails.",
+          "on_screen_caption": "Hand edits fail CI"
+        },
+        {
+          "t": "23-28s",
+          "visual": "sienna.iglustar.io on a phone, then the repo page.",
+          "voiceover": "It's open source, and you can try it in the browser first.",
+          "on_screen_caption": "sienna.iglustar.io"
+        }
+      ],
+      "cta": "Read palette.json: https://github.com/eeschimosu/sienna",
+      "hashtags": [
+        "#opensource",
+        "#terminal",
+        "#ghostty",
+        "#neovim",
+        "#devtools"
+      ]
+    },
+    {
+      "id": "sienna-v02",
+      "title": "Tune a terminal theme with three sliders",
+      "aspect_ratio": "9:16",
+      "duration_sec": 26,
+      "hook_0_3s": "You can tune this terminal theme before installing it.",
+      "audio_vibe": "Warm ambient pad, light mallets",
+      "scenes": [
+        {
+          "t": "0-3s",
+          "visual": "Thumb drags the hue slider, the whole page recolors.",
+          "voiceover": "You can tune this terminal theme before installing it.",
+          "on_screen_caption": "Drag to tune"
+        },
+        {
+          "t": "3-9s",
+          "visual": "Close-up of the hue, warmth and paper sliders with values.",
+          "voiceover": "Three sliders: the hue of the accent, how saturated it is, and how bright the paper is.",
+          "on_screen_caption": "Hue / warmth / paper"
+        },
+        {
+          "t": "9-15s",
+          "visual": "Browser address bar, ?h=-8&w=10&p=-2 highlighted.",
+          "voiceover": "The settings go into the URL, so your shade is just a link.",
+          "on_screen_caption": "?h=-8&w=10&p=-2"
+        },
+        {
+          "t": "15-22s",
+          "visual": "Terminal: curl of /i/ghostty with the same query, output colors highlighted.",
+          "voiceover": "Put the same numbers on the curl address and the config comes back in your colors.",
+          "on_screen_caption": "curl your own shade"
+        },
+        {
+          "t": "22-26s",
+          "visual": "Finished Ghostty window in the tuned shade.",
+          "voiceover": "Try it, then send someone your version.",
+          "on_screen_caption": "sienna.iglustar.io"
+        }
+      ],
+      "cta": "Tune your own: https://sienna.iglustar.io",
+      "hashtags": [
+        "#colortheme",
+        "#terminal",
+        "#ghostty",
+        "#webdev",
+        "#design"
+      ]
+    },
+    {
+      "id": "sienna-v03",
+      "title": "Our accent color fails WCAG",
+      "aspect_ratio": "9:16",
+      "duration_sec": 30,
+      "hook_0_3s": "Our own accent color fails the accessibility test.",
+      "audio_vibe": "Dry, minimal percussion, room for the voice",
+      "scenes": [
+        {
+          "t": "0-3s",
+          "visual": "#D77757 swatch on parchment with 2.99:1 in large type.",
+          "voiceover": "Our own accent color fails the accessibility test.",
+          "on_screen_caption": "2.99:1"
+        },
+        {
+          "t": "3-10s",
+          "visual": "WCAG scale with 3:1, 4.5:1 and 7:1 marked, pointer just under 3.",
+          "voiceover": "Normal text needs four point five to one. Terracotta on our paper gets two point nine nine.",
+          "on_screen_caption": "AA text needs 4.5:1"
+        },
+        {
+          "t": "10-17s",
+          "visual": "Ghostty cursor, tmux active border, focused pane.",
+          "voiceover": "So it marks things: the cursor, the active border, the focused pane.",
+          "on_screen_caption": "Accent = marker"
+        },
+        {
+          "t": "17-24s",
+          "visual": "Button in #B85535 with a white label, 4.78:1.",
+          "voiceover": "For button labels there's a darker version, and white text on that one passes.",
+          "on_screen_caption": "#B85535 passes AA"
+        },
+        {
+          "t": "24-30s",
+          "visual": "Code inspector tab, tapping tokens to show their ratios.",
+          "voiceover": "Tap a word in the code sample to see its ratio, including the ones that fall short.",
+          "on_screen_caption": "Check the ratios"
+        }
+      ],
+      "cta": "Inspect the contrast: https://sienna.iglustar.io",
+      "hashtags": [
+        "#accessibility",
+        "#a11y",
+        "#wcag",
+        "#frontend",
+        "#design"
+      ]
+    },
+    {
+      "id": "sienna-v04",
+      "title": "The uninstall bug",
+      "aspect_ratio": "9:16",
+      "duration_sec": 26,
+      "hook_0_3s": "Our uninstall command could delete your edits.",
+      "audio_vibe": "Low tension synth that resolves at 14 seconds",
+      "scenes": [
+        {
+          "t": "0-3s",
+          "visual": "Terminal: sienna uninstall tmux on v1.1.0, 'restored' line highlighted.",
+          "voiceover": "Our uninstall command could delete your edits.",
+          "on_screen_caption": "The v1.1.0 bug"
+        },
+        {
+          "t": "3-9s",
+          "visual": "Animated file boxes: the backup slides over the edited theme file.",
+          "voiceover": "If you changed the theme after installing, it put the old backup right on top.",
+          "on_screen_caption": "Backup overwrote edits"
+        },
+        {
+          "t": "9-16s",
+          "visual": "Diff of cmd_uninstall with the cmp check highlighted.",
+          "voiceover": "Now it compares your file with the one we shipped. If they differ, it leaves yours alone.",
+          "on_screen_caption": "Compare first"
+        },
+        {
+          "t": "16-22s",
+          "visual": "Test run of scripts/test-cli.sh ending in OK.",
+          "voiceover": "The test edits two files on purpose, uninstalls, and checks both are still there.",
+          "on_screen_caption": "Tested in a temp HOME"
+        },
+        {
+          "t": "22-26s",
+          "visual": "Terminal: the 'kept tmux (modified...)' line.",
+          "voiceover": "Changed files are kept, and it tells you so.",
+          "on_screen_caption": "kept: your edits"
+        }
+      ],
+      "cta": "See the fix: https://github.com/eeschimosu/sienna",
+      "hashtags": [
+        "#bash",
+        "#cli",
+        "#dotfiles",
+        "#opensource",
+        "#buildinpublic"
+      ]
+    },
+    {
+      "id": "sienna-v05",
+      "title": "What is inside a .terminal file",
+      "aspect_ratio": "9:16",
+      "duration_sec": 28,
+      "hook_0_3s": "This is how macOS Terminal stores one color.",
+      "audio_vibe": "Curious pizzicato, vinyl crackle",
+      "scenes": [
+        {
+          "t": "0-3s",
+          "visual": "Sienna.terminal opened as text, scrolling base64 blocks.",
+          "voiceover": "This is how macOS Terminal stores one color.",
+          "on_screen_caption": "Yes, one color"
+        },
+        {
+          "t": "3-10s",
+          "visual": "Zoom on a <data> block under the ANSIRedColor key.",
+          "voiceover": "It isn't hex. It's an archived Cocoa object, encoded as data, inside an XML property list.",
+          "on_screen_caption": "NSKeyedArchiver"
+        },
+        {
+          "t": "10-17s",
+          "visual": "build-themes.py, function ns_color_archive.",
+          "voiceover": "Sienna's build script writes those archives from the same palette file as everything else.",
+          "on_screen_caption": "Generated, not exported"
+        },
+        {
+          "t": "17-24s",
+          "visual": "verify.py code next to 16 matching hex rows.",
+          "voiceover": "Then a check decodes all sixteen colors again and compares each one with the original.",
+          "on_screen_caption": "16 of 16 match"
+        },
+        {
+          "t": "24-28s",
+          "visual": "Double-click Sienna.terminal, a warm Terminal window opens.",
+          "voiceover": "For you, it's one double click.",
+          "on_screen_caption": "Double-click to import"
+        }
+      ],
+      "cta": "Read the generator: https://github.com/eeschimosu/sienna",
+      "hashtags": [
+        "#macos",
+        "#terminal",
+        "#python",
+        "#fileformats",
+        "#devtools"
+      ]
+    },
+    {
+      "id": "sienna-v06",
+      "title": "We deleted 125 kB of JavaScript",
+      "aspect_ratio": "9:16",
+      "duration_sec": 28,
+      "hook_0_3s": "We deleted 125 kilobytes of JavaScript.",
+      "audio_vibe": "Steady minimal techno, low volume",
+      "scenes": [
+        {
+          "t": "0-3s",
+          "visual": "Vite build output, motion chunk 124.87 kB circled.",
+          "voiceover": "We deleted 125 kilobytes of JavaScript.",
+          "on_screen_caption": "-124.87 kB"
+        },
+        {
+          "t": "3-10s",
+          "visual": "Old code with motion.div and AnimatePresence.",
+          "voiceover": "It was an animation library. On this site, it was mostly fading tabs in and out.",
+          "on_screen_caption": "framer-motion"
+        },
+        {
+          "t": "10-17s",
+          "visual": "CSS @keyframes sienna-enter block.",
+          "voiceover": "A few lines of CSS keyframes do that job now.",
+          "on_screen_caption": "CSS keyframes"
+        },
+        {
+          "t": "17-24s",
+          "visual": "Second build output without the motion chunk.",
+          "voiceover": "Compressed, that chunk was about forty kilobytes on every first visit.",
+          "on_screen_caption": "-40.68 kB gzipped"
+        },
+        {
+          "t": "24-28s",
+          "visual": "Workbench tabs switching on a phone.",
+          "voiceover": "The tabs still fade in. Go and check.",
+          "on_screen_caption": "Try the tabs"
+        }
+      ],
+      "cta": "Open the site: https://sienna.iglustar.io",
+      "hashtags": [
+        "#webperf",
+        "#javascript",
+        "#react",
+        "#css",
+        "#vite"
+      ]
+    },
+    {
+      "id": "sienna-v07",
+      "title": "A light theme that ignores dark mode",
+      "aspect_ratio": "9:16",
+      "duration_sec": 28,
+      "hook_0_3s": "This website ignores your dark mode setting on purpose.",
+      "audio_vibe": "Bright acoustic guitar loop",
+      "scenes": [
+        {
+          "t": "0-3s",
+          "visual": "macOS in dark mode, browser opens sienna.iglustar.io in cream.",
+          "voiceover": "This website ignores your dark mode setting on purpose.",
+          "on_screen_caption": "On purpose"
+        },
+        {
+          "t": "3-10s",
+          "visual": "Hero in Sienna Light, slow scroll.",
+          "voiceover": "It's the home of a light theme, so it shows you the light theme first.",
+          "on_screen_caption": "Light first"
+        },
+        {
+          "t": "10-17s",
+          "visual": "Finger drags the light/dark divider over the editor.",
+          "voiceover": "There is a dark preview, and you can drag this line to compare the two.",
+          "on_screen_caption": "Drag to compare"
+        },
+        {
+          "t": "17-24s",
+          "visual": "Notice on the site: all 30 downloads are Sienna Light.",
+          "voiceover": "But every file you can download is the light version. The dark one only exists on this site.",
+          "on_screen_caption": "30 downloads, all light"
+        },
+        {
+          "t": "24-28s",
+          "visual": "Sunlit desk, laptop running Ghostty in Sienna.",
+          "voiceover": "If you work in daylight, give it a morning.",
+          "on_screen_caption": "sienna.iglustar.io"
+        }
+      ],
+      "cta": "Compare them: https://sienna.iglustar.io",
+      "hashtags": [
+        "#lightmode",
+        "#darkmode",
+        "#uidesign",
+        "#terminal",
+        "#setup"
+      ]
+    },
+    {
+      "id": "sienna-v08",
+      "title": "Install a theme without risking your dotfiles",
+      "aspect_ratio": "9:16",
+      "duration_sec": 30,
+      "hook_0_3s": "Before you install this theme, do a dry run.",
+      "audio_vibe": "Calm downtempo, crisp key sounds",
+      "scenes": [
+        {
+          "t": "0-3s",
+          "visual": "Terminal: `sienna install all --dry-run` typed out.",
+          "voiceover": "Before you install this theme, do a dry run.",
+          "on_screen_caption": "--dry-run"
+        },
+        {
+          "t": "3-10s",
+          "visual": "Dry-run output listing seven destination paths.",
+          "voiceover": "This lists the seven files it would write, and it hasn't touched anything yet.",
+          "on_screen_caption": "7 files, 0 changes"
+        },
+        {
+          "t": "10-17s",
+          "visual": "Real install; the 'backed up' line highlighted.",
+          "voiceover": "If one of those files already exists, your original is saved next to it as a backup.",
+          "on_screen_caption": ".sienna.bak"
+        },
+        {
+          "t": "17-25s",
+          "visual": "`sienna preview delta` with its banner, then piped output without it.",
+          "voiceover": "Shared files like your git config are never edited. You get a snippet, and you paste it yourself.",
+          "on_screen_caption": "Snippets, not edits"
+        },
+        {
+          "t": "25-30s",
+          "visual": "`sienna status` with installed rows.",
+          "voiceover": "Then check what's installed with sienna status.",
+          "on_screen_caption": "sienna status"
+        }
+      ],
+      "cta": "brew install eeschimosu/tap/sienna",
+      "hashtags": [
+        "#dotfiles",
+        "#homebrew",
+        "#cli",
+        "#macos",
+        "#linux"
+      ]
+    },
+    {
+      "id": "sienna-v09",
+      "title": "The slider that fixes its own contrast",
+      "aspect_ratio": "9:16",
+      "duration_sec": 30,
+      "hook_0_3s": "This color just became too light to read.",
+      "audio_vibe": "Soft electronic pulse, one chime on the fix",
+      "scenes": [
+        {
+          "t": "0-3s",
+          "visual": "Roman Ochre preset tapped, the accent turns golden.",
+          "voiceover": "This color just became too light to read.",
+          "on_screen_caption": "3.35:1"
+        },
+        {
+          "t": "3-10s",
+          "visual": "Swatch #BF762E with 3.35:1 and a 4.5 threshold line.",
+          "voiceover": "Golden brown on cream gets three point three five to one. Text needs four point five.",
+          "on_screen_caption": "#BF762E"
+        },
+        {
+          "t": "10-18s",
+          "visual": "Lightness value stepping down, ratio climbing past the line.",
+          "voiceover": "So a small function lowers the lightness, two points at a time, and measures again.",
+          "on_screen_caption": "2 points at a time"
+        },
+        {
+          "t": "18-25s",
+          "visual": "Swatch #9E6226 with 4.64:1.",
+          "voiceover": "It stops here, at four point six four. The same hue, a bit darker, and readable.",
+          "on_screen_caption": "#9E6226 = 4.64:1"
+        },
+        {
+          "t": "25-30s",
+          "visual": "ensureMinContrast source, then the sliders at both extremes.",
+          "voiceover": "The tests run it with every slider pushed all the way to the end.",
+          "on_screen_caption": "Tested at the extremes"
+        }
+      ],
+      "cta": "Try Roman Ochre: https://sienna.iglustar.io/?h=15&w=6&p=-1",
+      "hashtags": [
+        "#accessibility",
+        "#colortheory",
+        "#typescript",
+        "#wcag",
+        "#frontend"
+      ]
+    },
+    {
+      "id": "sienna-v10",
+      "title": "The hash of an error page",
+      "aspect_ratio": "9:16",
+      "duration_sec": 31,
+      "hook_0_3s": "This is the fingerprint of an error page.",
+      "audio_vibe": "Deadpan jazz bass, one record scratch",
+      "scenes": [
+        {
+          "t": "0-3s",
+          "visual": "Slow zoom on the forbidden hash in verify.py.",
+          "voiceover": "This is the fingerprint of an error page.",
+          "on_screen_caption": "sha256 of \"Not Found\""
+        },
+        {
+          "t": "3-10s",
+          "visual": "Diagram: formula, tarball URL, hash.",
+          "voiceover": "A Homebrew formula pins the hash of a release file, so you know you got the right one.",
+          "on_screen_caption": "How a formula works"
+        },
+        {
+          "t": "10-18s",
+          "visual": "curl without -f saves 'Not Found', shasum hashes it.",
+          "voiceover": "But if the release isn't public yet, you can download a not-found page and hash that instead.",
+          "on_screen_caption": "curl saved the error"
+        },
+        {
+          "t": "18-25s",
+          "visual": "release.sh: curl -fsSL with its error branch.",
+          "voiceover": "Our release script now uses curl's fail flag, so a missing file stops everything.",
+          "on_screen_caption": "curl -f"
+        },
+        {
+          "t": "25-31s",
+          "visual": "The matching fail() line in verify.py.",
+          "voiceover": "And the verifier refuses that exact hash by name, in case it ever comes back.",
+          "on_screen_caption": "Blocked by name"
+        }
+      ],
+      "cta": "See the check: https://github.com/eeschimosu/sienna",
+      "hashtags": [
+        "#homebrew",
+        "#bash",
+        "#releaseengineering",
+        "#opensource",
+        "#programming"
+      ]
+    }
+  ]
+}

@@ -38,6 +38,8 @@ self.addEventListener("fetch", (event) => {
   if (
     url.pathname.startsWith("/api/") ||
     url.pathname.startsWith("/i/") ||
+    url.pathname === "/try" ||
+    url.pathname === "/reset" ||
     url.pathname.startsWith("/.well-known/") ||
     url.pathname === "/openapi.json" ||
     url.pathname === "/llms.txt" ||

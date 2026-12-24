@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowUpRight, Check, Layers, Palette, Rocket, Terminal } from "lucide-react";
+import { Check, Layers, Palette, Rocket, Star, Terminal } from "lucide-react";
 import { Hero } from "./components/Hero";
 import { ModeCompare } from "./components/ModeCompare";
 import { ThemeToggle } from "./components/ThemeToggle";
@@ -18,6 +18,7 @@ import {
 import { onScrollY, scrollToTarget, startScroll, watchReveals } from "./lib/engine";
 import { applyMode, readInitialMode, switchMode } from "./lib/theme";
 import { copyToClipboard, getRuntimePlatform, pulseHaptic } from "./lib/native";
+import { SITE_URL } from "./lib/site";
 
 const loadIntegrationExplorer = () => import("./components/IntegrationExplorer");
 const IntegrationExplorer = lazy(() =>
@@ -63,13 +64,27 @@ export default function App() {
   const [activeSection, setActiveSection] = useState("");
   const [toast, setToast] = useState<string | null>(null);
   const [copiedHeroCmd, setCopiedHeroCmd] = useState(false);
+  const [copiedTryOn, setCopiedTryOn] = useState(false);
+  const [copiedReset, setCopiedReset] = useState(false);
+  const [selectedIntegrationId, setSelectedIntegrationId] = useState<string>("ghostty");
+  const [explorerViewMode, setExplorerViewMode] = useState<"file" | "diff">("file");
   const heroCopyTimerRef = useRef<number | null>(null);
+  const resetCopyTimerRef = useRef<number | null>(null);
   const platform = useMemo(() => getRuntimePlatform(), []);
   // Exports always come from the light palette; dark only ever recolours the page itself
   const lightPalette = useMemo(() => buildLivePalette(controls, "light"), [controls]);
   const darkPalette = useMemo(() => buildLivePalette(controls, "dark"), [controls]);
   const palette = mode === "dark" ? darkPalette : lightPalette;
   const stoneSurface = getStoneSurface(palette);
+
+  const isTuned = controls.hueShift !== 0 || controls.warmth !== 0 || controls.paperTone !== 0;
+  const tryOnOrigin = typeof window !== "undefined" && !/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
+    ? window.location.origin
+    : SITE_URL;
+  const tryOnCmd = isTuned
+    ? `curl -s "${tryOnOrigin}/try?h=${controls.hueShift}&w=${controls.warmth}&p=${controls.paperTone}"`
+    : `curl -s ${tryOnOrigin}/try`;
+  const resetCmd = `curl -s ${tryOnOrigin}/reset`;
 
   // Boot the single rAF scroll engine + reveal observer once
   useEffect(() => {
@@ -182,6 +197,38 @@ export default function App() {
     if (heroCopyTimerRef.current !== null) window.clearTimeout(heroCopyTimerRef.current);
     heroCopyTimerRef.current = window.setTimeout(() => setCopiedHeroCmd(false), 2000);
     notify("Copied Homebrew install command");
+  };
+
+  const handleCopyTryOn = async () => {
+    const ok = await copyToClipboard(tryOnCmd);
+    if (!ok) {
+      notify("Copy failed");
+      return;
+    }
+    setCopiedTryOn(true);
+    notify("Copied live terminal try-it-on command");
+  };
+
+  const handleCopyReset = async () => {
+    const ok = await copyToClipboard(resetCmd);
+    if (!ok) {
+      notify("Copy failed");
+      return;
+    }
+    setCopiedReset(true);
+    if (resetCopyTimerRef.current !== null) window.clearTimeout(resetCopyTimerRef.current);
+    resetCopyTimerRef.current = window.setTimeout(() => setCopiedReset(false), 2000);
+    notify("Copied terminal reset command");
+  };
+
+  const handleOpenIntegrationFromSheet = (id: string) => {
+    setSelectedIntegrationId(id);
+    setExplorerViewMode(isTuned ? "diff" : "file");
+    void loadIntegrationExplorer().finally(() => {
+      requestAnimationFrame(() => {
+        focusAndScroll("#integrations");
+      });
+    });
   };
 
   const handleCyclePigmentDot = () => {
@@ -312,7 +359,7 @@ export default function App() {
               href={SITE_CONTENT.repoUrl}
               target="_blank"
               rel="noreferrer"
-              aria-label="Sienna open-source repository on GitHub (MIT license)"
+              aria-label="Star Sienna on GitHub (MIT open source)"
               className="hidden shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 type-sm font-medium transition-opacity duration-200 hover:opacity-75 sm:inline-flex"
               style={{
                 backgroundColor: "var(--sienna-raised)",
@@ -320,22 +367,8 @@ export default function App() {
                 color: palette.surfaces.fg,
               }}
             >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 16 16"
-                fill="currentColor"
-                className="h-3.5 w-3.5 shrink-0"
-              >
-                <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
-              </svg>
-              <span>GitHub</span>
-              <span
-                className="hidden font-mono-code text-[11px] xl:inline"
-                style={{ color: "var(--sienna-fg-muted)" }}
-              >
-                MIT
-              </span>
-              <ArrowUpRight className="h-3.5 w-3.5" style={{ color: "var(--sienna-fg-muted)" }} />
+              <Star className="h-3.5 w-3.5 shrink-0" style={{ color: palette.accent.dark }} aria-hidden="true" />
+              <span>Star on GitHub</span>
             </a>
             <a
               href="/api/palette"
@@ -360,9 +393,16 @@ export default function App() {
           <>
             <Hero
               palette={palette}
+              lightPalette={lightPalette}
+              controls={controls}
               mode={mode}
               copiedInstall={copiedHeroCmd}
+              tryOnCmd={tryOnCmd}
+              copiedTryOn={copiedTryOn}
+              copiedReset={copiedReset}
               onCopyInstall={handlePrimaryInstall}
+              onCopyTryOn={handleCopyTryOn}
+              onCopyReset={handleCopyReset}
               onCyclePigment={handleCyclePigmentDot}
               onModeChange={handleModeChange}
               onNotify={notify}
@@ -372,9 +412,11 @@ export default function App() {
 
             <PigmentLab
               palette={palette}
+              lightPalette={lightPalette}
               mode={mode}
               controls={controls}
               onChange={setControls}
+              onOpenIntegration={handleOpenIntegrationFromSheet}
               onNotify={notify}
             />
 
@@ -392,6 +434,10 @@ export default function App() {
                 palette={palette}
                 exportPalette={lightPalette}
                 controls={controls}
+                selectedId={selectedIntegrationId}
+                viewMode={explorerViewMode}
+                onSelectId={setSelectedIntegrationId}
+                onViewModeChange={setExplorerViewMode}
                 onNotify={notify}
               />
             </Suspense>

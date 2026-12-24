@@ -43,6 +43,7 @@ struct ContentView: View {
 struct StudioTabView: View {
     @Environment(SiennaPaletteStore.self) private var store
     @State private var previewMode = 0
+    @State private var showAbout = false
 
     var body: some View {
         @Bindable var bindable = store
@@ -213,6 +214,22 @@ struct StudioTabView: View {
             }
             .background(store.bg.swiftUIColor.ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showAbout = true
+                    } label: {
+                        Image(systemName: "info.circle")
+                            .foregroundStyle(store.fg.swiftUIColor)
+                    }
+                    .accessibilityLabel("About and Privacy Policy")
+                }
+            }
+            .sheet(isPresented: $showAbout) {
+                AboutPrivacySheet()
+                    .environment(store)
+                    .presentationDetents([.medium])
+            }
         }
     }
 
@@ -249,17 +266,20 @@ struct StudioTabView: View {
                 .foregroundStyle(store.accent.swiftUIColor)
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 8), spacing: 6) {
-                ForEach(store.ansiSlots, id: \.0) { slot, _, col in
-                    RoundedRectangle(cornerRadius: 5, style: .continuous)
-                        .fill(col.swiftUIColor)
-                        .frame(height: 24)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 5, style: .continuous)
-                                .stroke(store.border.swiftUIColor, lineWidth: 0.75)
-                        )
-                        .onTapGesture {
-                            store.copy(col.hex, label: "ANSI \(slot) (\(col.hex))")
-                        }
+                ForEach(store.ansiSlots, id: \.0) { slot, name, col in
+                    Button {
+                        store.copy(col.hex, label: "ANSI \(slot) (\(col.hex))")
+                    } label: {
+                        RoundedRectangle(cornerRadius: 5, style: .continuous)
+                            .fill(col.swiftUIColor)
+                            .frame(height: 24)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                                    .stroke(store.border.swiftUIColor, lineWidth: 0.75)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Copy ANSI \(slot) \(name) \(col.hex)")
                 }
             }
 
@@ -292,12 +312,12 @@ struct StudioTabView: View {
             HStack(spacing: 0) {
                 Text("  let ").foregroundStyle(store.keyword.swiftUIColor)
                 Text("accent = ").foregroundStyle(store.fg.swiftUIColor)
-                Text("\"\(store.accent.hex)\"").foregroundStyle(store.sageDark.swiftUIColor)
+                Text("\"\(store.accent.hex)\"").foregroundStyle(store.stringColor.swiftUIColor)
             }
             HStack(spacing: 0) {
                 Text("  let ").foregroundStyle(store.keyword.swiftUIColor)
                 Text("paper  = ").foregroundStyle(store.fg.swiftUIColor)
-                Text("\"\(store.bg.hex)\"").foregroundStyle(store.sageDark.swiftUIColor)
+                Text("\"\(store.bg.hex)\"").foregroundStyle(store.stringColor.swiftUIColor)
             }
             Text("}").foregroundStyle(store.fg.swiftUIColor)
         }
@@ -420,7 +440,7 @@ struct ExportTabView: View {
                                         .padding(.horizontal, 14)
                                         .padding(.vertical, 8)
                                         .background(
-                                            selected ? store.accent.swiftUIColor : store.bgSubtle.swiftUIColor,
+                                            selected ? store.accentDark.swiftUIColor : store.bgSubtle.swiftUIColor,
                                             in: Capsule()
                                         )
                                         .foregroundStyle(selected ? store.bg.swiftUIColor : store.fg.swiftUIColor)
@@ -446,7 +466,7 @@ struct ExportTabView: View {
                                     .font(.subheadline.weight(.semibold))
                                     .padding(.horizontal, 14)
                                     .padding(.vertical, 8)
-                                    .background(store.accent.swiftUIColor, in: Capsule())
+                                    .background(store.accentDark.swiftUIColor, in: Capsule())
                                     .foregroundStyle(store.bg.swiftUIColor)
                             }
                         }
@@ -487,6 +507,47 @@ struct ExportTabView: View {
             }
             .background(store.bg.swiftUIColor.ignoresSafeArea())
             .navigationTitle("Export Themes")
+        }
+    }
+}
+
+private struct AboutPrivacySheet: View {
+    @Environment(SiennaPaletteStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section("Privacy") {
+                    Text("Sienna Studio runs 100% on-device with zero accounts, zero tracking, and zero data collection.")
+                        .font(.subheadline)
+                        .foregroundStyle(store.fg.swiftUIColor)
+                    if let privacyURL = URL(string: "https://sienna.iglustar.io/privacy") {
+                        Link("Read Privacy Policy", destination: privacyURL)
+                            .foregroundStyle(store.accentDark.swiftUIColor)
+                    }
+                }
+                Section("Support & Open Source") {
+                    if let studioURL = URL(string: "https://sienna.iglustar.io") {
+                        Link("Sienna Studio Web", destination: studioURL)
+                            .foregroundStyle(store.accentDark.swiftUIColor)
+                    }
+                    if let issuesURL = URL(string: "https://github.com/eeschimosu/sienna/issues") {
+                        Link("Support & Issues (GitHub)", destination: issuesURL)
+                            .foregroundStyle(store.accentDark.swiftUIColor)
+                    }
+                }
+            }
+            .scrollContentBackground(.hidden)
+            .background(store.bg.swiftUIColor)
+            .navigationTitle("About Sienna Studio")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") { dismiss() }
+                        .foregroundStyle(store.accentDark.swiftUIColor)
+                }
+            }
         }
     }
 }

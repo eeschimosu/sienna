@@ -1,5 +1,5 @@
 import { RotateCcw, Check, Copy, Share2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { Suspense, lazy, useRef, useState } from "react";
 import { SITE_CONTENT } from "../content";
 import {
   DEFAULT_CONTROLS,
@@ -17,11 +17,17 @@ import {
 import { copyToClipboard, pulseHaptic } from "../lib/native";
 import { SITE_URL } from "../lib/site";
 
+const ContactSheet = lazy(() =>
+  import("./ContactSheet").then((m) => ({ default: m.ContactSheet }))
+);
+
 interface PigmentLabProps {
   palette: CanonicalPalette;
+  lightPalette: CanonicalPalette;
   mode: ThemeMode;
   controls: PigmentControls;
   onChange: (next: PigmentControls) => void;
+  onOpenIntegration: (id: string) => void;
   onNotify: (msg: string) => void;
 }
 
@@ -32,7 +38,15 @@ function shortGrade(ratio: number): string {
   return g;
 }
 
-export function PigmentLab({ palette, mode, controls, onChange, onNotify }: PigmentLabProps) {
+export function PigmentLab({
+  palette,
+  lightPalette,
+  mode,
+  controls,
+  onChange,
+  onOpenIntegration,
+  onNotify,
+}: PigmentLabProps) {
   const [copiedHex, setCopiedHex] = useState<string | null>(null);
   const [copiedShare, setCopiedShare] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
@@ -300,6 +314,15 @@ export function PigmentLab({ palette, mode, controls, onChange, onNotify }: Pigm
             </div>
           </div>
         </div>
+
+        {/* Upgrade 2: Live 30-file Contact Sheet minimap */}
+        <Suspense fallback={<div className="mt-8 min-h-[340px]" aria-hidden="true" />}>
+          <ContactSheet
+            lightPalette={lightPalette}
+            pagePalette={palette}
+            onOpenIntegration={onOpenIntegration}
+          />
+        </Suspense>
 
         {/* Swatch & WCAG contrast wall */}
         <p className="mt-8 type-sm" style={{ color: "var(--sienna-fg-muted)" }}>

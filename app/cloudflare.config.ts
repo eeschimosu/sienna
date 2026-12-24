@@ -17,6 +17,8 @@ export default defineConfig({
 			runWorkerFirst: [
 				"/",
 				"/privacy",
+				"/try",
+				"/reset",
 				"/api/*",
 				"/i/*",
 				"/openapi.json",

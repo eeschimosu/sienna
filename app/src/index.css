@@ -199,6 +199,19 @@ body {
   animation: sienna-enter 180ms var(--ease-reveal) both;
 }
 
+@keyframes sienna-wipe-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+.sienna-try-wipe {
+  animation: sienna-wipe-in 620ms var(--ease-soft) both;
+}
+
 .type-section {
   font-family: var(--font-sans);
   font-size: clamp(2.25rem, 4.4vw, 3.5rem);

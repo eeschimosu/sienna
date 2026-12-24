@@ -457,6 +457,33 @@ export function buildOpenApiSpec(origin: string) {
           },
         },
       },
+      "/try": {
+        get: {
+          operationId: "trySiennaInTerminal",
+          summary: "Live terminal Try-it-on OSC colour sequence + specimen (redirects HTML browsers to /)",
+          parameters: pigmentParams,
+          responses: {
+            "200": {
+              description: "OSC 4/10/11/12 colour sequences and parchment specimen",
+              content: { "text/plain": { schema: { type: "string" } } },
+            },
+            "302": { description: "Redirect to Sienna Studio for HTML browsers" },
+          },
+        },
+      },
+      "/reset": {
+        get: {
+          operationId: "resetTerminalColours",
+          summary: "Restore original terminal colours via OSC 104/110/111/112 (redirects HTML browsers to /)",
+          responses: {
+            "200": {
+              description: "OSC 104/110/111/112 reset sequence",
+              content: { "text/plain": { schema: { type: "string" } } },
+            },
+            "302": { description: "Redirect to Sienna Studio for HTML browsers" },
+          },
+        },
+      },
       "/i/{id}": {
         get: {
           operationId: "vanityExportRedirect",
@@ -596,6 +623,7 @@ ${catalogLines}
 
 ## Direct Config Curl & Edge API
 
+- **Try it on live (zero install)**: \`curl -s ${origin}/try\` (recolours your terminal via OSC 4/10/11/12; undo with \`curl -s ${origin}/reset\`; supports \`?h=&w=&p=\`)
 - **Short curl export**: \`curl -fsSL ${origin}/i/<id>\` (302 -> \`/api/export/<id>\`, supports \`?h=-24..24&w=-15..15&p=-4..3\`)
 - **Palette + WCAG JSON**: \`GET ${origin}/api/palette?h=0&w=0&p=0\`
 - **Integrations catalog**: \`GET ${origin}/api/integrations?category=&q=\`

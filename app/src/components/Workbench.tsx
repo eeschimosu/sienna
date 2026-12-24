@@ -7,6 +7,7 @@ import {
   hexToRgb,
   wcagGrade,
   type CanonicalPalette,
+  type PigmentControls,
   type ThemeMode,
 } from "../lib/color";
 import { SITE_CONTENT } from "../content";
@@ -17,14 +18,17 @@ type EditorLang = "typescript" | "swift" | "kotlin" | "rust";
 
 interface WorkbenchProps {
   palette: CanonicalPalette;
+  lightPalette: CanonicalPalette;
+  controls: PigmentControls;
   mode: ThemeMode;
+  tryOnCmd: string;
   onModeChange: (mode: ThemeMode, origin: Element | null) => void;
   onNotify: (msg: string) => void;
 }
 
 interface TermLine {
   id: number;
-  kind: "cmd" | "text" | "palette" | "fastfetch" | "git";
+  kind: "cmd" | "text" | "palette" | "fastfetch" | "git" | "tryon";
   text?: string;
 }
 
@@ -255,8 +259,17 @@ const COMMITS = [
   },
 ];
 
-export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchProps) {
+export function Workbench({
+  palette,
+  lightPalette,
+  controls,
+  mode,
+  tryOnCmd,
+  onModeChange,
+  onNotify,
+}: WorkbenchProps) {
   const [tab, setTab] = useState<WorkbenchTab>("ghostty");
+  const [tryOnStage, setTryOnStage] = useState<number>(0);
 
   // Ghostty interactive terminal state
   const [termLines, setTermLines] = useState<TermLine[]>([
@@ -322,12 +335,19 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
     nextLineIdRef.current += 2;
     if (cmd === "clear") {
       setTermLines([]);
+      setTryOnStage(0);
       setCmdInput("");
       return;
     }
 
     const out: TermLine[] = [{ id: nextId, kind: "cmd", text: cmd }];
-    if (cmd === "sienna palette" || cmd === "palette") {
+    if (cmd.includes("/try") || cmd === "sienna try" || cmd === "try") {
+      setTryOnStage((n) => n + 1);
+      out.push({ id: nextId + 1, kind: "tryon" });
+    } else if (cmd.includes("/reset")) {
+      setTryOnStage(0);
+      out.push({ id: nextId + 1, kind: "text", text: "  Sienna reset — your terminal colours are back." });
+    } else if (cmd === "sienna palette" || cmd === "palette") {
       out.push({ id: nextId + 1, kind: "palette" });
     } else if (cmd === "fastfetch") {
       out.push({ id: nextId + 1, kind: "fastfetch" });
@@ -520,179 +540,245 @@ export function Workbench({ palette, mode, onModeChange, onNotify }: WorkbenchPr
         id="workbench-tabpanel"
         role="tabpanel"
         aria-labelledby={`workbench-tab-${tab}`}
-        className="min-h-[410px] p-4 sm:p-6"
-        style={{ backgroundColor: palette.surfaces.bg }}
+        className="relative min-h-[410px] overflow-hidden p-4 sm:p-6"
+        style={{
+          backgroundColor:
+            tab === "ghostty" && tryOnStage > 0 ? "#1E1E1E" : palette.surfaces.bg,
+        }}
       >
         {tab === "ghostty" && (
-          <div key="ghostty" className="sienna-tab-enter flex h-full flex-col justify-between gap-4">
-            <div
-              ref={termBoxRef}
-              data-lenis-prevent=""
-              role="log"
-              aria-live="polite"
-              aria-label="Ghostty terminal output"
-              tabIndex={0}
-              className="font-mono-code max-h-[300px] space-y-3 overflow-y-auto pr-1 type-sm max-sm:max-h-none"
-            >
-              {termLines.map((line) => (
-                <div key={line.id}>
-                  {line.kind === "cmd" && (
-                    <div className="flex items-center gap-2">
-                      <span style={{ color: palette.accent.dark }} className="font-semibold">
-                        ~/sienna
-                      </span>
-                      <span style={{ color: "var(--sienna-fg-muted)" }}>main</span>
-                      <span style={{ color: "var(--sienna-fg-muted)" }}>$</span>
-                      <span style={{ color: palette.surfaces.fg }}>{line.text}</span>
-                    </div>
-                  )}
-                  {line.kind === "text" && (
-                    <pre
-                      className="mt-1 whitespace-pre-wrap leading-relaxed"
-                      style={{ color: palette.surfaces.fgSecondary }}
-                    >
-                      {line.text}
-                    </pre>
-                  )}
-                  {line.kind === "palette" && (
-                    <div className="mt-2 grid grid-cols-8 gap-1.5 sm:grid-cols-4 sm:gap-2 lg:grid-cols-8">
-                      {palette.ansi.map((slot) => (
-                        <button
-                          key={slot.slot}
-                          type="button"
-                          onClick={async () => {
-                            const ok = await copyToClipboard(slot.hex);
-                            onNotify(
-                              ok
-                                ? `Copied ANSI ${slot.slot} (${slot.name}) ${slot.hex}`
-                                : "Copy failed"
-                            );
-                          }}
-                          aria-label={`Copy ANSI ${slot.slot} ${slot.name} ${slot.hex}`}
-                          className="flex min-w-0 cursor-pointer flex-col items-start rounded-md border p-1 text-left transition-opacity duration-150 hover:opacity-75 sm:p-1.5"
-                          style={{
-                            borderColor: palette.surfaces.border,
-                            backgroundColor: palette.surfaces.bgSubtle,
-                          }}
-                        >
-                          <span
-                            className="h-6 w-full rounded-sm border sm:h-5"
-                            style={{
-                              backgroundColor: slot.hex,
-                              borderColor: palette.surfaces.border,
-                            }}
-                          />
-                          <span className="mt-1.5 hidden w-full items-baseline justify-between gap-1 text-[13px] sm:flex">
-                            <span style={{ color: "var(--sienna-fg-muted)" }}>{slot.slot}</span>
-                            <span style={{ color: palette.surfaces.fg }}>{slot.hex}</span>
-                          </span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                  {line.kind === "fastfetch" && (
-                    <div className="mt-2 grid gap-4 sm:grid-cols-[auto_1fr]">
-                      <pre style={{ color: palette.accent.dark }} className="leading-tight">
+          <div
+            key={`ghostty-${tryOnStage}`}
+            className={`${tryOnStage > 0 ? "sienna-try-wipe -m-4 p-4 sm:-m-6 sm:p-6" : "sienna-tab-enter"} flex h-full flex-col justify-between gap-4`}
+            style={
+              tryOnStage > 0
+                ? { backgroundColor: lightPalette.surfaces.bg, color: lightPalette.surfaces.fg }
+                : undefined
+            }
+          >
+            {(() => {
+              const tp = tryOnStage > 0 ? lightPalette : palette;
+              const tMuted = tryOnStage > 0 ? "#5C564F" : "var(--sienna-fg-muted)";
+              return (
+                <>
+                  <div
+                    ref={termBoxRef}
+                    data-lenis-prevent=""
+                    role="log"
+                    aria-live="polite"
+                    aria-label="Ghostty terminal output"
+                    tabIndex={0}
+                    className="font-mono-code max-h-[300px] space-y-3 overflow-y-auto pr-1 type-sm max-sm:max-h-none"
+                  >
+                    {termLines.map((line) => (
+                      <div key={line.id}>
+                        {line.kind === "cmd" && (
+                          <div className="flex items-center gap-2">
+                            <span style={{ color: tp.accent.dark }} className="font-semibold">
+                              ~/sienna
+                            </span>
+                            <span style={{ color: tMuted }}>main</span>
+                            <span style={{ color: tMuted }}>$</span>
+                            <span style={{ color: tp.surfaces.fg }}>{line.text}</span>
+                          </div>
+                        )}
+                        {line.kind === "text" && (
+                          <pre
+                            className="mt-1 whitespace-pre-wrap leading-relaxed"
+                            style={{ color: tp.surfaces.fgSecondary }}
+                          >
+                            {line.text}
+                          </pre>
+                        )}
+                        {line.kind === "tryon" && (
+                          <div className="mt-2 space-y-2">
+                            <div style={{ color: tp.surfaces.fg }}>
+                              <span className="font-bold">Sienna</span>
+                              <span style={{ color: tp.accent.dark }}>.</span>{" "}
+                              <span style={{ color: tMuted }}>
+                                v{tp.version}
+                                {controls.hueShift || controls.warmth || controls.paperTone
+                                  ? ` (h=${controls.hueShift}, w=${controls.warmth}, p=${controls.paperTone})`
+                                  : ""}{" "}
+                                · {tp.surfaces.bg} / {tp.accent.primary} ·{" "}
+                                {floorContrast(contrastRatio(tp.surfaces.fg, tp.surfaces.bg))}:1 AAA ink
+                              </span>
+                            </div>
+                            <div className="grid grid-cols-8 gap-1">
+                              {tp.ansi.map((slot) => (
+                                <span
+                                  key={slot.slot}
+                                  className="h-4 rounded-[3px] border"
+                                  style={{
+                                    backgroundColor: slot.hex,
+                                    borderColor: tp.surfaces.border,
+                                  }}
+                                />
+                              ))}
+                            </div>
+                            <div className="text-[12px]" style={{ color: tp.surfaces.fgSecondary }}>
+                              <span style={{ color: tp.accent.dark }} className="font-semibold">
+                                Undo:
+                              </span>{" "}
+                              curl -s https://sienna.iglustar.io/reset ·{" "}
+                              <span style={{ color: tMuted }}>Run &apos;clear&apos; to restore panel</span>
+                            </div>
+                          </div>
+                        )}
+                        {line.kind === "palette" && (
+                          <div className="mt-2 grid grid-cols-8 gap-1.5 sm:grid-cols-4 sm:gap-2 lg:grid-cols-8">
+                            {tp.ansi.map((slot) => (
+                              <button
+                                key={slot.slot}
+                                type="button"
+                                onClick={async () => {
+                                  const ok = await copyToClipboard(slot.hex);
+                                  onNotify(
+                                    ok
+                                      ? `Copied ANSI ${slot.slot} (${slot.name}) ${slot.hex}`
+                                      : "Copy failed"
+                                  );
+                                }}
+                                aria-label={`Copy ANSI ${slot.slot} ${slot.name} ${slot.hex}`}
+                                className="flex min-w-0 cursor-pointer flex-col items-start rounded-md border p-1 text-left transition-opacity duration-150 hover:opacity-75 sm:p-1.5"
+                                style={{
+                                  borderColor: tp.surfaces.border,
+                                  backgroundColor: tp.surfaces.bgSubtle,
+                                }}
+                              >
+                                <span
+                                  className="h-6 w-full rounded-sm border sm:h-5"
+                                  style={{
+                                    backgroundColor: slot.hex,
+                                    borderColor: tp.surfaces.border,
+                                  }}
+                                />
+                                <span className="mt-1.5 hidden w-full items-baseline justify-between gap-1 text-[13px] sm:flex">
+                                  <span style={{ color: tMuted }}>{slot.slot}</span>
+                                  <span style={{ color: tp.surfaces.fg }}>{slot.hex}</span>
+                                </span>
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                        {line.kind === "fastfetch" && (
+                          <div className="mt-2 grid gap-4 sm:grid-cols-[auto_1fr]">
+                            <pre style={{ color: tp.accent.dark }} className="leading-tight">
 {`   ▄████████
   ███▀▀▀▀▀▀▀
   ▀█████████▄
      ▀▀▀▀▀███
   ▄████████▀`}
-                      </pre>
-                      <div className="space-y-0.5" style={{ color: palette.surfaces.fg }}>
-                        <div>
-                          <span style={{ color: palette.accent.dark }} className="font-semibold">
-                            Theme
-                          </span>{" "}
-                          Sienna v{palette.version} ({mode === "dark" ? "dark preview" : "warm parchment"})
-                        </div>
-                        <div>
-                          <span style={{ color: palette.accent.dark }} className="font-semibold">
-                            Surfaces
-                          </span>{" "}
-                          {palette.surfaces.bg} / {palette.surfaces.selection}
-                        </div>
-                        <div>
-                          <span style={{ color: palette.accent.dark }} className="font-semibold">
-                            Accent
-                          </span>{" "}
-                          {palette.accent.primary} terracotta
-                        </div>
-                        <div>
-                          <span style={{ color: palette.accent.dark }} className="font-semibold">
-                            Targets
-                          </span>{" "}
-                          macOS, Linux, Web PWA, iOS, Android
-                        </div>
+                            </pre>
+                            <div className="space-y-0.5" style={{ color: tp.surfaces.fg }}>
+                              <div>
+                                <span style={{ color: tp.accent.dark }} className="font-semibold">
+                                  Theme
+                                </span>{" "}
+                                Sienna v{tp.version} ({tryOnStage > 0 || mode === "light" ? "warm parchment" : "dark preview"})
+                              </div>
+                              <div>
+                                <span style={{ color: tp.accent.dark }} className="font-semibold">
+                                  Surfaces
+                                </span>{" "}
+                                {tp.surfaces.bg} / {tp.surfaces.selection}
+                              </div>
+                              <div>
+                                <span style={{ color: tp.accent.dark }} className="font-semibold">
+                                  Accent
+                                </span>{" "}
+                                {tp.accent.primary} terracotta
+                              </div>
+                              <div>
+                                <span style={{ color: tp.accent.dark }} className="font-semibold">
+                                  Targets
+                                </span>{" "}
+                                macOS, Linux, Web PWA, iOS, Android
+                              </div>
+                            </div>
+                          </div>
+                        )}
+                        {line.kind === "git" && (
+                          <div className="mt-1 space-y-0.5">
+                            <div style={{ color: tp.surfaces.fg }}>
+                              On branch <span style={{ color: tp.accent.dark }} className="font-semibold">main</span>
+                            </div>
+                            <div style={{ color: tp.syntax.string }}>
+                              modified: palette.json (single source of truth)
+                            </div>
+                            <div style={{ color: tp.syntax.info }}>
+                              generated: 30 integrations across desktop, web, and mobile
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  )}
-                  {line.kind === "git" && (
-                    <div className="mt-1 space-y-0.5">
-                      <div style={{ color: palette.surfaces.fg }}>
-                        On branch <span style={{ color: palette.accent.dark }} className="font-semibold">main</span>
-                      </div>
-                      <div style={{ color: palette.syntax.string }}>
-                        modified: palette.json (single source of truth)
-                      </div>
-                      <div style={{ color: palette.syntax.info }}>
-                        generated: 30 integrations across desktop, web, and mobile
-                      </div>
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
+                    ))}
+                  </div>
 
-            {/* Interactive shell prompt */}
-            <div className="space-y-3 border-t pt-3" style={{ borderColor: palette.surfaces.border }}>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  runCommand(cmdInput);
-                }}
-                className="font-mono-code flex items-center gap-2 rounded-md px-1 py-0.5 type-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--sienna-accent-dark)]"
-              >
-                <span style={{ color: palette.accent.dark }} className="font-semibold">
-                  ~/sienna
-                </span>
-                <span style={{ color: "var(--sienna-fg-muted)" }}>$</span>
-                <input
-                  value={cmdInput}
-                  onChange={(e) => setCmdInput(e.target.value)}
-                  placeholder="Type a command (try fastfetch, sienna list, git status)..."
-                  aria-label="Interactive Ghostty terminal input"
-                  className="w-full bg-transparent outline-none placeholder:text-[var(--sienna-fg-muted)] max-sm:text-base"
-                  style={{
-                    color: palette.surfaces.fg,
-                    caretColor: palette.accent.cursor,
-                  }}
-                />
-              </form>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="type-sm" style={{ color: "var(--sienna-fg-muted)" }}>
-                    Try:
-                  </span>
-                  {QUICK_COMMANDS.map((q) => (
-                    <button
-                      key={q}
-                      type="button"
-                      onClick={() => runCommand(q)}
-                      className="font-mono-code cursor-pointer rounded-[6px] border px-2.5 py-1 type-sm transition-colors duration-200"
-                      style={{
-                        borderColor: palette.surfaces.border,
-                        backgroundColor: palette.surfaces.bgSubtle,
-                        color: palette.surfaces.fgSecondary,
+                  {/* Interactive shell prompt */}
+                  <div className="space-y-3 border-t pt-3" style={{ borderColor: tp.surfaces.border }}>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        runCommand(cmdInput);
                       }}
+                      className="font-mono-code flex items-center gap-2 rounded-md px-1 py-0.5 type-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-[var(--sienna-accent-dark)]"
                     >
-                      {q}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
+                      <span style={{ color: tp.accent.dark }} className="font-semibold">
+                        ~/sienna
+                      </span>
+                      <span style={{ color: tMuted }}>$</span>
+                      <input
+                        value={cmdInput}
+                        onChange={(e) => setCmdInput(e.target.value)}
+                        placeholder="Type a command (try fastfetch, sienna list, git status)..."
+                        aria-label="Interactive Ghostty terminal input"
+                        className="w-full bg-transparent outline-none placeholder:text-[var(--sienna-fg-muted)] max-sm:text-base"
+                        style={{
+                          color: tp.surfaces.fg,
+                          caretColor: tp.accent.cursor,
+                        }}
+                      />
+                    </form>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="type-sm" style={{ color: tMuted }}>
+                        Try:
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => runCommand(tryOnCmd)}
+                        className="font-mono-code max-w-full cursor-pointer truncate rounded-[6px] border px-2.5 py-1 type-sm font-medium transition-colors duration-200"
+                        style={{
+                          borderColor: tp.accent.dark,
+                          backgroundColor: tp.surfaces.bgSubtle,
+                          color: tp.surfaces.fg,
+                        }}
+                      >
+                        {tryOnCmd}
+                      </button>
+                      {QUICK_COMMANDS.map((q) => (
+                        <button
+                          key={q}
+                          type="button"
+                          onClick={() => runCommand(q)}
+                          className="font-mono-code cursor-pointer rounded-[6px] border px-2.5 py-1 type-sm transition-colors duration-200"
+                          style={{
+                            borderColor: tp.surfaces.border,
+                            backgroundColor: tp.surfaces.bgSubtle,
+                            color: tp.surfaces.fgSecondary,
+                          }}
+                        >
+                          {q}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              );
+            })()}
+          </div>
+        )}
 
           {tab === "editor" && (
             <div key="editor" className="sienna-tab-enter grid gap-6 lg:grid-cols-[1fr_290px]">

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Star } from "lucide-react";
 import { SITE_CONTENT } from "../content";
 import { getStoneSurface, type CanonicalPalette } from "../lib/color";
 
@@ -45,6 +45,34 @@ export function ClosingWordmark({ palette, platform, onOpenPrivacy }: ClosingWor
       style={{ backgroundColor: stoneSurface }}
     >
       <div ref={containerRef} className="mx-auto w-full max-w-6xl px-5 sm:px-8">
+        <div
+          className="mb-12 flex flex-col items-start justify-between gap-4 border-b pb-10 sm:mb-14 sm:flex-row sm:items-center"
+          style={{ borderColor: palette.surfaces.border }}
+        >
+          <p
+            className="font-display text-2xl font-bold tracking-tight sm:text-3xl"
+            style={{ color: palette.surfaces.fg }}
+          >
+            If Sienna earns a place on your screen, leave it a{" "}
+            <em className="type-serif-word">star</em>.
+          </p>
+          <a
+            href={SITE_CONTENT.repoUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-5 py-2.5 type-sm font-semibold transition-opacity duration-200 hover:opacity-80"
+            style={{
+              backgroundColor: "var(--sienna-raised)",
+              borderColor: palette.surfaces.border,
+              color: palette.surfaces.fg,
+            }}
+          >
+            <Star className="h-4 w-4" style={{ color: palette.accent.dark }} aria-hidden="true" />
+            <span>Star on GitHub</span>
+            <ArrowUpRight className="h-3.5 w-3.5" style={{ color: "var(--sienna-fg-muted)" }} />
+          </a>
+        </div>
+
         <div className="overflow-hidden">
           <span
             ref={wordmarkRef}

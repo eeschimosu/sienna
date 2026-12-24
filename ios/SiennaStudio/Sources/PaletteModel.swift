@@ -278,28 +278,6 @@ final class SiennaPaletteStore {
                 """
             ),
             ThemeExportItem(
-                id: "android",
-                name: "Android Compose",
-                category: "Android",
-                filename: "SiennaTheme.kt",
-                installCommand: "sienna export kotlin > SiennaTheme.kt",
-                template: """
-                package com.sienna.theme
-
-                import androidx.compose.material3.lightColorScheme
-                import androidx.compose.ui.graphics.Color
-
-                val SiennaColorScheme = lightColorScheme(
-                    primary = Color(0xFF\(accent.hex.dropFirst())),
-                    onPrimary = Color(0xFF\(bg.hex.dropFirst())),
-                    background = Color(0xFF\(bg.hex.dropFirst())),
-                    onBackground = Color(0xFF\(fg.hex.dropFirst())),
-                    surface = Color(0xFF\(bg.hex.dropFirst())),
-                    outline = Color(0xFF\(border.hex.dropFirst())),
-                )
-                """
-            ),
-            ThemeExportItem(
                 id: "web-css",
                 name: "Web CSS Tokens",
                 category: "Web",

@@ -11,7 +11,7 @@ interface PrivacyPageProps {
 const SECTIONS = [
   {
     title: "Data Not Collected",
-    body: "Sienna Studio (iOS, iPadOS, macOS, and Web) and the Sienna CLI collect zero personal data, zero user profiles, zero cookies, and zero third-party analytics or advertising SDKs. There are no user accounts and no login screens.",
+    body: "Sienna Studio (iOS, iPadOS, and Web) and the Sienna CLI collect zero personal data, zero user profiles, zero cookies, and zero third-party analytics or advertising SDKs. There are no user accounts and no login screens.",
   },
   {
     title: "iOS & iPadOS App (Sienna Studio)",

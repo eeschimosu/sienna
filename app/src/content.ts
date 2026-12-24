@@ -24,7 +24,7 @@ export const SITE_CONTENT = {
     headingSerif: "shade",
     headingSuffix: ".",
     subline:
-      "Shift terracotta hue, pigment saturation, and parchment brightness. Every live preview, the comparison above, and all 30 edge exports recolour together.",
+      "Shift terracotta hue, pigment saturation, and parchment brightness. Every live preview updates, 25 configs recolour with it, three follow your terminal, and two stay canonical.",
   },
   integrations: {
     headingPrefix: "Every config from one ",

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Download, Link2, Search, Share2, Sun, Terminal, X } from "lucide-react";
 import integrationsData from "../data/integrations.json";
 import { SITE_CONTENT } from "../content";
@@ -9,6 +9,7 @@ import {
   type CanonicalPalette,
   type PigmentControls,
 } from "../lib/color";
+import { buildLineDiff } from "../lib/minimap";
 import { copyToClipboard, downloadOrShareFile, pulseHaptic } from "../lib/native";
 import { SITE_URL } from "../lib/site";
 
@@ -33,6 +34,10 @@ interface IntegrationExplorerProps {
   palette: CanonicalPalette;
   exportPalette: CanonicalPalette;
   controls: PigmentControls;
+  selectedId?: string;
+  viewMode?: "file" | "diff";
+  onSelectId?: (id: string) => void;
+  onViewModeChange?: (mode: "file" | "diff") => void;
   onNotify: (msg: string) => void;
 }
 
@@ -40,13 +45,42 @@ export function IntegrationExplorer({
   palette,
   exportPalette,
   controls,
+  selectedId: controlledSelectedId,
+  viewMode: controlledViewMode,
+  onSelectId,
+  onViewModeChange,
   onNotify,
 }: IntegrationExplorerProps) {
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("All");
   const [query, setQuery] = useState("");
-  const [selectedId, setSelectedId] = useState<string>(INTEGRATIONS[0].id);
+  const [localSelectedId, setLocalSelectedId] = useState<string>(INTEGRATIONS[0].id);
+  const [localViewMode, setLocalViewMode] = useState<"file" | "diff">("file");
   const [copiedAction, setCopiedAction] = useState<"curl" | "file" | "cmd" | null>(null);
   const copyTimerRef = useRef<number | null>(null);
+
+  const selectedId = controlledSelectedId ?? localSelectedId;
+  const setSelectedId = (id: string) => {
+    setLocalSelectedId(id);
+    onSelectId?.(id);
+  };
+
+  const viewMode = controlledViewMode ?? localViewMode;
+  const setViewMode = (m: "file" | "diff") => {
+    setLocalViewMode(m);
+    onViewModeChange?.(m);
+  };
+
+  // When a Contact Sheet click targets an item outside the current filter, reset filter cleanly
+  useEffect(() => {
+    if (!controlledSelectedId) return;
+    const match = INTEGRATIONS.find((i) => i.id === controlledSelectedId);
+    if (match && category !== "All" && match.category !== category) {
+      setCategory("All");
+    }
+    if (match && query.trim() && !match.name.toLowerCase().includes(query.trim().toLowerCase())) {
+      setQuery("");
+    }
+  }, [controlledSelectedId]);
 
   const stoneSurface = getStoneSurface(palette);
   const pillFill = getCompliantPillFill(palette);
@@ -78,6 +112,15 @@ export function IntegrationExplorer({
   const liveContent = useMemo(
     () => patchConfigWithPalette(active.content, exportPalette),
     [active, exportPalette]
+  );
+
+  const diffLines = useMemo(
+    () => buildLineDiff(active.content, liveContent),
+    [active.content, liveContent]
+  );
+  const changedCount = useMemo(
+    () => diffLines.filter((l) => l.kind === "add").length,
+    [diffLines]
   );
 
   const edgeExportPath = useMemo(() => {
@@ -405,56 +448,122 @@ export function IntegrationExplorer({
                 </div>
               </div>
 
-              {/* One-line CLI command (4px inner radius) */}
-              <div
-                className="mt-4 flex items-center justify-between gap-3 rounded-[4px] border px-3.5 py-2.5"
-                style={{
-                  borderColor: palette.surfaces.border,
-                  backgroundColor: palette.surfaces.bgSubtle,
-                }}
-              >
-                <div className="flex items-center gap-2 overflow-x-auto">
-                  <Terminal className="h-4 w-4 shrink-0" style={{ color: "var(--sienna-fg-muted)" }} />
-                  <code className="font-mono-code whitespace-nowrap type-sm" style={{ color: palette.surfaces.fg }}>
-                    {active.installCmd}
-                  </code>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleCopyCmd}
-                  aria-label={`Copy command ${active.installCmd}`}
-                  className="shrink-0 cursor-pointer rounded-full px-3 py-1 type-sm font-medium transition-colors duration-200"
+              {/* One-line CLI command + File / Diff view toggle */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2.5">
+                <div
+                  className="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-[4px] border px-3.5 py-2"
                   style={{
-                    backgroundColor: palette.surfaces.selection,
-                    color: palette.surfaces.fg,
+                    borderColor: palette.surfaces.border,
+                    backgroundColor: palette.surfaces.bgSubtle,
                   }}
                 >
-                  {copiedAction === "cmd" ? "Copied" : "Copy"}
-                </button>
+                  <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
+                    <Terminal className="h-4 w-4 shrink-0" style={{ color: "var(--sienna-fg-muted)" }} />
+                    <code className="font-mono-code whitespace-nowrap type-sm" style={{ color: palette.surfaces.fg }}>
+                      {active.installCmd}
+                    </code>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyCmd}
+                    aria-label={`Copy command ${active.installCmd}`}
+                    className="shrink-0 cursor-pointer rounded-full px-3 py-1 type-sm font-medium transition-colors duration-200"
+                    style={{
+                      backgroundColor: palette.surfaces.selection,
+                      color: palette.surfaces.fg,
+                    }}
+                  >
+                    {copiedAction === "cmd" ? "Copied" : "Copy"}
+                  </button>
+                </div>
+
+                <div
+                  role="group"
+                  aria-label="Config source view"
+                  className="inline-flex shrink-0 rounded-full border p-0.5"
+                  style={{
+                    borderColor: palette.surfaces.border,
+                    backgroundColor: palette.surfaces.bgSubtle,
+                  }}
+                >
+                  {(["file", "diff"] as const).map((m) => {
+                    const activeView = viewMode === m;
+                    return (
+                      <button
+                        key={m}
+                        type="button"
+                        aria-pressed={activeView}
+                        onClick={() => setViewMode(m)}
+                        className="cursor-pointer rounded-full px-3 py-1.5 text-[12px] font-semibold capitalize transition-colors"
+                        style={{
+                          backgroundColor: activeView ? palette.surfaces.bg : "transparent",
+                          color: activeView ? palette.surfaces.fg : "var(--sienna-fg-muted)",
+                          boxShadow: activeView ? `0 0 0 1px ${palette.surfaces.border}` : "none",
+                        }}
+                      >
+                        {m === "diff" && changedCount > 0 ? `Diff (${changedCount})` : m}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
-              {/* Live config source (4px inner radius) */}
+              {/* Live config source or real line-by-line before/after diff */}
               <pre
                 data-lenis-prevent=""
-                className="font-mono-code mt-4 max-h-[340px] overflow-auto rounded-[4px] border p-4 type-sm leading-relaxed"
+                className="font-mono-code mt-3 max-h-[340px] overflow-auto rounded-[4px] border p-4 type-sm leading-relaxed"
                 style={{
                   borderColor: palette.surfaces.border,
                   backgroundColor: palette.surfaces.bgSubtle,
                   color: palette.surfaces.fgSecondary,
                 }}
               >
-                {liveContent.split(HEX_PATTERN).map((part, i) =>
-                  i % 2 === 1 ? (
-                    <span key={i}>
-                      <span
-                        aria-hidden="true"
-                        className="mr-1 inline-block h-3 w-3 rounded-[3px] border align-[-1px]"
-                        style={{ backgroundColor: part, borderColor: palette.surfaces.border }}
-                      />
-                      {part}
+                {viewMode === "diff" ? (
+                  changedCount === 0 ? (
+                    <span style={{ color: "var(--sienna-fg-muted)" }}>
+                      {isTuned
+                        ? "This file does not change with pigment tuning (inherits terminal ANSI or stays canonical)."
+                        : "Canonical palette active — drag a Pigment Lab slider above to inspect live before/after lines."}
                     </span>
                   ) : (
-                    part
+                    diffLines.map((line, i) => (
+                      <div
+                        key={i}
+                        className="-mx-2 flex gap-2 rounded-xs px-2"
+                        style={{
+                          backgroundColor:
+                            line.kind === "add"
+                              ? palette.syntax.diffAddBg
+                              : line.kind === "del"
+                                ? palette.syntax.diffDelBg
+                                : "transparent",
+                          color:
+                            line.kind === "ctx"
+                              ? "var(--sienna-fg-muted)"
+                              : palette.surfaces.fg,
+                        }}
+                      >
+                        <span className="w-4 shrink-0 select-none font-semibold">
+                          {line.kind === "add" ? "+" : line.kind === "del" ? "−" : " "}
+                        </span>
+                        <span>{line.text}</span>
+                      </div>
+                    ))
+                  )
+                ) : (
+                  liveContent.split(HEX_PATTERN).map((part, i) =>
+                    i % 2 === 1 ? (
+                      <span key={i}>
+                        <span
+                          aria-hidden="true"
+                          className="mr-1 inline-block h-3 w-3 rounded-[3px] border align-[-1px]"
+                          style={{ backgroundColor: part, borderColor: palette.surfaces.border }}
+                        />
+                        {part}
+                      </span>
+                    ) : (
+                      part
+                    )
                   )
                 )}
               </pre>

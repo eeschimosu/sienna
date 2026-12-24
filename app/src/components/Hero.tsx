@@ -1,13 +1,25 @@
-import { Check, Copy } from "lucide-react";
+import { Check, Copy, RotateCcw } from "lucide-react";
 import { SITE_CONTENT } from "../content";
-import { getCompliantPillFill, type CanonicalPalette, type ThemeMode } from "../lib/color";
+import {
+  getCompliantPillFill,
+  type CanonicalPalette,
+  type PigmentControls,
+  type ThemeMode,
+} from "../lib/color";
 import { Workbench } from "./Workbench";
 
 interface HeroProps {
   palette: CanonicalPalette;
+  lightPalette: CanonicalPalette;
+  controls: PigmentControls;
   mode: ThemeMode;
   copiedInstall: boolean;
+  tryOnCmd: string;
+  copiedTryOn: boolean;
+  copiedReset: boolean;
   onCopyInstall: () => void;
+  onCopyTryOn: () => void;
+  onCopyReset: () => void;
   onCyclePigment: () => void;
   onModeChange: (mode: ThemeMode, origin: Element | null) => void;
   onNotify: (msg: string) => void;
@@ -15,9 +27,16 @@ interface HeroProps {
 
 export function Hero({
   palette,
+  lightPalette,
+  controls,
   mode,
   copiedInstall,
+  tryOnCmd,
+  copiedTryOn,
+  copiedReset,
   onCopyInstall,
+  onCopyTryOn,
+  onCopyReset,
   onCyclePigment,
   onModeChange,
   onNotify,
@@ -91,6 +110,57 @@ export function Hero({
               <span className="hidden sm:inline">{copiedInstall ? "Copied" : "Copy"}</span>
             </span>
           </button>
+
+          {/* Upgrade 1: Try it on in your real terminal — zero install, pure OSC colours */}
+          <div className="mx-auto mt-3 flex max-w-[42rem] flex-col items-center justify-center gap-2 sm:flex-row sm:flex-wrap sm:gap-2.5">
+            <span className="type-sm" style={{ color: "var(--sienna-fg-muted)" }}>
+              Try it on first. Nothing installed.
+            </span>
+            <div className="flex w-full items-center justify-center gap-2 sm:w-auto">
+              <button
+                type="button"
+                onClick={onCopyTryOn}
+                title={tryOnCmd}
+                aria-label="Copy try-it-on command"
+                className="inline-flex min-h-11 w-full max-w-full cursor-pointer items-center justify-between gap-2.5 rounded-full border px-4 py-1.5 text-left transition-opacity duration-200 hover:opacity-80 sm:min-h-0 sm:w-auto"
+                style={{
+                  backgroundColor: "var(--sienna-raised)",
+                  borderColor: palette.surfaces.border,
+                  color: palette.surfaces.fg,
+                }}
+              >
+                <code className="min-w-0 truncate font-mono-code text-[12px]">
+                  {tryOnCmd}
+                </code>
+                {copiedTryOn ? (
+                  <Check className="h-3.5 w-3.5 shrink-0" style={{ color: palette.accent.dark }} />
+                ) : (
+                  <Copy className="h-3.5 w-3.5 shrink-0" style={{ color: "var(--sienna-fg-muted)" }} />
+                )}
+              </button>
+
+              {copiedTryOn && (
+                <button
+                  type="button"
+                  onClick={onCopyReset}
+                  aria-label="Copy terminal reset command"
+                  className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 type-sm font-medium transition-opacity duration-200 hover:opacity-80 sm:min-h-0"
+                  style={{
+                    backgroundColor: palette.surfaces.bgSubtle,
+                    borderColor: palette.surfaces.border,
+                    color: palette.surfaces.fg,
+                  }}
+                >
+                  {copiedReset ? (
+                    <Check className="h-3.5 w-3.5" style={{ color: palette.accent.dark }} />
+                  ) : (
+                    <RotateCcw className="h-3.5 w-3.5" style={{ color: "var(--sienna-fg-muted)" }} />
+                  )}
+                  <span>{copiedReset ? "Reset copied" : "Undo: copy reset"}</span>
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
         <div id="workbench" tabIndex={-1} className="relative mt-20 scroll-mt-20 outline-none sm:mt-12">
@@ -102,7 +172,15 @@ export function Hero({
             fetchPriority="high"
             className="hero-plate"
           />
-          <Workbench palette={palette} mode={mode} onModeChange={onModeChange} onNotify={onNotify} />
+          <Workbench
+            palette={palette}
+            lightPalette={lightPalette}
+            controls={controls}
+            mode={mode}
+            tryOnCmd={tryOnCmd}
+            onModeChange={onModeChange}
+            onNotify={onNotify}
+          />
         </div>
       </div>
     </section>

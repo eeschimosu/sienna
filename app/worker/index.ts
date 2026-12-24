@@ -15,6 +15,7 @@ import {
   clampControls,
   handleMcpJsonRpc,
 } from "./agent";
+import { buildReset, buildTryOn } from "./tryon";
 
 interface Env {
   ASSETS?: Fetcher;
@@ -85,6 +86,8 @@ api.use("*", async (c, next) => {
 for (const pattern of [
   "/api/*",
   "/i/*",
+  "/try",
+  "/reset",
   "/openapi.json",
   "/llms.txt",
   "/.well-known/*",
@@ -184,6 +187,36 @@ api.get("/api/export/:id", (c) => {
   c.header("Content-Disposition", `inline; filename="${item.filename}"`);
   c.header("Cache-Control", "public, max-age=300");
   return c.body(patched);
+});
+
+// Live terminal "Try it on" (OSC 4/10/11/12) & "/reset" (OSC 104/110/111/112)
+// Browsers navigating directly (Accept: text/html) redirect cleanly to Studio home
+api.get("/try", (c) => {
+  const accept = c.req.header("Accept") || "";
+  const controls = clampControls({
+    hueShift: c.req.query("h"),
+    warmth: c.req.query("w"),
+    paperTone: c.req.query("p"),
+  });
+  if (accept.includes("text/html")) {
+    const tuned = controls.hueShift !== 0 || controls.warmth !== 0 || controls.paperTone !== 0;
+    const qs = tuned ? `?h=${controls.hueShift}&w=${controls.warmth}&p=${controls.paperTone}` : "";
+    return c.redirect(`/${qs}`, 302);
+  }
+  const live = buildLivePalette(controls);
+  c.header("Content-Type", "text/plain; charset=utf-8");
+  c.header("Cache-Control", "public, max-age=300");
+  return c.body(buildTryOn(live, getPublicOrigin(c), controls));
+});
+
+api.get("/reset", (c) => {
+  const accept = c.req.header("Accept") || "";
+  if (accept.includes("text/html")) {
+    return c.redirect("/", 302);
+  }
+  c.header("Content-Type", "text/plain; charset=utf-8");
+  c.header("Cache-Control", "public, max-age=3600");
+  return c.body(buildReset());
 });
 
 // Vanity curl alias: GET /i/<app> -> 302 /api/export/<app> (preserving ?h=&w=&p=)

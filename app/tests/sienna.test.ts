@@ -9,6 +9,7 @@ import {
   wcagGrade,
 } from "../src/lib/color";
 import { registerSiennaWebMcpTools, type WebMcpToolDefinition } from "../src/lib/webmcp";
+import { buildContactSheet, buildLineDiff, type MinimapIntegration } from "../src/lib/minimap";
 import integrationsData from "../src/data/integrations.json";
 import api from "../worker/index";
 import boot from "../public/boot.js?raw";
@@ -463,5 +464,83 @@ describe("SEO/AEO & Agent-Ready Layer (OpenAPI 3.1, llms.txt, Streamable HTTP MC
     expect(expOut.filename).toBe("sienna.lua");
     expect(expOut.exportUrl).toContain("?h=8&w=0&p=0");
     expect(expOut.content).toContain("sienna");
+  });
+});
+
+describe("Wave L1 upgrades: /try, /reset, and 30-file Contact Sheet", () => {
+  it("GET /try emits strict OSC 4/10/11/12 allowlist, matches Ghostty slots, blocks hostile query echo, and 302s HTML browsers", async () => {
+    const res = await api.request("/try");
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toContain("text/plain");
+    const body = await res.text();
+
+    // Every OSC sequence must strictly be OSC 4;0..15;rgb:.., 10;rgb:.., 11;rgb:.., or 12;rgb:..
+    const esc = String.fromCharCode(27);
+    const bel = String.fromCharCode(7);
+    const oscMatches = body
+      .split(`${esc}]`)
+      .slice(1)
+      .map((chunk) => chunk.split(bel)[0] ?? "");
+    expect(oscMatches.length).toBe(19); // 16 ANSI slots + fg + bg + cursor
+    for (const seq of oscMatches) {
+      expect(seq).toMatch(/^(4;(?:[0-9]|1[0-5])|10|11|12);rgb:[0-9a-f]{2}\/[0-9a-f]{2}\/[0-9a-f]{2}$/);
+    }
+    expect(body).toContain("4;9;rgb:d7/77/57");
+    expect(body).toContain("11;rgb:fa/f9/f5");
+    expect(body).toContain("/reset");
+    expect(body).toContain("No change? Your terminal ignores OSC colours.");
+
+    // Hostile query strings are clamped and never echoed raw
+    const hostile = await api.request("/try?h=999;rm+-rf&w=<script>&p=-99");
+    expect(hostile.status).toBe(200);
+    const hostileBody = await hostile.text();
+    expect(hostileBody).not.toContain("rm -rf");
+    expect(hostileBody).not.toContain("<script>");
+    expect(hostileBody).toContain("(h=0, w=0, p=-4)");
+
+    // Slider extremes clamp to documented bounds
+    const clamped = await api.request("/try?h=999&w=999&p=99");
+    expect(clamped.status).toBe(200);
+    expect(await clamped.text()).toContain("(h=24, w=15, p=3)");
+
+    // HTML browser gets 302 to Studio home preserving clamped query
+    const htmlRes = await api.request("/try?h=15&w=6&p=-1", {
+      headers: { Accept: "text/html,application/xhtml+xml" },
+    });
+    expect(htmlRes.status).toBe(302);
+    expect(htmlRes.headers.get("Location")).toBe("/?h=15&w=6&p=-1");
+
+    // GET /reset emits OSC 104/110/111/112 and 302s HTML browsers
+    const resetRes = await api.request("/reset");
+    expect(resetRes.status).toBe(200);
+    const resetBody = await resetRes.text();
+    expect(resetBody).toContain("\x1b]104\x07\x1b]110\x07\x1b]111\x07\x1b]112\x07");
+
+    const resetHtml = await api.request("/reset", {
+      headers: { Accept: "text/html" },
+    });
+    expect(resetHtml.status).toBe(302);
+    expect(resetHtml.headers.get("Location")).toBe("/");
+  });
+
+  it("buildContactSheet reports 0 changes at canonical and exact real line/file counts at Roman Ochre", () => {
+    const items = integrationsData as MinimapIntegration[];
+    const canonicalSnap = buildContactSheet(items, buildLivePalette(DEFAULT_CONTROLS, "light"));
+    expect(canonicalSnap.totalFiles).toBe(30);
+    expect(canonicalSnap.changedFiles).toBe(0);
+    expect(canonicalSnap.changedLines).toBe(0);
+
+    const ochre = buildLivePalette({ hueShift: 15, warmth: 6, paperTone: -1 }, "light");
+    const ochreSnap = buildContactSheet(items, ochre);
+    expect(ochreSnap.totalFiles).toBe(30);
+    expect(ochreSnap.changedFiles).toBe(25);
+    expect(ochreSnap.changedLines).toBeGreaterThan(350);
+    expect(ochreSnap.totalLines).toBe(canonicalSnap.totalLines);
+
+    const ghostty = items.find((i) => i.id === "ghostty")!;
+    const patchedGhostty = patchConfigWithPalette(ghostty.content, ochre);
+    const diff = buildLineDiff(ghostty.content, patchedGhostty);
+    expect(diff.some((l) => l.kind === "del")).toBe(true);
+    expect(diff.some((l) => l.kind === "add")).toBe(true);
   });
 });

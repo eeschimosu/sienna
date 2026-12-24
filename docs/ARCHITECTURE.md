@@ -35,4 +35,4 @@ palette.json (canonical color contract)
 1. **Theme drift gate**: `python3 scripts/build-themes.py && git diff --exit-code themes/ && python3 scripts/verify.py`
 2. **CLI & Formula gate**: `bash -n bin/sienna`, `./bin/sienna doctor`, `brew style Formula/sienna.rb`
 3. **Web & Worker gate**: `pnpm run check` (`tsgo`/TS 7.1 `tsc --noEmit` -> `oxlint` -> `vitest run` -> `vite build` for both Worker SSR and client edge assets)
-4. **Native iOS gate**: `xcodebuild -project ios/SiennaStudio/SiennaStudio.xcodeproj -scheme SiennaStudio -sdk iphonesimulator build` + Xcode Cloud `ios/ci_scripts/ci_post_clone.sh`
+4. **Native iOS gate**: `xcodebuild -project ios/SiennaStudio/SiennaStudio.xcodeproj -scheme SiennaStudio -sdk iphonesimulator build` + Xcode Cloud `ios/SiennaStudio/ci_scripts/ci_post_clone.sh`

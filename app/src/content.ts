@@ -26,6 +26,14 @@ export const SITE_CONTENT = {
     subline:
       "Shift terracotta hue, pigment saturation, and parchment brightness. Every live preview updates, 25 configs recolour with it, three follow your terminal, and two stay canonical.",
   },
+  playground: {
+    headingPrefix: "Build with the ",
+    headingSerif: "tokens",
+    headingSuffix: ".",
+    subline:
+      "Pick a component, change which token drives each part, and check its contrast in both lights. Then copy the code.",
+    note: "The CSS uses variables from the Sienna Light sienna.css export. Sienna Dark is a preview on this site.",
+  },
   integrations: {
     headingPrefix: "Every config from one ",
     headingSerif: "file",

@@ -51,6 +51,8 @@ curl -fsSL "https://sienna.iglustar.io/i/ghostty?h=-8&w=10&p=-1"
 
 ## The Palette
 
+<img src="docs/assets/sienna-material-board.webp" alt="Material board of parchment, terracotta, sage, steel and charcoal tiles on a drafting grid" width="100%" />
+
 Most light themes use stark `#FFFFFF` and saturated primary reds that fatigue your eyes after a few hours. Sienna starts with sun-bleached parchment (`#FAF9F5`), warm stone grays (`#d5d0c8`) instead of cold neutral grays, and burnt sienna terracotta (`#D77757`) as the sole loud accent.
 
 | Swatch | Role | Hex | Notes |
@@ -111,7 +113,8 @@ sienna uninstall all                   # restores backups and preserves user-mod
 
 - **Light-mode default + Dark preview**: Opens in Sienna Light regardless of OS setting, with a header Light/Dark toggle and a draggable *"Same pigment, two lights"* comparison divider. (All 30 shipped downloads remain Sienna Light.)
 - **Live Workbench**: Interactive Ghostty shell, syntax Token Inspector with live WCAG contrast readouts, animated `btop` & `lazygit` panes.
-- **Pigment Lab**: Tune terracotta hue, saturation, and parchment brightness (`?h=&w=&p=`) — updates every preview and all 30 edge exports in real time.
+- **Pigment Lab**: Tune terracotta hue, saturation, and parchment brightness (`?h=&w=&p=`) — updates every preview and 25 of the 30 edge exports in real time (three follow your terminal, two stay canonical).
+- **Component playground**: Rebind the tokens behind buttons, a field, a notice, a card and tabs, compare Light and Dark side by side with live WCAG ratios, then copy the CSS and HTML.
 - **Edge API & Agent-Ready Discovery**:
   - `GET /api/palette` — canonical or tuned palette + WCAG contrast ratios
   - `GET /api/integrations` — filterable 30-target catalog

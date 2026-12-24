@@ -281,6 +281,36 @@ body {
   mix-blend-mode: screen;
 }
 
+/* Editorial plate between Pigment lab and Components: cropped around the arch on narrow screens */
+.showcase-plate {
+  display: block;
+  width: 100%;
+  height: clamp(260px, 37.5vw, 620px);
+  object-fit: cover;
+  object-position: 66% 60%;
+}
+
+/* Browsers reset word spacing on buttons, which closes the gaps in two-word labels */
+.component-playground button {
+  word-spacing: inherit;
+}
+
+.playground-btn {
+  cursor: pointer;
+  line-height: 1.45;
+  transition: opacity 150ms var(--ease-soft);
+}
+
+.playground-btn:hover {
+  opacity: 0.85;
+}
+
+.playground-btn:focus-visible,
+.playground-field:focus-visible {
+  outline: 2px solid var(--playground-focus);
+  outline-offset: 2px;
+}
+
 /* Light/Dark comparison: one --split percentage drives the clip, the rule and the knob */
 .compare-frame {
   --split: 58%;

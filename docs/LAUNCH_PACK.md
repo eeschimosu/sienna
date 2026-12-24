@@ -47,6 +47,7 @@ Checked against the repo on 2026-12-24. Recheck after any change to `palette.jso
 | White on `#B85535` | 4.78:1, AA | `contrastRatio` in `app/src/lib/color.ts` |
 | Syntax colors on parchment | Keyword 4.76, error 4.41, function 4.29, number 4.01, string 3.84, comment 3.19, type 3.07 | same function |
 | Pigment Lab coverage | 25 of 30 configs change with `?h=&w=&p=`. Terminal.app always has the standard shade, Harlequin uses its built-in theme, and bat, onefetch and abtop follow the terminal | compared every `/i/:id` with and without `?h=15&w=6&p=-1` |
+| Component playground | 5 components, 5 token slots, 3 text pairs checked at 4.5:1 in Light and Dark. The copied CSS is Light only | `app/src/lib/playground.ts`, `app/tests/playground.test.ts` |
 | framer-motion removal | 124.87 kB chunk gone (40.68 kB gzipped) | build before and after commit `d188749` |
 
 **Claims to avoid**
@@ -552,6 +553,7 @@ Before capturing:
 3. **Change the same default** in `app/vite.config.ts` and `app/src/lib/site.ts`. Otherwise, a later deploy without `SITE_URL` moves the canonical URL back.
 4. **Update hardcoded references:**
    - [ ] `README.md` and `docs/`
+   - [ ] `app/public/brand/sienna-og.webp` and `sienna-og.png`: the domain is drawn into the image, so make a new card
    - [ ] `homepage` in `Formula/sienna.rb`, here and in the tap
    - [ ] the help text in `bin/sienna`
    - [ ] `app/src/components/PrivacyPage.tsx`

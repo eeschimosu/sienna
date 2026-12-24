@@ -4,6 +4,8 @@ import { Hero } from "./components/Hero";
 import { ModeCompare } from "./components/ModeCompare";
 import { ThemeToggle } from "./components/ThemeToggle";
 import { PigmentLab } from "./components/PigmentLab";
+import { ShowcasePlate } from "./components/ShowcasePlate";
+import { ComponentPlayground } from "./components/ComponentPlayground";
 import { DeployStrip } from "./components/DeployStrip";
 import { ClosingWordmark } from "./components/ClosingWordmark";
 import { SITE_CONTENT } from "./content";
@@ -33,6 +35,13 @@ const NAV_LINKS = [
   { href: "#pigment-lab", label: "Pigment lab", icon: Palette },
   { href: "#integrations", label: "Integrations", icon: Layers },
   { href: "#deploy", label: "Deploy", icon: Rocket },
+];
+
+/** The four dock links, plus Components where the header has room for it. */
+const HEADER_LINKS: Array<{ href: string; label: string; wideOnly?: boolean }> = [
+  ...NAV_LINKS.slice(0, 2),
+  { href: "#components", label: "Components", wideOnly: true },
+  ...NAV_LINKS.slice(2),
 ];
 
 function readInitialControls(): PigmentControls {
@@ -340,12 +349,14 @@ export default function App() {
             aria-label="Primary navigation"
             className="hidden items-center justify-center gap-6 lg:flex lg:gap-7"
           >
-            {NAV_LINKS.map((link) => (
+            {HEADER_LINKS.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={(e) => handleAnchorClick(e, link.href)}
-                className="type-sm whitespace-nowrap font-medium transition-colors duration-200 hover:opacity-70"
+                className={`type-sm whitespace-nowrap font-medium transition-colors duration-200 hover:opacity-70 ${
+                  link.wideOnly ? "hidden xl:inline" : ""
+                }`}
                 style={{ color: palette.surfaces.fgSecondary }}
               >
                 {link.label}
@@ -383,7 +394,7 @@ export default function App() {
         </div>
       </header>
 
-      {/* Alternating grounds: Paper (Hero + Workbench) -> Stone (Two lights) -> Paper (Pigment) -> Stone (Integrations) -> Paper (Deploy) -> Stone (Wordmark) */}
+      {/* Alternating grounds: Paper (Hero + Workbench) -> Stone (Two lights) -> Paper (Pigment) -> Plate -> Paper (Components) -> Stone (Integrations) -> Paper (Deploy) -> Stone (Wordmark) */}
       <main id="top" tabIndex={-1} className="outline-none">
         {route === "privacy" ? (
           <Suspense fallback={<div className="min-h-[60vh]" />}>
@@ -417,6 +428,16 @@ export default function App() {
               controls={controls}
               onChange={setControls}
               onOpenIntegration={handleOpenIntegrationFromSheet}
+              onNotify={notify}
+            />
+
+            <ShowcasePlate mode={mode} />
+
+            <ComponentPlayground
+              palette={palette}
+              light={lightPalette}
+              dark={darkPalette}
+              controls={controls}
               onNotify={notify}
             />
 

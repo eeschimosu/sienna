@@ -11,10 +11,11 @@ trap 'rm -rf "$TMP_HOME"' EXIT
 export HOME="$TMP_HOME"
 export NO_COLOR=1
 
+# Here-strings, not pipes: grep -q can exit before printf finishes, and pipefail would report that SIGPIPE
 assert_contains() {
   local haystack="$1"
   local needle="$2"
-  if ! printf '%s\n' "$haystack" | grep -qE -- "$needle"; then
+  if ! grep -qE -- "$needle" <<<"$haystack"; then
     echo "FAIL: expected output to match /$needle/" >&2
     printf -- '--- OUTPUT ---\n%s\n--------------\n' "$haystack" >&2
     exit 1
@@ -30,7 +31,7 @@ assert_contains "$LIST_OUT" "neovim"
 PALETTE_OUT="$("$CLI" palette)"
 assert_contains "$PALETTE_OUT" "#FAF9F5"
 assert_contains "$PALETTE_OUT" "#D77757"
-if printf '%s' "$PALETTE_OUT" | grep -q $'\033'; then
+if grep -q $'\033' <<<"$PALETTE_OUT"; then
   echo "FAIL: NO_COLOR=1 sienna palette emitted raw ANSI escape sequences" >&2
   exit 1
 fi
@@ -45,7 +46,7 @@ assert_contains "$("$CLI" export xml)" "sienna_accent"
 
 echo "==> Testing piped preview auto-raw (no ANSI or banner headers)"
 PIPE_OUT="$("$CLI" preview delta)"
-if printf '%s\n' "$PIPE_OUT" | grep -q "━━"; then
+if grep -q "━━" <<<"$PIPE_OUT"; then
   echo "FAIL: piped preview emitted banner header" >&2
   exit 1
 fi

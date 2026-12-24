@@ -318,7 +318,7 @@ export default function App() {
             : "1px solid transparent",
         }}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <a
             href="#top"
             onClick={(e) => handleAnchorClick(e, "#top")}

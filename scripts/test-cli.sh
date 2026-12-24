@@ -9,6 +9,7 @@ TMP_HOME="$(mktemp -d)"
 trap 'rm -rf "$TMP_HOME"' EXIT
 
 export HOME="$TMP_HOME"
+export XDG_CONFIG_HOME="$TMP_HOME/.config"
 export NO_COLOR=1
 
 # Here-strings, not pipes: grep -q can exit before printf finishes, and pipefail would report that SIGPIPE

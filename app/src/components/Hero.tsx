@@ -35,7 +35,7 @@ export function Hero({
 
       <div className="relative mx-auto max-w-6xl px-4 sm:px-8">
         <div className="relative z-10 mx-auto text-center">
-          <div className="inline-flex flex-wrap items-baseline justify-center">
+          <div className="text-center">
             <h1 className="type-hero inline" style={{ color: palette.surfaces.fg }}>
               <span className="block lg:inline">{SITE_CONTENT.hero.lineOne}</span>{" "}
               <span className="whitespace-nowrap">

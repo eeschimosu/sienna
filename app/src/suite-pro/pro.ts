@@ -28,7 +28,7 @@ export const SUPPORT_EMAIL = "support@iglustar.io";
 export const PRO_TERMS =
   "Pro is not on sale yet. When it opens, Moversclan BV sells it, Stripe takes the payment and prices include VAT. You can cancel within 14 days of buying and get your money back. All-Access renews every year until you tell us to stop it.";
 export const PRO_PRIVACY =
-  "If you buy Pro, Stripe handles the payment and keeps the order. We ask Stripe for the order to make your licence key, and store no copy of it. Your browser remembers the order reference, so the key is there when you come back.";
+  "If you buy Pro, Stripe handles the payment and keeps the order. We ask Stripe for the order to make your licence key, and store no copy of it. Your browser keeps the order reference and a secret that proves the order is yours, so the key is there when you come back.";
 
 export const PRO_PLANS: Record<SuiteApp, ProPlan> = {
   sienna: {

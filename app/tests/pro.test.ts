@@ -5,6 +5,11 @@ import { handlePro, saleState } from "../src/suite-pro/pro-worker";
 
 const SITE = "https://flapboard.iglustar.io";
 const SESSION = `cs_live_${"a1B2".repeat(8)}`;
+const SECRET = "5e".repeat(32);
+const SECRET_HASH = Array.from(
+  new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(SECRET))),
+  (byte) => byte.toString(16).padStart(2, "0"),
+).join("");
 const fromBase64url = (text: string) =>
   Uint8Array.from(atob(text.replaceAll("-", "+").replaceAll("_", "/")), (char) => char.charCodeAt(0));
 
@@ -29,8 +34,8 @@ const paid = (over: Record<string, unknown> = {}) => ({
   created: 1_800_000_000,
   livemode: true,
   payment_status: "paid",
-  metadata: { iglustar_pro: "flapboard" },
-  payment_intent: { latest_charge: { refunded: false } },
+  metadata: { iglustar_pro: "flapboard", iglustar_secret: SECRET_HASH },
+  payment_intent: { latest_charge: { refunded: false, disputed: false } },
   subscription: null,
   ...over,
 });
@@ -71,7 +76,7 @@ describe("Pro", () => {
       return Response.json({ url: "https://checkout.stripe.com/c/pay/x" });
     };
     for (const item of ["app", "suite"]) {
-      const res = await handlePro(post("/api/pro/checkout", { item, price: 1 }), env, "flapboard", SITE, stripe);
+      const res = await handlePro(post("/api/pro/checkout", { item, price: 1, secret: SECRET }), env, "flapboard", SITE, stripe);
       assert.deepEqual(await res!.json(), { url: "https://checkout.stripe.com/c/pay/x" });
     }
     const pick = (form: URLSearchParams) =>
@@ -80,15 +85,26 @@ describe("Pro", () => {
       );
     assert.deepEqual(pick(sent[0]!), ["payment", "flapboard", "1900", null]);
     assert.deepEqual(pick(sent[1]!), ["subscription", "suite", "4900", "year"]);
-    const wrong = await handlePro(post("/api/pro/checkout", { item: "gold" }), env, "flapboard", SITE, stripe);
-    assert.equal(wrong!.status, 400);
+    assert.ok(sent.every((form) => form.get("metadata[iglustar_secret]") === SECRET_HASH));
+    for (const body of [{ item: "gold", secret: SECRET }, { item: "app" }, { item: "app", secret: "short" }]) {
+      const wrong = await handlePro(post("/api/pro/checkout", body), env, "flapboard", SITE, stripe);
+      assert.equal(wrong!.status, 400);
+    }
     assert.equal(sent.length, 2);
   });
 
   it("signs a key that the public half accepts, and refuses orders that did not pay for one", async () => {
     const { env, publicKey } = await openShop();
-    const ask = async (session: Record<string, unknown>, id = SESSION) =>
-      (await handlePro(post("/api/pro/license", { session: id }), env, "flapboard", SITE, async () => Response.json(session)))!;
+    const good = { refunded: false, disputed: false };
+    const ask = async (session: Record<string, unknown>, id = SESSION, secret: unknown = SECRET, yearly: unknown = good) => {
+      const stripe = async (url: string) =>
+        Response.json(
+          url.includes("/invoice_payments?invoice=in_1&")
+            ? { data: yearly ? [{ payment: { payment_intent: { latest_charge: yearly } } }] : [] }
+            : session,
+        );
+      return (await handlePro(post("/api/pro/license", { session: id, secret }), env, "flapboard", SITE, stripe))!;
+    };
 
     const once = (await (await ask(paid())).json()) as { key: string; renews: string | null };
     const [payload, signature] = once.key.split(".") as [string, string];
@@ -100,11 +116,15 @@ describe("Pro", () => {
     assert.equal(once.renews, null);
     assert.ok(!JSON.stringify(licence).includes(SESSION));
 
-    const year = (status: string) =>
+    const year = (status: string, invoice = "paid") =>
       paid({
-        metadata: { iglustar_pro: "suite" },
+        metadata: { iglustar_pro: "suite", iglustar_secret: SECRET_HASH },
         payment_intent: null,
-        subscription: { status, items: { data: [{ current_period_end: 1_831_536_000 }] } },
+        subscription: {
+          status,
+          items: { data: [{ current_period_end: 1_831_536_000 }] },
+          latest_invoice: { id: "in_1", status: invoice },
+        },
       });
     const suite = (await (await ask(year("active"))).json()) as { app: string; renews: string };
     assert.equal(suite.app, "suite");
@@ -112,14 +132,26 @@ describe("Pro", () => {
 
     for (const refused of [
       paid({ payment_status: "unpaid" }),
-      paid({ payment_intent: { latest_charge: { refunded: true } } }),
+      paid({ payment_intent: { latest_charge: { refunded: true, disputed: false } } }),
+      paid({ payment_intent: { latest_charge: { refunded: false, disputed: true } } }),
+      paid({ payment_intent: null }),
       paid({ metadata: {} }),
-      paid({ metadata: { iglustar_pro: "toString" } }),
+      paid({ metadata: { iglustar_pro: "toString", iglustar_secret: SECRET_HASH } }),
+      paid({ metadata: { iglustar_pro: "flapboard" } }),
       paid({ livemode: false }),
       year("past_due"),
       year("canceled"),
+      year("active", "draft"),
+      year("active", "open"),
     ]) {
       assert.equal((await ask(refused)).status, 404);
+    }
+    // The order id alone, from a log or a shared link, is worth nothing without the buyer's secret
+    for (const secret of [undefined, "", "0f".repeat(32)]) {
+      assert.equal((await ask(paid(), SESSION, secret ?? null)).status, 404);
+    }
+    for (const charge of [null, { ...good, refunded: true }, { ...good, disputed: true }]) {
+      assert.equal((await ask(year("active"), SESSION, SECRET, charge)).status, 404);
     }
     assert.equal((await ask(paid(), "../customers")).status, 404);
   });

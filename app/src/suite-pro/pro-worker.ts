@@ -25,6 +25,7 @@ export interface ProLicence {
 
 const KEY_KIND = { open: /^[sr]k_live_/, test: /^[sr]k_test_/ };
 const RENEWAL_GRACE_S = 7 * 86_400;
+const STRIPE_VERSION = "2026-12-16.endive";
 
 export function saleState(env: ProEnv): "open" | "test" | "closed" {
   const sale = env.PRO_SALES?.trim();
@@ -53,33 +54,50 @@ export async function signLicence(licence: ProLicence, signingKey: string): Prom
   return `${payload}.${base64url(new Uint8Array(signature))}`;
 }
 
+interface PaymentIntent {
+  latest_charge?: { refunded: boolean; disputed: boolean } | null;
+}
+
 interface StripeSession {
   id: string;
   created: number;
   livemode: boolean;
   payment_status: string;
-  metadata?: { iglustar_pro?: string } | null;
-  payment_intent?: { latest_charge?: { refunded?: boolean } | null } | null;
-  subscription?: { status: string; items: { data: { current_period_end?: number }[] } } | null;
+  metadata?: { iglustar_pro?: string; iglustar_secret?: string } | null;
+  payment_intent?: PaymentIntent | null;
+  subscription?: {
+    status: string;
+    items: { data: { current_period_end?: number }[] };
+    latest_invoice?: { id: string; status: string } | null;
+  } | null;
 }
 
-/** Null when the order earns no licence: unpaid, refunded, ended, or for something else entirely. */
-export async function licenceFor(session: StripeSession): Promise<ProLicence | null> {
+async function sha256(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+  Null when the order earns no licence: unpaid, refunded, disputed, ended, or for something else entirely.
+  `payment` is the one behind the current period: the order itself, or the newest yearly invoice.
+*/
+export async function licenceFor(session: StripeSession, payment?: PaymentIntent | null): Promise<ProLicence | null> {
   const app = session.metadata?.iglustar_pro ?? "";
   if (session.payment_status !== "paid" || (app !== "suite" && !Object.keys(PRO_PLANS).includes(app))) return null;
-  if (session.payment_intent?.latest_charge?.refunded) return null;
-  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(session.id)));
+  const charge = payment?.latest_charge;
+  if (!charge || charge.refunded || charge.disputed) return null;
   const licence: ProLicence = {
     v: 1,
     app: app as ProLicence["app"],
-    order: Array.from(digest.slice(0, 8), (byte) => byte.toString(16).padStart(2, "0")).join(""),
+    order: (await sha256(session.id)).slice(0, 16),
     issued: session.created,
   };
   if (!session.livemode) licence.test = true;
   if (app !== "suite") return licence;
-  // While a renewal payment fails the period has already moved on, so only a paid-up year counts
+  // Stripe moves the period on before the renewal is paid, so the invoice decides and not the status alone
   const { subscription } = session;
-  const paidUntil = subscription?.status === "active" ? subscription.items.data[0]?.current_period_end : undefined;
+  if (subscription?.status !== "active" || subscription.latest_invoice?.status !== "paid") return null;
+  const paidUntil = subscription.items.data[0]?.current_period_end;
   return paidUntil ? { ...licence, expires: paidUntil + RENEWAL_GRACE_S } : null;
 }
 
@@ -114,25 +132,42 @@ export async function handlePro(
 
   const body = await readBody(request);
   const stripe = (resource: string, init: RequestInit = {}) =>
-    fetchImpl(`https://api.stripe.com/v1/checkout/sessions${resource}`, {
+    fetchImpl(`https://api.stripe.com/v1/${resource}`, {
       ...init,
-      headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY?.trim()}` },
+      headers: { Authorization: `Bearer ${env.STRIPE_SECRET_KEY?.trim()}`, "Stripe-Version": STRIPE_VERSION },
     });
+  // The browser that buys keeps a secret and Stripe keeps its hash, so the order id in the address is not enough
+  const secret = typeof body.secret === "string" && /^[0-9a-f]{64}$/.test(body.secret) ? await sha256(body.secret) : "";
 
   if (path === "/api/pro/license") {
     const refused = json(
-      { error: "no_licence", message: "This order has no licence. Write to us if that is wrong." },
+      { error: "no_licence", message: "This order has no licence key right now. Try again in an hour, or write to us." },
       404,
     );
     const id = typeof body.session === "string" ? body.session : "";
-    if (!/^cs_(live|test)_[A-Za-z0-9]{20,200}$/.test(id)) return refused;
-    const res = await stripe(`/${id}?expand[]=subscription&expand[]=payment_intent.latest_charge`);
+    if (!secret || !/^cs_(live|test)_[A-Za-z0-9]{20,200}$/.test(id)) return refused;
+    const unanswered = json(
+      { error: "stripe", message: "Stripe did not answer. Your order is safe. Please try again." },
+      502,
+    );
+    const res = await stripe(
+      `checkout/sessions/${id}?expand[]=subscription.latest_invoice&expand[]=payment_intent.latest_charge`,
+    );
     if (res.status === 404) return refused;
-    if (!res.ok) {
-      return json({ error: "stripe", message: "Stripe did not answer. Your order is safe. Please try again." }, 502);
-    }
+    if (!res.ok) return unanswered;
     const session = (await res.json()) as StripeSession;
-    const licence = session.livemode === (sale === "open") ? await licenceFor(session) : null;
+    if (session.metadata?.iglustar_secret !== secret || session.livemode !== (sale === "open")) return refused;
+    let payment = session.payment_intent;
+    const invoice = session.subscription?.latest_invoice?.id;
+    if (invoice) {
+      const paid = await stripe(
+        `invoice_payments?invoice=${encodeURIComponent(invoice)}&status=paid&expand[]=data.payment.payment_intent.latest_charge`,
+      );
+      if (!paid.ok) return unanswered;
+      const { data } = (await paid.json()) as { data: { payment: { payment_intent?: PaymentIntent } }[] };
+      payment = data[0]?.payment.payment_intent;
+    }
+    const licence = await licenceFor(session, payment);
     if (!licence) return refused;
     return json({
       key: await signLicence(licence, env.PRO_SIGNING_KEY ?? ""),
@@ -143,18 +178,20 @@ export async function handlePro(
 
   const suite = body.item === "suite";
   if (!suite && body.item !== "app") return json({ error: "bad_request", message: "Choose Pro or All-Access." }, 400);
+  if (!secret) return json({ error: "bad_request", message: "Please reload the page and try again." }, 400);
   const form = new URLSearchParams({
     mode: suite ? "subscription" : "payment",
     success_url: `${siteUrl}/?pro_session={CHECKOUT_SESSION_ID}#pro`,
     cancel_url: `${siteUrl}/#pro`,
     "metadata[iglustar_pro]": suite ? "suite" : app,
+    "metadata[iglustar_secret]": secret,
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "eur",
     "line_items[0][price_data][unit_amount]": String((suite ? SUITE_PASS : PRO_PLANS[app]).priceEur * 100),
     "line_items[0][price_data][product_data][name]": suite ? SUITE_PASS.name : `${PRO_PLANS[app].name} Pro`,
   });
   if (suite) form.set("line_items[0][price_data][recurring][interval]", "year");
-  const res = await stripe("", { method: "POST", body: form });
+  const res = await stripe("checkout/sessions", { method: "POST", body: form });
   const { url } = res.ok ? ((await res.json()) as { url?: string }) : {};
   return url
     ? json({ url })

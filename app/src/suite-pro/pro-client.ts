@@ -1,5 +1,6 @@
 /* The browser half of the Pro section. Without it, or while sales are closed, the buttons write an email. */
 const STORE_KEY = "iglustar_pro_session";
+const SECRET_KEY = "iglustar_pro_secret";
 const OPEN_NOTE =
   "You pay Stripe, and your licence key appears here right after. You can change your mind within 14 days.";
 
@@ -31,6 +32,20 @@ function readSession(): { session: string | null; justPaid: boolean } {
   }
 }
 
+/** Made once per browser. Only this browser can fetch the licence key of an order it placed. */
+function readSecret(): string {
+  try {
+    const known = localStorage.getItem(SECRET_KEY);
+    if (known) return known;
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    const secret = Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem(SECRET_KEY, secret);
+    return secret;
+  } catch {
+    throw new Error("Your browser blocks storage for this site, and your licence key needs it. Nothing was charged.");
+  }
+}
+
 /** Brings the section inside `root` to life. Returns a function that undoes it. */
 export function startPro(root: HTMLElement): () => void {
   const find = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-pro-${name}]`)!;
@@ -43,7 +58,10 @@ export function startPro(root: HTMLElement): () => void {
   };
 
   async function showLicence(session: string): Promise<void> {
-    const { key, renews } = await api<{ key: string; renews: string | null }>("/api/pro/license", { session });
+    const { key, renews } = await api<{ key: string; renews: string | null }>("/api/pro/license", {
+      session,
+      secret: readSecret(),
+    });
     code.textContent = key;
     find("until").textContent = renews
       ? `It is paid until ${new Date(renews).toLocaleDateString()}. Come back here after it renews for the next one.`
@@ -68,7 +86,7 @@ export function startPro(root: HTMLElement): () => void {
     event.preventDefault();
     const item = (event.currentTarget as HTMLElement).dataset.proBuy;
     try {
-      window.location.assign((await api<{ url: string }>("/api/pro/checkout", { item })).url);
+      window.location.assign((await api<{ url: string }>("/api/pro/checkout", { item, secret: readSecret() })).url);
     } catch (error) {
       failed(error);
     }

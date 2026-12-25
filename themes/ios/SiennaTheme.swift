@@ -1,5 +1,5 @@
 // Sienna Theme for SwiftUI (iOS / macOS / visionOS)
-// Generated from palette.json v1.1.0 — warm cream light scheme.
+// Generated from palette.json v1.1.1 — warm cream light scheme.
 import SwiftUI
 
 public enum SiennaTheme {

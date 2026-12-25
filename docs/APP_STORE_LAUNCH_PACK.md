@@ -13,7 +13,7 @@
 | **Primary Category** | Developer Tools | — |
 | **Secondary Category** | Graphics & Design | — |
 | **Bundle ID** | `com.sienna.studio` | — |
-| **Version** | `1.1.0` (Build `1`) | — |
+| **Version** | `1.1.1` (Build `1`) | — |
 | **Price** | Free (Open Source, MIT) | — |
 | **Support URL** | `https://github.com/eeschimosu/sienna/issues` | — |
 | **Marketing URL** | `https://sienna.iglustar.io` | — |

@@ -2,7 +2,7 @@
   "name": "sienna-theme",
   "displayName": "Sienna",
   "description": "Warm, earthy light theme inspired by burnt sienna pigment, terracotta tile, and sun-bleached parchment.",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "publisher": "eeschimosu",
   "engines": {
     "vscode": "^1.75.0"

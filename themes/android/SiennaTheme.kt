@@ -1,5 +1,5 @@
 // Sienna Theme for Android (Jetpack Compose / Material 3)
-// Generated from palette.json v1.1.0 — warm cream light scheme.
+// Generated from palette.json v1.1.1 — warm cream light scheme.
 package com.sienna.theme
 
 import androidx.compose.material3.MaterialTheme

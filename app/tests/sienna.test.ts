@@ -119,7 +119,7 @@ describe("Hono 4 Cloudflare Worker API", () => {
     const res = await api.request("/api/health");
     expect(res.status).toBe(200);
     expect(res.headers.get("X-Response-Time")).toMatch(/ms$/);
-    expect(res.headers.get("X-Sienna-Version")).toBe("1.1.0");
+    expect(res.headers.get("X-Sienna-Version")).toBe("1.1.1");
     const body = (await res.json()) as { ok: boolean; integrations: number; appearance: string };
     expect(body.ok).toBe(true);
     expect(body.integrations).toBeGreaterThanOrEqual(30);
@@ -259,7 +259,7 @@ describe("SEO/AEO & Agent-Ready Layer (OpenAPI 3.1, llms.txt, Streamable HTTP MC
         paths: Record<string, unknown>;
       };
       expect(spec.openapi).toBe("3.1.0");
-      expect(spec.info.version).toBe("1.1.0");
+      expect(spec.info.version).toBe("1.1.1");
       expect(spec.paths["/api/palette"]).toBeDefined();
       expect(spec.paths["/api/export/{id}"]).toBeDefined();
       expect(spec.paths["/mcp"]).toBeDefined();

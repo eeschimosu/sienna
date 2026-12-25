@@ -24,7 +24,7 @@
 These are in order. The first one blocks the launch.
 
 - [ ] **Cut `v1.1.1`** (steps in [section 8.3](#83-homebrew-v111)). `brew install` still serves `v1.1.0`, where `sienna uninstall` restores the old backup over a theme file you edited after installing. `main` keeps the edited file. The drafts below describe `main`.
-- [ ] **Fix the GitHub repo description.** It says "38+" targets. The repo compiles 30.
+- [x] **Fix the GitHub repo description.** It says "38+" targets. The repo compiles 30.
   ```bash
   gh repo edit eeschimosu/sienna --description "Warm light theme (parchment + terracotta) compiled from one palette.json into 30 terminal, editor, TUI, web, iOS and Android configs."
   ```

@@ -15,7 +15,7 @@
 # SIENNA_ROOT (env): override the asset directory.
 set -euo pipefail
 
-VERSION="1.1.0"
+VERSION="1.1.1"
 BREW_ROOT=""
 
 # Locate theme assets (SIENNA_ROOT > Homebrew pkgshare > local checkout > standard prefixes).

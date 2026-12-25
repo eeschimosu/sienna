@@ -513,6 +513,7 @@ struct ExportTabView: View {
 
 private struct AboutPrivacySheet: View {
     @Environment(SiennaPaletteStore.self) private var store
+    @Environment(ProStore.self) private var pro
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -527,6 +528,7 @@ private struct AboutPrivacySheet: View {
                             .foregroundStyle(store.accentDark.swiftUIColor)
                     }
                 }
+                ProSettingsSection(name: "Sienna", site: URL(string: "https://sienna.iglustar.io/#pro")!, store: pro)
                 Section("Support & Open Source") {
                     if let studioURL = URL(string: "https://sienna.iglustar.io") {
                         Link("Sienna Studio Web", destination: studioURL)

@@ -10,6 +10,7 @@
 		AA0000010000000000000001 /* SiennaStudioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000010000000000000001 /* SiennaStudioApp.swift */; };
 		AA0000020000000000000001 /* PaletteModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000020000000000000001 /* PaletteModel.swift */; };
 		AA0000030000000000000001 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000030000000000000001 /* ContentView.swift */; };
+		AA0000060000000000000001 /* SuitePro.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000090000000000000001 /* SuitePro.swift */; };
 		AA0000040000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB0000040000000000000001 /* Assets.xcassets */; };
 		AA0000050000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = BB0000070000000000000001 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
@@ -18,6 +19,7 @@
 		BB0000010000000000000001 /* SiennaStudioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiennaStudioApp.swift; sourceTree = "<group>"; };
 		BB0000020000000000000001 /* PaletteModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaletteModel.swift; sourceTree = "<group>"; };
 		BB0000030000000000000001 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		BB0000090000000000000001 /* SuitePro.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SuitePro.swift; sourceTree = "<group>"; };
 		BB0000040000000000000001 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		BB0000050000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		BB0000060000000000000001 /* SiennaStudio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = SiennaStudio.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -54,6 +56,7 @@
 				BB0000010000000000000001 /* SiennaStudioApp.swift */,
 				BB0000020000000000000001 /* PaletteModel.swift */,
 				BB0000030000000000000001 /* ContentView.swift */,
+				BB0000090000000000000001 /* SuitePro.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -134,6 +137,7 @@
 				AA0000010000000000000001 /* SiennaStudioApp.swift in Sources */,
 				AA0000020000000000000001 /* PaletteModel.swift in Sources */,
 				AA0000030000000000000001 /* ContentView.swift in Sources */,
+				AA0000060000000000000001 /* SuitePro.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

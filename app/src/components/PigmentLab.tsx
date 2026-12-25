@@ -316,7 +316,7 @@ export function PigmentLab({
         </div>
 
         {/* Upgrade 2: Live 30-file Contact Sheet minimap */}
-        <Suspense fallback={<div className="mt-8 min-h-[340px]" aria-hidden="true" />}>
+        <Suspense fallback={<div className="mt-8 min-h-[596px] sm:min-h-[620px] md:min-h-[754px] lg:min-h-[379px] xl:min-h-[427px]" aria-hidden="true" />}>
           <ContactSheet
             lightPalette={lightPalette}
             pagePalette={palette}

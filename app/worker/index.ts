@@ -15,10 +15,11 @@ import {
   clampControls,
   handleMcpJsonRpc,
 } from "./agent";
+import { handlePro, type ProEnv } from "../src/suite-pro/pro-worker";
 import { serveRange } from "./range";
 import { buildReset, buildTryOn } from "./tryon";
 
-interface Env {
+interface Env extends ProEnv {
   ASSETS?: Fetcher;
   SITE_URL?: string;
 }
@@ -411,6 +412,13 @@ api.all("/mcp", (c) => {
     405
   );
 });
+
+for (const path of ["/api/pro", "/api/pro/*"]) {
+  api.all(path, async (c) => {
+    const answer = await handlePro(c.req.raw, c.env ?? {}, "sienna", getPublicOrigin(c));
+    return answer ?? c.json({ error: "Not Found" }, 404);
+  });
+}
 
 // Explicitly 404 unknown API, vanity, and .well-known paths so SPA fallback never returns 200 HTML
 api.all("/api/*", (c) => c.json({ error: "Not Found" }, 404));

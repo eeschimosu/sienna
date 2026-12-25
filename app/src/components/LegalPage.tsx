@@ -1,3 +1,4 @@
+import { PRO_PRIVACY, PRO_TERMS } from "../suite-pro/pro";
 import { ArrowLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { SITE_CONTENT } from "../content";
 import { getStoneSurface, type CanonicalPalette } from "../lib/color";
@@ -34,6 +35,7 @@ const DOCS = {
         title: "CLI & Homebrew Tap",
         body: "The sienna CLI reads only the local theme assets installed in your Homebrew pkgshare or cloned repository. It makes zero outbound network calls and backs up existing dedicated theme files once to .sienna.bak.",
       },
+      { title: "Buying Pro", body: PRO_PRIVACY },
       {
         title: "Who is responsible",
         body: "Sienna is published by Moversclan BV, De Vunt 7, 3220 Holsbeek, Belgium (company number BE 1037.513.879), the controller for any personal data described here. Privacy questions and requests: privacy@iglustar.io. For security reports, open a private security advisory on GitHub.",
@@ -52,7 +54,7 @@ const DOCS = {
     sections: [
       {
         title: "License",
-        body: "Sienna is free. The palette, theme files, CLI, iOS app source and this website are open source under the MIT License, which allows commercial use. For the code and the theme files, that license takes precedence over this page. App names in the integration list belong to their owners, and Sienna is not affiliated with them.",
+        body: "Everything Sienna offers today is free. The palette, theme files, CLI, iOS app source and this website are open source under the MIT License, which allows commercial use. For the code and the theme files, that license takes precedence over this page. App names in the integration list belong to their owners, and Sienna is not affiliated with them.",
       },
       {
         title: "Installing themes",
@@ -62,6 +64,7 @@ const DOCS = {
         title: "Website, API & MCP",
         body: "The API and the MCP server are read-only and need no account. Fetch what you need, but do not try to overload them or get around the rate limit. They can change or stop at any time, so keep a copy of the files you depend on.",
       },
+      { title: "Pro", body: PRO_TERMS },
       {
         title: "No warranty",
         body: "Sienna is provided as is, without warranty of any kind. Contrast figures are calculated with the WCAG 2 formula; they do not replace an accessibility review of your own product. As far as the law allows, the maintainers are not liable for losses that follow from using Sienna. Nothing here limits rights you have by law as a consumer.",

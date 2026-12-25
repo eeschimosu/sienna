@@ -7,6 +7,7 @@ import { PigmentLab } from "./components/PigmentLab";
 import { ShowcasePlate } from "./components/ShowcasePlate";
 import { ComponentPlayground } from "./components/ComponentPlayground";
 import { DeployStrip } from "./components/DeployStrip";
+import { ProSection } from "./components/ProSection";
 import { ClosingWordmark } from "./components/ClosingWordmark";
 import { SITE_CONTENT } from "./content";
 import {
@@ -52,6 +53,7 @@ const HEADER_LINKS: Array<{ href: string; label: string; wideOnly?: boolean }> =
   ...NAV_LINKS.slice(0, 2),
   { href: "#components", label: "Components", wideOnly: true },
   ...NAV_LINKS.slice(2),
+  { href: "#pro", label: "Pro", wideOnly: true },
 ];
 
 function readInitialControls(): PigmentControls {
@@ -474,7 +476,7 @@ export default function App() {
                 <section
                   id="integrations"
                   tabIndex={-1}
-                  className="min-h-[840px] w-full py-20 scroll-mt-20"
+                  className="min-h-[1413px] sm:min-h-[1312px] md:min-h-[1280px] lg:min-h-[1001px] xl:min-h-[956px] w-full py-20 scroll-mt-20"
                   style={{ backgroundColor: stoneSurface }}
                 />
               }
@@ -492,6 +494,8 @@ export default function App() {
             </Suspense>
 
             <DeployStrip palette={pagePalette} onNotify={notify} />
+
+            <ProSection />
           </>
         )}
       </main>

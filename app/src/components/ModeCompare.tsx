@@ -261,7 +261,7 @@ export function ModeCompare({ palette, light, dark, onNotify }: ModeCompareProps
                       </span>
                       <Copy
                         aria-hidden="true"
-                        className="hidden h-3.5 w-3.5 opacity-45 transition-opacity min-[380px]:block group-hover:opacity-100"
+                        className="hidden h-3.5 w-3.5 opacity-80 transition-opacity min-[380px]:block group-hover:opacity-100"
                         style={{ color: p.surfaces.fgSecondary }}
                       />
                     </button>

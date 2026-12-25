@@ -33,7 +33,7 @@ const DARK_BASE: CanonicalPalette = {
     fgSecondary: "#E4D7C6",
     selection: "#4A372A",
     border: "#4B3A2E",
-    inactive: "#806C5B",
+    inactive: "#A08A76",
     meterBg: "#6B3E2B",
     indent: "#33271F",
   },

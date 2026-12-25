@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @import "./sienna-suite.css";
+@import "./suite-pro/pro.css";
 
 /* First ground rule: warm Sienna paper on html & body, clip sideways scroll without breaking sticky */
 html,

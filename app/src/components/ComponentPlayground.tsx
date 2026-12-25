@@ -4,7 +4,6 @@ import { SITE_CONTENT } from "../content";
 import {
   contrastRatio,
   floorContrast,
-  getCompliantPillFill,
   type CanonicalPalette,
   type PigmentControls,
 } from "../lib/color";
@@ -69,9 +68,9 @@ function Segmented<T extends string>({
               pulseHaptic(10);
               onChange(option.id);
             }}
-            className="min-h-9 cursor-pointer rounded-full px-3.5 type-sm font-semibold transition-colors duration-150"
+            className="min-h-11 cursor-pointer rounded-full px-3.5 type-sm font-semibold transition-colors duration-150"
             style={{
-              backgroundColor: active ? getCompliantPillFill(palette) : "transparent",
+              backgroundColor: active ? "var(--sienna-pill)" : "transparent",
               color: active ? palette.surfaces.bgElevated : "var(--sienna-fg-secondary)",
             }}
           >
@@ -409,7 +408,7 @@ export function ComponentPlayground({ palette, light, dark, controls, onNotify }
             <em className="type-serif-word">{SITE_CONTENT.playground.headingSerif}</em>
             {SITE_CONTENT.playground.headingSuffix}
           </h2>
-          <p className="mt-4 max-w-xl type-body" style={{ color: "var(--sienna-fg-muted)" }}>
+          <p className="mt-4 max-w-xl type-body" style={{ color: "var(--sienna-fg-secondary)" }}>
             {SITE_CONTENT.playground.subline}
           </p>
         </div>
@@ -429,7 +428,7 @@ export function ComponentPlayground({ palette, light, dark, controls, onNotify }
                 pulseHaptic(12);
                 setConfig(DEFAULT_PLAYGROUND);
               }}
-              className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-4 type-sm font-medium"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 type-sm font-medium"
               style={outlineButton}
             >
               <RotateCcw aria-hidden="true" className="h-4 w-4" />
@@ -477,7 +476,7 @@ export function ComponentPlayground({ palette, light, dark, controls, onNotify }
                           pulseHaptic(10);
                           setSlot(slot.id, key);
                         }}
-                        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full"
+                        className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full"
                       >
                         <span
                           className="h-7 w-7 rounded-full border"
@@ -554,8 +553,8 @@ export function ComponentPlayground({ palette, light, dark, controls, onNotify }
                 <button
                   type="button"
                   onClick={() => setSlot("accent", fix)}
-                  className="min-h-9 cursor-pointer rounded-full px-4 font-semibold"
-                  style={{ backgroundColor: getCompliantPillFill(palette), color: palette.surfaces.bgElevated }}
+                  className="min-h-11 cursor-pointer rounded-full px-4 font-semibold"
+                  style={{ backgroundColor: "var(--sienna-pill)", color: palette.surfaces.bgElevated }}
                 >
                   Use {token(fix).label.toLowerCase()}
                 </button>
@@ -586,7 +585,7 @@ export function ComponentPlayground({ palette, light, dark, controls, onNotify }
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-full border px-4 type-sm font-medium"
+              className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-4 type-sm font-medium"
               style={{ ...outlineButton, backgroundColor: palette.surfaces.bg }}
             >
               {copied ? <Check aria-hidden="true" className="h-4 w-4" /> : <Copy aria-hidden="true" className="h-4 w-4" />}

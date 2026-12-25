@@ -28,6 +28,7 @@ body {
   --sienna-accent: #D77757;
   --sienna-accent-hover: #C06040;
   --sienna-accent-dark: #B85535;
+  --sienna-pill: var(--suite-action);
   --sienna-accent-light: #E8C4A8;
   --sienna-caramel: #C08B5C;
   --sienna-sage: #8BAF80;
@@ -59,7 +60,7 @@ body {
   --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
   --ease-swap: cubic-bezier(0.2, 0.7, 0.1, 1);
 
-  --text-body: 1.0625rem;
+  --text-body: var(--suite-body);
   --text-sm: 0.875rem;
 }
 
@@ -128,16 +129,10 @@ body {
 
 .type-hero {
   font-family: var(--font-sans);
-  font-size: clamp(2.75rem, 13.3vw, 3.25rem);
+  font-size: var(--suite-h1);
   line-height: 0.96;
   letter-spacing: -0.045em;
   font-weight: 800;
-}
-
-@media (min-width: 640px) {
-  .type-hero {
-    font-size: clamp(3.25rem, 5.6vw, 5.75rem);
-  }
 }
 
 .skip-link {
@@ -192,7 +187,7 @@ body {
 
 .type-section {
   font-family: var(--font-sans);
-  font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+  font-size: var(--suite-h2);
   line-height: 1;
   letter-spacing: -0.03em;
   font-weight: 700;
@@ -413,7 +408,11 @@ input[type="range"].sienna-slider::-moz-range-thumb {
     min-width: 44px;
   }
 
-  header a:not(.skip-link),
+  /* No display here: it would beat the header's own "hidden" and push the phone header off the screen. */
+  header a:not(.skip-link) {
+    min-height: 44px;
+  }
+
   footer a {
     display: inline-flex;
     min-height: 44px;

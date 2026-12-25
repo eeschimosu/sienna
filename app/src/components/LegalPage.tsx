@@ -16,7 +16,7 @@ const DOCS = {
     badge: "App Store Privacy: Data Not Collected",
     heading: ["Privacy ", "first"],
     lede: "Sienna is a color palette and local developer tool. It does not track you, profile you, or send your data anywhere.",
-    effective: "2026-12-22",
+    effective: "2026-12-25",
     sections: [
       {
         title: "Data Not Collected",
@@ -35,8 +35,12 @@ const DOCS = {
         body: "The sienna CLI reads only the local theme assets installed in your Homebrew pkgshare or cloned repository. It makes zero outbound network calls and backs up existing dedicated theme files once to .sienna.bak.",
       },
       {
-        title: "Contact & Security",
-        body: "Sienna is open-source under the MIT License. For privacy questions or security reports, open an issue or private security advisory on GitHub.",
+        title: "Who is responsible",
+        body: "Sienna is published by Moversclan BV, De Vunt 7, 3220 Holsbeek, Belgium (company number BE 1037.513.879), the controller for any personal data described here. Privacy questions and requests: privacy@iglustar.io. For security reports, open a private security advisory on GitHub.",
+      },
+      {
+        title: "Your rights",
+        body: "Our legal ground for the short-lived logs and rate limits is our legitimate interest in keeping the service up and safe. You can ask to see, correct, delete or receive the data we hold about you, and object to or limit its use. You can also complain to the Belgian Data Protection Authority (dataprotectionauthority.be).",
       },
     ],
   },
@@ -44,7 +48,7 @@ const DOCS = {
     badge: "MIT License",
     heading: ["Terms of ", "use"],
     lede: "These terms cover the Sienna palette, the theme files, the CLI, the Sienna Studio app, and this website with its API.",
-    effective: "2026-12-24",
+    effective: "2026-12-25",
     sections: [
       {
         title: "License",
@@ -64,7 +68,7 @@ const DOCS = {
       },
       {
         title: "Changes & contact",
-        body: "If these terms change, the effective date below changes too. For questions, open an issue on GitHub.",
+        body: "If these terms change, the effective date below changes too. Sienna is published by Moversclan BV, De Vunt 7, 3220 Holsbeek, Belgium (company number BE 1037.513.879). Write to privacy@iglustar.io, or open an issue on GitHub.",
       },
     ],
   },
@@ -121,7 +125,7 @@ export function LegalPage({ doc, palette, onBack }: LegalPageProps) {
             <em className="type-serif-word">{heading[1]}</em>.
           </h1>
 
-          <p className="type-body mt-4" style={{ color: "var(--sienna-fg-muted)" }}>
+          <p className="type-body mt-4" style={{ color: "var(--sienna-fg-secondary)" }}>
             {lede}
           </p>
         </div>
@@ -160,6 +164,13 @@ export function LegalPage({ doc, palette, onBack }: LegalPageProps) {
           <span className="font-mono-code text-xs" style={{ color: "var(--sienna-fg-muted)" }}>
             Effective {effective} · {SITE_URL}/{doc}
           </span>
+          <a
+            href="mailto:privacy@iglustar.io"
+            className="inline-flex items-center py-1 font-semibold underline decoration-dotted underline-offset-4"
+            style={{ color: palette.surfaces.fg, textDecorationColor: palette.accent.dark }}
+          >
+            privacy@iglustar.io
+          </a>
           <a
             href={`${SITE_CONTENT.repoUrl}/issues`}
             target="_blank"

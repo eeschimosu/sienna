@@ -1,58 +1,32 @@
-import { Moon, Sun } from "lucide-react";
-import type { CanonicalPalette, ThemeMode } from "../lib/color";
+import type { ThemeMode } from "../lib/color";
 import { pulseHaptic } from "../lib/native";
 
 interface ThemeToggleProps {
-  palette: CanonicalPalette;
   mode: ThemeMode;
   onModeChange: (mode: ThemeMode, origin: Element) => void;
 }
 
-const OPTIONS = [
-  { id: "light", label: "Light", icon: Sun },
-  { id: "dark", label: "Dark", icon: Moon },
-] as const;
-
-export function ThemeToggle({ palette, mode, onModeChange }: ThemeToggleProps) {
+export function ThemeToggle({ mode, onModeChange }: ThemeToggleProps) {
+  const dark = mode === "dark";
   return (
-    <div
-      role="group"
-      aria-label="Site theme"
-      className="inline-flex rounded-full border p-[3px]"
-      style={{ borderColor: palette.surfaces.border, backgroundColor: palette.surfaces.bgSubtle }}
+    <button
+      type="button"
+      className="suite-theme"
+      aria-label="Dark theme"
+      aria-pressed={dark}
+      title={dark ? "Switch to light" : "Switch to dark"}
+      onClick={(e) => {
+        pulseHaptic(10);
+        onModeChange(dark ? "light" : "dark", e.currentTarget);
+      }}
     >
-      {OPTIONS.map(({ id, label, icon: Icon }) => {
-        const active = mode === id;
-        return (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={active}
-            aria-label={`Sienna ${label}`}
-            onClick={(e) => {
-              if (active) return;
-              pulseHaptic(10);
-              onModeChange(id, e.currentTarget);
-            }}
-            className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 type-sm font-semibold sm:h-8"
-            style={{
-              backgroundColor: active
-                ? mode === "dark"
-                  ? palette.surfaces.selection
-                  : "var(--sienna-raised)"
-                : "transparent",
-              color: active ? palette.surfaces.fg : "var(--sienna-fg-muted)",
-              boxShadow: active ? `0 0 0 1px ${palette.surfaces.border}` : "none",
-            }}
-          >
-            <Icon
-              className="h-4 w-4"
-              style={{ color: active ? palette.accent.dark : "currentColor" }}
-            />
-            {label}
-          </button>
-        );
-      })}
-    </div>
+      <svg className="suite-theme__moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />
+      </svg>
+      <svg className="suite-theme__sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M5.6 18.4l1.1-1.1M17.3 6.7l1.1-1.1" />
+      </svg>
+    </button>
   );
 }

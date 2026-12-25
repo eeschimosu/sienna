@@ -168,7 +168,7 @@ export function ModeCompare({ palette, light, dark, onNotify }: ModeCompareProps
             <em className="type-serif-word">{SITE_CONTENT.compare.headingSerif}</em>
             {SITE_CONTENT.compare.headingSuffix}
           </h2>
-          <p className="mt-4 max-w-xl type-body" style={{ color: "var(--sienna-fg-muted)" }}>
+          <p className="mt-4 max-w-xl type-body" style={{ color: "var(--sienna-fg-secondary)" }}>
             {SITE_CONTENT.compare.subline}
           </p>
         </div>

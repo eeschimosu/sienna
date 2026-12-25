@@ -432,8 +432,8 @@ api.get("/samples/:file", async (c) => {
 
 // The legal pages are client-side routes: serve the app shell with their own title, canonical, and OpenGraph URL
 for (const [path, title] of [
-  ["/privacy", "Privacy Policy — Sienna Studio"],
-  ["/terms", "Terms of Use — Sienna Studio"],
+  ["/privacy", "Privacy Policy | Sienna Studio"],
+  ["/terms", "Terms of Use | Sienna Studio"],
 ] as const) {
   api.get(path, async (c) => {
     if (!c.env?.ASSETS) return c.text(title, 200);

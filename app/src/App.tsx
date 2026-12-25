@@ -13,6 +13,7 @@ import {
   DEFAULT_CONTROLS,
   PIGMENT_PRESETS,
   buildLivePalette,
+  getCompliantPillFill,
   getStoneSurface,
   type PigmentControls,
   type ThemeMode,
@@ -180,6 +181,7 @@ export default function App() {
     root.setProperty("--sienna-accent-hover", pagePalette.accent.hover);
     root.setProperty("--sienna-accent-dark", pagePalette.accent.dark);
     root.setProperty("--sienna-accent-light", pagePalette.accent.light);
+    root.setProperty("--sienna-pill", getCompliantPillFill(pagePalette));
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) metaTheme.setAttribute("content", pagePalette.surfaces.bg);
@@ -285,10 +287,10 @@ export default function App() {
   useEffect(() => {
     document.title =
       route === "privacy"
-        ? "Privacy Policy — Sienna Studio"
+        ? "Privacy Policy | Sienna Studio"
         : route === "terms"
-          ? "Terms of Use — Sienna Studio"
-          : "Sienna — One pigment. Thirty screens.";
+          ? "Terms of Use | Sienna Studio"
+          : "Sienna: one pigment. Thirty screens.";
   }, [route]);
 
   const navigate = (nextRoute: Route) => {
@@ -390,7 +392,7 @@ export default function App() {
           </nav>
 
           <div className="flex shrink-0 items-center justify-end gap-3 justify-self-end sm:gap-4">
-            <ThemeToggle palette={pagePalette} mode={mode} onModeChange={handleModeChange} />
+            <ThemeToggle mode={mode} onModeChange={handleModeChange} />
             <a
               href={SITE_CONTENT.repoUrl}
               target="_blank"

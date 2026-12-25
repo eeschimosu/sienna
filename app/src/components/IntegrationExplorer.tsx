@@ -3,7 +3,6 @@ import { Check, Copy, Download, Link2, Search, Share2, Sun, Terminal, X } from "
 import integrationsData from "../data/integrations.json";
 import { SITE_CONTENT } from "../content";
 import {
-  getCompliantPillFill,
   getStoneSurface,
   patchConfigWithPalette,
   type CanonicalPalette,
@@ -83,7 +82,6 @@ export function IntegrationExplorer({
   }, [controlledSelectedId]);
 
   const stoneSurface = getStoneSurface(palette);
-  const pillFill = getCompliantPillFill(palette);
 
   const markCopied = (action: "curl" | "file" | "cmd") => {
     setCopiedAction(action);
@@ -196,7 +194,7 @@ export function IntegrationExplorer({
               <em className="type-serif-word">{SITE_CONTENT.integrations.headingSerif}</em>
               {SITE_CONTENT.integrations.headingSuffix}
             </h2>
-            <p className="mt-4 max-w-xl type-body" style={{ color: "var(--sienna-fg-muted)" }}>
+            <p className="mt-4 max-w-xl type-body" style={{ color: "var(--sienna-fg-secondary)" }}>
               {SITE_CONTENT.integrations.subline}
             </p>
           </div>
@@ -274,9 +272,9 @@ export function IntegrationExplorer({
                         document.getElementById(`category-tab-${nextSlug}`)?.focus();
                       }
                     }}
-                    className="relative cursor-pointer whitespace-nowrap rounded-full px-4 py-1.5 type-sm font-medium transition-colors duration-200 max-sm:min-h-11"
+                    className="relative cursor-pointer whitespace-nowrap rounded-full px-4 min-h-11 type-sm font-medium transition-colors duration-200"
                     style={{
-                      backgroundColor: isSelected ? pillFill : "transparent",
+                      backgroundColor: isSelected ? "var(--sienna-pill)" : "transparent",
                       color: isSelected ? palette.surfaces.bgElevated : "var(--sienna-fg-secondary)",
                     }}
                   >
@@ -436,7 +434,7 @@ export function IntegrationExplorer({
                     onClick={handleDownload}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 type-sm font-semibold transition-colors duration-200"
                     style={{
-                      backgroundColor: pillFill,
+                      backgroundColor: "var(--sienna-pill)",
                       color: palette.surfaces.bgElevated,
                     }}
                   >
@@ -523,7 +521,7 @@ export function IntegrationExplorer({
                     <span style={{ color: "var(--sienna-fg-muted)" }}>
                       {isTuned
                         ? "This file does not change with pigment tuning (inherits terminal ANSI or stays canonical)."
-                        : "Canonical palette active — drag a Pigment Lab slider above to inspect live before/after lines."}
+                        : "Canonical palette active. Drag a Pigment Lab slider above to inspect live before/after lines."}
                     </span>
                   ) : (
                     diffLines.map((line, i) => (

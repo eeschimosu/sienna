@@ -78,7 +78,7 @@ export function Hero({
 
           <p
             className="mx-auto mt-5 max-w-[46rem] type-body max-sm:text-balance"
-            style={{ color: "var(--sienna-fg-muted)" }}
+            style={{ color: "var(--sienna-fg-secondary)" }}
           >
             {SITE_CONTENT.hero.subline}
           </p>

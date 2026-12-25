@@ -3,7 +3,6 @@ import { Terminal, Code2, Activity, Smartphone, Play, Pause, Copy } from "lucide
 import {
   contrastRatio,
   floorContrast,
-  getCompliantPillFill,
   hexToRgb,
   wcagGrade,
   type CanonicalPalette,
@@ -431,7 +430,6 @@ export function Workbench({
   const inspectedMeta = roleColorMap[inspectedRole];
   const inspectedRatio = contrastRatio(inspectedMeta.hex, palette.surfaces.bg);
   const inspectedRgb = hexToRgb(inspectedMeta.hex);
-  const pillFill = getCompliantPillFill(palette);
 
   return (
     <div
@@ -493,9 +491,9 @@ export function Workbench({
                     document.getElementById(`workbench-tab-${nextTab}`)?.focus();
                   }
                 }}
-                className="relative flex cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 py-1.5 type-sm font-medium transition-colors duration-200 max-sm:min-h-11"
+                className="relative flex cursor-pointer items-center justify-center gap-2 rounded-full px-3.5 min-h-11 type-sm font-medium transition-colors duration-200"
                 style={{
-                  backgroundColor: active ? pillFill : "transparent",
+                  backgroundColor: active ? "var(--sienna-pill)" : "transparent",
                   color: active ? palette.surfaces.bgElevated : palette.surfaces.fgSecondary,
                 }}
               >
@@ -1182,7 +1180,7 @@ export function Workbench({
                   }}
                   className="mt-4 w-full cursor-pointer rounded-full py-2.5 type-sm font-semibold transition-colors duration-200"
                   style={{
-                    backgroundColor: pillFill,
+                    backgroundColor: "var(--sienna-pill)",
                     color: palette.surfaces.bgElevated,
                   }}
                 >

@@ -34,7 +34,7 @@ export function DeployStrip({ palette, onNotify }: DeployStripProps) {
             <em className="type-serif-word">{SITE_CONTENT.deploy.headingSerif}</em>
             {SITE_CONTENT.deploy.headingSuffix}
           </h2>
-          <p className="mt-4 max-w-xl type-body" style={{ color: "var(--sienna-fg-muted)" }}>
+          <p className="mt-4 max-w-xl type-body" style={{ color: "var(--sienna-fg-secondary)" }}>
             {SITE_CONTENT.deploy.subline}
           </p>
         </div>

@@ -1,4 +1,4 @@
-import { PRO_PRIVACY, PRO_TERMS } from "../suite-pro/pro";
+import { PRO_PRIVACY, PRO_TERMS, WAITLIST_PRIVACY } from "../suite-pro/pro";
 import { ArrowLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { SITE_CONTENT } from "../content";
 import { getStoneSurface, type CanonicalPalette } from "../lib/color";
@@ -16,15 +16,15 @@ const DOCS = {
   privacy: {
     badge: "App Store Privacy: Data Not Collected",
     heading: ["Privacy ", "first"],
-    lede: "Sienna is a color palette and local developer tool. It does not track you, profile you, or send your data anywhere.",
+    lede: "Sienna is a color palette and local developer tool. It does not track you or profile you.",
     effective: "2026-12-25",
     sections: [
       {
-        title: "Data Not Collected",
-        body: "Sienna Studio (iOS, iPadOS, and Web) and the Sienna CLI collect zero personal data, zero user profiles, zero cookies, and zero third-party analytics or advertising SDKs. There are no user accounts and no login screens.",
+        title: "What we collect",
+        body: "The Sienna app, website and CLI use no cookies, no user profiles, and no third-party analytics or advertising SDKs. There are no user accounts and no login screens. The one personal detail we ever keep is an email address, and only if you leave one on the Pro waitlist.",
       },
       {
-        title: "iOS & iPadOS App (Sienna Studio)",
+        title: "iOS & iPadOS app",
         body: "The native SwiftUI app runs entirely on-device. Pigment Lab adjustments, WCAG contrast calculations, and theme exports are computed locally with zero network requests. When you tap Share or Copy, iOS only shares the color snippet you explicitly selected.",
       },
       {
@@ -35,6 +35,7 @@ const DOCS = {
         title: "CLI & Homebrew Tap",
         body: "The sienna CLI reads only the local theme assets installed in your Homebrew pkgshare or cloned repository. It makes zero outbound network calls and backs up existing dedicated theme files once to .sienna.bak.",
       },
+      { title: "The Pro waitlist", body: WAITLIST_PRIVACY },
       { title: "Buying Pro", body: PRO_PRIVACY },
       {
         title: "Who is responsible",
@@ -107,7 +108,7 @@ export function LegalPage({ doc, palette, onBack }: LegalPageProps) {
           }}
         >
           <ArrowLeft className="h-3.5 w-3.5" style={{ color: palette.accent.dark }} />
-          Back to Sienna Studio
+          Back to Sienna
         </a>
 
         <div className="mt-8">

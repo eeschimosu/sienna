@@ -15,12 +15,13 @@ import {
   clampControls,
   handleMcpJsonRpc,
 } from "./agent";
-import { handlePro, type ProEnv } from "../src/suite-pro/pro-worker";
+import { handlePro, type ProEnv, type WaitlistDb } from "../src/suite-pro/pro-worker";
 import { serveRange } from "./range";
 import { buildReset, buildTryOn } from "./tryon";
 
 interface Env extends ProEnv {
   ASSETS?: Fetcher;
+  DB?: WaitlistDb;
   SITE_URL?: string;
 }
 
@@ -440,8 +441,8 @@ api.get("/samples/:file", async (c) => {
 
 // The legal pages are client-side routes: serve the app shell with their own title, canonical, and OpenGraph URL
 for (const [path, title] of [
-  ["/privacy", "Privacy Policy | Sienna Studio"],
-  ["/terms", "Terms of Use | Sienna Studio"],
+  ["/privacy", "Privacy Policy | Sienna"],
+  ["/terms", "Terms of Use | Sienna"],
 ] as const) {
   api.get(path, async (c) => {
     if (!c.env?.ASSETS) return c.text(title, 200);

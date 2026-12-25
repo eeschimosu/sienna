@@ -289,9 +289,9 @@ export default function App() {
   useEffect(() => {
     document.title =
       route === "privacy"
-        ? "Privacy Policy | Sienna Studio"
+        ? "Privacy Policy | Sienna"
         : route === "terms"
-          ? "Terms of Use | Sienna Studio"
+          ? "Terms of Use | Sienna"
           : "Sienna: one pigment. Thirty screens.";
   }, [route]);
 
@@ -424,9 +424,9 @@ export default function App() {
       </header>
 
       {/* Alternating grounds: Paper (Hero + Workbench) -> Stone (Two lights) -> Paper (Pigment) -> Plate -> Paper (Components) -> Stone (Integrations) -> Paper (Deploy) -> Stone (Wordmark) */}
-      <main id="top" tabIndex={-1} className="outline-none">
+      <main id="top" tabIndex={-1} className={`outline-none ${route === "home" ? "" : "min-h-dvh"}`}>
         {route !== "home" ? (
-          <Suspense fallback={<div className="min-h-[60vh]" />}>
+          <Suspense fallback={null}>
             <LegalPage doc={route} palette={pagePalette} onBack={() => navigate("home")} />
           </Suspense>
         ) : (

@@ -34,6 +34,8 @@ export default defineConfig({
 		env: {
 			ASSETS: bindings.assets(),
 			SITE_URL: bindings.text(SITE_URL),
+			// The Pro waitlist. The first deploy creates the database from its name.
+			DB: bindings.d1({ name: "sienna-waitlist" }),
 		},
 	},
 });

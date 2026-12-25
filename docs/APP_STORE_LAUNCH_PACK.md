@@ -12,7 +12,7 @@
 | **Subtitle** | `Warm Light Theme & Color Lab` | 28 / 30 chars |
 | **Primary Category** | Developer Tools | — |
 | **Secondary Category** | Graphics & Design | — |
-| **Bundle ID** | `com.sienna.studio` | — |
+| **Bundle ID** | `io.iglustar.sienna` | — |
 | **Version** | `1.1.1` (Build `1`) | — |
 | **Price** | Free (Open Source, MIT) | — |
 | **Support URL** | `https://github.com/eeschimosu/sienna/issues` | — |

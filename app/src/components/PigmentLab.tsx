@@ -116,7 +116,7 @@ export function PigmentLab({
       <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
         <div data-reveal="" className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <h2 className="type-section" style={{ color: palette.surfaces.fg }}>
+            <h2 className="type-section" style={{ color: "var(--sienna-fg)" }}>
               {SITE_CONTENT.pigmentLab.headingPrefix}
               <em className="type-serif-word">{SITE_CONTENT.pigmentLab.headingSerif}</em>
               {SITE_CONTENT.pigmentLab.headingSuffix}
@@ -134,11 +134,11 @@ export function PigmentLab({
               style={{
                 borderColor: palette.surfaces.border,
                 backgroundColor: palette.surfaces.bgSubtle,
-                color: palette.surfaces.fg,
+                color: "var(--sienna-fg)",
               }}
             >
               {copiedShare ? (
-                <Check className="h-4 w-4" style={{ color: palette.surfaces.fg }} />
+                <Check className="h-4 w-4" style={{ color: "var(--sienna-fg)" }} />
               ) : (
                 <Share2 className="h-4 w-4" style={{ color: "var(--sienna-fg-muted)" }} />
               )}
@@ -157,7 +157,7 @@ export function PigmentLab({
                 style={{
                   borderColor: palette.surfaces.border,
                   backgroundColor: palette.surfaces.bgSubtle,
-                  color: palette.surfaces.fg,
+                  color: "var(--sienna-fg)",
                 }}
               >
                 <RotateCcw className="h-4 w-4" style={{ color: "var(--sienna-fg-muted)" }} />
@@ -175,7 +175,7 @@ export function PigmentLab({
         >
           {/* Pigment presets */}
           <div>
-            <h3 className="type-sm font-semibold" style={{ color: palette.surfaces.fg }}>
+            <h3 className="type-sm font-semibold" style={{ color: "var(--sienna-fg)" }}>
               Mineral presets
             </h3>
             <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -206,7 +206,7 @@ export function PigmentLab({
                     <div className="flex items-center justify-between gap-2">
                       <span
                         className="inline-flex items-center gap-1.5 font-semibold type-sm"
-                        style={{ color: palette.surfaces.fg }}
+                        style={{ color: "var(--sienna-fg)" }}
                       >
                         {selected && (
                           <Check
@@ -249,7 +249,7 @@ export function PigmentLab({
           >
             <div>
               <div className="mb-2 flex justify-between type-sm">
-                <label htmlFor="hue-slider" className="font-medium" style={{ color: palette.surfaces.fg }}>
+                <label htmlFor="hue-slider" className="font-medium" style={{ color: "var(--sienna-fg)" }}>
                   Terracotta hue shift
                 </label>
                 <span className="font-mono-code font-medium" style={{ color: palette.accent.dark }}>
@@ -271,7 +271,7 @@ export function PigmentLab({
 
             <div>
               <div className="mb-2 flex justify-between type-sm">
-                <label htmlFor="warmth-slider" className="font-medium" style={{ color: palette.surfaces.fg }}>
+                <label htmlFor="warmth-slider" className="font-medium" style={{ color: "var(--sienna-fg)" }}>
                   Pigment saturation
                 </label>
                 <span className="font-mono-code font-medium" style={{ color: palette.accent.dark }}>
@@ -293,7 +293,7 @@ export function PigmentLab({
 
             <div>
               <div className="mb-2 flex justify-between type-sm">
-                <label htmlFor="paper-slider" className="font-medium" style={{ color: palette.surfaces.fg }}>
+                <label htmlFor="paper-slider" className="font-medium" style={{ color: "var(--sienna-fg)" }}>
                   {mode === "dark" ? "Umber brightness" : "Parchment brightness"}
                 </label>
                 <span className="font-mono-code font-medium" style={{ color: palette.accent.dark }}>

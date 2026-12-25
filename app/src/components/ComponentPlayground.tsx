@@ -72,7 +72,7 @@ function Segmented<T extends string>({
             className="min-h-9 cursor-pointer rounded-full px-3.5 type-sm font-semibold transition-colors duration-150"
             style={{
               backgroundColor: active ? getCompliantPillFill(palette) : "transparent",
-              color: active ? palette.surfaces.bgElevated : palette.surfaces.fgSecondary,
+              color: active ? palette.surfaces.bgElevated : "var(--sienna-fg-secondary)",
             }}
           >
             {option.label}
@@ -404,7 +404,7 @@ export function ComponentPlayground({ palette, light, dark, controls, onNotify }
     >
       <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
         <div data-reveal="" className="max-w-2xl">
-          <h2 className="type-section" style={{ color: palette.surfaces.fg }}>
+          <h2 className="type-section" style={{ color: "var(--sienna-fg)" }}>
             {SITE_CONTENT.playground.headingPrefix}
             <em className="type-serif-word">{SITE_CONTENT.playground.headingSerif}</em>
             {SITE_CONTENT.playground.headingSuffix}
@@ -455,10 +455,10 @@ export function ComponentPlayground({ palette, light, dark, controls, onNotify }
                 className={slot.id === "accent" ? "col-span-2" : "lg:col-span-2"}
               >
                 <div className="mb-1.5 flex items-baseline justify-between gap-3 type-sm">
-                  <span className="font-semibold" style={{ color: palette.surfaces.fg }}>
+                  <span className="font-semibold" style={{ color: "var(--sienna-fg)" }}>
                     {slot.label}
                   </span>
-                  <span className="font-mono-code text-[13px]" style={{ color: palette.surfaces.fgSecondary }}>
+                  <span className="font-mono-code text-[13px]" style={{ color: "var(--sienna-fg-secondary)" }}>
                     {token(config.slots[slot.id]).name}
                   </span>
                 </div>
@@ -498,10 +498,10 @@ export function ComponentPlayground({ palette, light, dark, controls, onNotify }
 
             <div className="col-span-2">
               <div className="flex items-baseline justify-between type-sm">
-                <label htmlFor="playground-radius" className="font-semibold" style={{ color: palette.surfaces.fg }}>
+                <label htmlFor="playground-radius" className="font-semibold" style={{ color: "var(--sienna-fg)" }}>
                   Corner radius
                 </label>
-                <span className="font-mono-code text-[13px]" style={{ color: palette.surfaces.fgSecondary }}>
+                <span className="font-mono-code text-[13px]" style={{ color: "var(--sienna-fg-secondary)" }}>
                   {config.radius}px
                 </span>
               </div>

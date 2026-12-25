@@ -14,11 +14,11 @@
       "backgroundColor": "#FAF9F5"
     },
     "ios": {
-      "bundleIdentifier": "com.sienna.studio.expo",
+      "bundleIdentifier": "io.iglustar.sienna.expo",
       "supportsTablet": true
     },
     "android": {
-      "package": "com.sienna.studio",
+      "package": "io.iglustar.sienna",
       "adaptiveIcon": {
         "foregroundImage": "../docs/assets/sienna-app-icon-1024.png",
         "backgroundColor": "#FAF9F5"

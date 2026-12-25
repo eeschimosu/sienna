@@ -22,6 +22,13 @@ import { applyMode, readInitialMode, switchMode } from "./lib/theme";
 import { copyToClipboard, getRuntimePlatform, pulseHaptic } from "./lib/native";
 import { SITE_URL } from "./lib/site";
 
+// Same values as sienna-suite.css. Inline styles and the meta tag need the hex, not the variable
+const SUITE_INK = "#3D2E25";
+const SUITE_INK_2 = "#5E4C40";
+const SUITE_ACCENT = "#D97757";
+const SUITE_ACTION = "#A8482A";
+const SUITE_ACTION_HOVER = "#8F3B21";
+
 const loadIntegrationExplorer = () => import("./components/IntegrationExplorer");
 const IntegrationExplorer = lazy(() =>
   loadIntegrationExplorer().then((m) => ({ default: m.IntegrationExplorer }))
@@ -87,9 +94,21 @@ export default function App() {
   const lightPalette = useMemo(() => buildLivePalette(controls, "light"), [controls]);
   const darkPalette = useMemo(() => buildLivePalette(controls, "dark"), [controls]);
   const palette = mode === "dark" ? darkPalette : lightPalette;
+  const isTuned = controls.hueShift !== 0 || controls.warmth !== 0 || controls.paperTone !== 0;
+  // The page wears the suite tokens (sienna-suite.css); previews and exports keep the shipped palette
+  const pagePalette = useMemo(
+    () =>
+      mode === "dark" || isTuned
+        ? palette
+        : {
+            ...palette,
+            surfaces: { ...palette.surfaces, fg: SUITE_INK, fgSecondary: SUITE_INK_2 },
+            accent: { ...palette.accent, primary: SUITE_ACCENT, dark: SUITE_ACTION, hover: SUITE_ACTION_HOVER },
+          },
+    [palette, mode, isTuned]
+  );
   const stoneSurface = getStoneSurface(palette);
 
-  const isTuned = controls.hueShift !== 0 || controls.warmth !== 0 || controls.paperTone !== 0;
   const tryOnOrigin = typeof window !== "undefined" && !/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
     ? window.location.origin
     : SITE_URL;
@@ -150,20 +169,21 @@ export default function App() {
   useLayoutEffect(() => {
     applyMode(mode);
     const root = document.documentElement.style;
-    root.setProperty("--sienna-bg", palette.surfaces.bg);
+    root.setProperty("--sienna-bg", pagePalette.surfaces.bg);
     root.setProperty("--sienna-stone", stoneSurface);
-    root.setProperty("--sienna-bg-subtle", palette.surfaces.bgSubtle);
-    root.setProperty("--sienna-fg", palette.surfaces.fg);
-    root.setProperty("--sienna-selection", palette.surfaces.selection);
-    root.setProperty("--sienna-border", palette.surfaces.border);
-    root.setProperty("--sienna-accent", palette.accent.primary);
-    root.setProperty("--sienna-accent-hover", palette.accent.hover);
-    root.setProperty("--sienna-accent-dark", palette.accent.dark);
-    root.setProperty("--sienna-accent-light", palette.accent.light);
+    root.setProperty("--sienna-bg-subtle", pagePalette.surfaces.bgSubtle);
+    root.setProperty("--sienna-fg", pagePalette.surfaces.fg);
+    root.setProperty("--sienna-fg-secondary", pagePalette.surfaces.fgSecondary);
+    root.setProperty("--sienna-selection", pagePalette.surfaces.selection);
+    root.setProperty("--sienna-border", pagePalette.surfaces.border);
+    root.setProperty("--sienna-accent", pagePalette.accent.primary);
+    root.setProperty("--sienna-accent-hover", pagePalette.accent.hover);
+    root.setProperty("--sienna-accent-dark", pagePalette.accent.dark);
+    root.setProperty("--sienna-accent-light", pagePalette.accent.light);
 
     const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) metaTheme.setAttribute("content", palette.surfaces.bg);
-  }, [palette, stoneSurface, mode]);
+    if (metaTheme) metaTheme.setAttribute("content", pagePalette.surfaces.bg);
+  }, [pagePalette, stoneSurface, mode]);
 
   // Debounce URL query sync so rapid slider drags never trip Safari's history.replaceState limit
   useEffect(() => {
@@ -314,7 +334,7 @@ export default function App() {
   return (
     <div
       className="min-h-screen"
-      style={{ backgroundColor: palette.surfaces.bg, color: palette.surfaces.fg }}
+      style={{ backgroundColor: pagePalette.surfaces.bg, color: pagePalette.surfaces.fg }}
     >
       <a href="#top" className="skip-link" onClick={(e) => handleAnchorClick(e, "#top")}>
         Skip to content
@@ -325,10 +345,10 @@ export default function App() {
         className="fixed inset-x-0 top-0 z-40 transition-colors duration-200"
         style={{
           paddingTop: "env(safe-area-inset-top)",
-          backgroundColor: scrolled ? `${palette.surfaces.bg}eb` : "transparent",
+          backgroundColor: scrolled ? `${pagePalette.surfaces.bg}eb` : "transparent",
           backdropFilter: scrolled ? "blur(12px)" : "none",
           borderBottom: scrolled
-            ? `1px solid ${palette.surfaces.border}`
+            ? `1px solid ${pagePalette.surfaces.border}`
             : "1px solid transparent",
         }}
       >
@@ -337,7 +357,7 @@ export default function App() {
             href="#top"
             onClick={(e) => handleAnchorClick(e, "#top")}
             className="font-display inline-flex shrink-0 items-center gap-2.5 justify-self-start text-xl font-extrabold tracking-tight"
-            style={{ color: palette.surfaces.fg }}
+            style={{ color: pagePalette.surfaces.fg }}
           >
             <img
               src="/icons/icon-192.png"
@@ -345,7 +365,7 @@ export default function App() {
               width={26}
               height={26}
               className="h-6.5 w-6.5 shrink-0 rounded-[6px] border object-cover"
-              style={{ borderColor: palette.surfaces.border }}
+              style={{ borderColor: pagePalette.surfaces.border }}
             />
             {SITE_CONTENT.brand}
           </a>
@@ -362,7 +382,7 @@ export default function App() {
                 className={`type-sm whitespace-nowrap font-medium transition-colors duration-200 hover:opacity-70 ${
                   link.wideOnly ? "hidden xl:inline" : ""
                 }`}
-                style={{ color: palette.surfaces.fgSecondary }}
+                style={{ color: pagePalette.surfaces.fgSecondary }}
               >
                 {link.label}
               </a>
@@ -370,20 +390,20 @@ export default function App() {
           </nav>
 
           <div className="flex shrink-0 items-center justify-end gap-3 justify-self-end sm:gap-4">
-            <ThemeToggle palette={palette} mode={mode} onModeChange={handleModeChange} />
+            <ThemeToggle palette={pagePalette} mode={mode} onModeChange={handleModeChange} />
             <a
               href={SITE_CONTENT.repoUrl}
               target="_blank"
               rel="noreferrer"
               aria-label="Star Sienna on GitHub (MIT open source)"
-              className="hidden shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 type-sm font-medium transition-opacity duration-200 hover:opacity-75 sm:inline-flex"
+              className="hidden shrink-0 items-center gap-1.5 rounded-full border px-4 type-sm font-semibold transition-opacity duration-200 hover:opacity-75 sm:inline-flex min-h-11"
               style={{
                 backgroundColor: "var(--sienna-raised)",
-                borderColor: palette.surfaces.border,
-                color: palette.surfaces.fg,
+                borderColor: pagePalette.surfaces.border,
+                color: pagePalette.surfaces.fg,
               }}
             >
-              <Star className="h-3.5 w-3.5 shrink-0" style={{ color: palette.accent.dark }} aria-hidden="true" />
+              <Star className="h-3.5 w-3.5 shrink-0" style={{ color: pagePalette.accent.dark }} aria-hidden="true" />
               <span>Star on GitHub</span>
             </a>
             <a
@@ -391,7 +411,7 @@ export default function App() {
               target="_blank"
               rel="noreferrer"
               className="hidden shrink-0 font-mono-code type-sm font-medium transition-opacity duration-200 hover:opacity-70 xl:inline"
-              style={{ color: palette.accent.dark }}
+              style={{ color: pagePalette.accent.dark }}
             >
               v{palette.version}
             </a>
@@ -403,12 +423,13 @@ export default function App() {
       <main id="top" tabIndex={-1} className="outline-none">
         {route !== "home" ? (
           <Suspense fallback={<div className="min-h-[60vh]" />}>
-            <LegalPage doc={route} palette={palette} onBack={() => navigate("home")} />
+            <LegalPage doc={route} palette={pagePalette} onBack={() => navigate("home")} />
           </Suspense>
         ) : (
           <>
             <Hero
-              palette={palette}
+              palette={pagePalette}
+              workbenchPalette={palette}
               lightPalette={lightPalette}
               controls={controls}
               mode={mode}
@@ -468,13 +489,14 @@ export default function App() {
               />
             </Suspense>
 
-            <DeployStrip palette={palette} onNotify={notify} />
+            <DeployStrip palette={pagePalette} onNotify={notify} />
           </>
         )}
       </main>
 
       <ClosingWordmark
-        palette={palette}
+        palette={pagePalette}
+        exportPalette={palette}
         platform={platform}
         onOpenLegal={navigate}
       />
@@ -484,8 +506,8 @@ export default function App() {
         aria-label="Mobile navigation"
         className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t lg:hidden"
         style={{
-          backgroundColor: palette.surfaces.bg,
-          borderColor: palette.surfaces.border,
+          backgroundColor: pagePalette.surfaces.bg,
+          borderColor: pagePalette.surfaces.border,
           paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))",
         }}
       >
@@ -499,14 +521,14 @@ export default function App() {
               aria-current={isActive ? "true" : undefined}
               className="flex flex-col items-center gap-1 pt-2.5 pb-1 type-sm"
               style={{
-                color: isActive ? palette.accent.dark : palette.surfaces.fgSecondary,
+                color: isActive ? pagePalette.accent.dark : pagePalette.surfaces.fgSecondary,
                 fontWeight: isActive ? 700 : 500,
               }}
             >
               <Icon
                 className="h-4 w-4"
                 style={{
-                  color: isActive ? palette.accent.dark : "var(--sienna-fg-muted)",
+                  color: isActive ? pagePalette.accent.dark : "var(--sienna-fg-muted)",
                 }}
               />
               <span className="text-[13px]">{label}</span>
@@ -527,12 +549,12 @@ export default function App() {
             key={toast}
             className="sienna-toast-enter flex w-max max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border px-4 py-2 type-sm font-medium"
             style={{
-              backgroundColor: palette.surfaces.fg,
-              color: palette.surfaces.bg,
-              borderColor: palette.surfaces.fgSecondary,
+              backgroundColor: pagePalette.surfaces.fg,
+              color: pagePalette.surfaces.bg,
+              borderColor: pagePalette.surfaces.fgSecondary,
             }}
           >
-            <Check className="h-4 w-4 shrink-0" style={{ color: palette.accent.primary }} />
+            <Check className="h-4 w-4 shrink-0" style={{ color: pagePalette.accent.primary }} />
             <span className="leading-snug">{toast}</span>
           </div>
         )}

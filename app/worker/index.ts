@@ -64,7 +64,18 @@ function applySecurityHeaders(c: Context<{ Bindings: Env }>) {
   c.header("Permissions-Policy", "geolocation=(), microphone=(), camera=()");
 }
 
+/** Where to send a plain-http visitor. Only the edge sets cf-ray, so `wrangler dev` stays on http. */
+function httpsUpgrade(request: Request): Response | null {
+  if (!request.url.startsWith("http:") || !request.headers.has("cf-ray")) return null;
+  return new Response(null, {
+    status: request.method === "GET" || request.method === "HEAD" ? 301 : 308,
+    headers: { Location: request.url.replace("http:", "https:") },
+  });
+}
+
 export const api = new Hono<{ Bindings: Env }>();
+
+api.use("*", async (c, next) => httpsUpgrade(c.req.raw) ?? next());
 
 // Permanently redirect legacy host to the canonical SITE_URL preserving path, query, and HTTP method (308 for non-GET/HEAD)
 api.use("*", async (c, next) => {

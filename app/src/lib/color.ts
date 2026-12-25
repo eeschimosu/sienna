@@ -8,7 +8,7 @@ export type CanonicalPalette = typeof canonicalPalette & {
 
 export type ThemeMode = "light" | "dark";
 
-export const CANONICAL_STONE = "#EFE9DF";
+export const CANONICAL_STONE = "#F5EBD8";
 
 const LIGHT_BASE: CanonicalPalette = {
   ...canonicalPalette,

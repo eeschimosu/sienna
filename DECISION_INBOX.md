@@ -5,7 +5,7 @@ Open decisions for the maintainer. Steps and drafts are in [`docs/LAUNCH_PACK.md
 ## Open
 - [ ] **Move the Homebrew tap to `v1.1.1`?** Until then `brew install` still serves `v1.1.0`, where `sienna uninstall` can overwrite edits made after installing. Steps 5 to 7 are in the launch pack, section 8.3. Recommended: yes, before any submission.
 - [ ] **Pick dates for Show HN and Product Hunt,** in different weeks. The Show HN text has to be written by hand.
-- [ ] **Submit the iOS app?** That also means registering the bundle ID `com.sienna.studio` and deciding whether the keywords may name other projects (`neovim`, `ghostty`).
+- [ ] **Submit the iOS app?** That also means registering the bundle ID `io.iglustar.sienna` and deciding whether the keywords may name other projects (`neovim`, `ghostty`).
 - [ ] **Publish to the VS Code Marketplace and Open VSX?** The package still lacks a README, an icon, a license and a repository link.
 
 ## Done

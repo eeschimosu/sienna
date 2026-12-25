@@ -163,7 +163,7 @@ export function ModeCompare({ palette, light, dark, onNotify }: ModeCompareProps
     >
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <div data-reveal="" className="max-w-2xl">
-          <h2 className="type-section" style={{ color: palette.surfaces.fg }}>
+          <h2 className="type-section" style={{ color: "var(--sienna-fg)" }}>
             {SITE_CONTENT.compare.headingPrefix}
             <em className="type-serif-word">{SITE_CONTENT.compare.headingSerif}</em>
             {SITE_CONTENT.compare.headingSuffix}

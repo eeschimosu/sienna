@@ -1,16 +1,19 @@
 import { useEffect, useRef } from "react";
 import { ArrowUpRight, Star } from "lucide-react";
 import { SITE_CONTENT } from "../content";
+import { SuiteRow } from "./SuiteRow";
 import type { LegalDoc } from "./LegalPage";
 import { getStoneSurface, type CanonicalPalette } from "../lib/color";
 
 interface ClosingWordmarkProps {
   palette: CanonicalPalette;
+  /** The colours the exports carry right now, tuning included */
+  exportPalette: CanonicalPalette;
   platform: string;
   onOpenLegal?: (doc: LegalDoc) => void;
 }
 
-export function ClosingWordmark({ palette, platform, onOpenLegal }: ClosingWordmarkProps) {
+export function ClosingWordmark({ palette, exportPalette, platform, onOpenLegal }: ClosingWordmarkProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const wordmarkRef = useRef<HTMLSpanElement | null>(null);
   const stoneSurface = getStoneSurface(palette);
@@ -95,7 +98,7 @@ export function ClosingWordmark({ palette, platform, onOpenLegal }: ClosingWordm
           style={{ borderColor: palette.surfaces.border }}
         >
           <span>
-            {palette.surfaces.bg} / {palette.accent.primary} · v{palette.version} · 30 TARGETS · {platform} · MIT
+            {exportPalette.surfaces.bg} / {exportPalette.accent.primary} · v{palette.version} · 30 TARGETS · {platform} · MIT
           </span>
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
@@ -161,6 +164,10 @@ export function ClosingWordmark({ palette, platform, onOpenLegal }: ClosingWordm
               </a>
             ))}
           </div>
+        </div>
+
+        <div className="mt-6">
+          <SuiteRow />
         </div>
       </div>
     </footer>

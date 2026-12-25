@@ -191,7 +191,7 @@ export function IntegrationExplorer({
       <div className="mx-auto w-full max-w-6xl px-5 sm:px-8">
         <div data-reveal="" className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
-            <h2 className="type-section" style={{ color: palette.surfaces.fg }}>
+            <h2 className="type-section" style={{ color: "var(--sienna-fg)" }}>
               {SITE_CONTENT.integrations.headingPrefix}
               <em className="type-serif-word">{SITE_CONTENT.integrations.headingSerif}</em>
               {SITE_CONTENT.integrations.headingSuffix}
@@ -215,7 +215,7 @@ export function IntegrationExplorer({
               placeholder="Filter apps"
               aria-label="Filter integrations"
               className="w-full bg-transparent type-sm outline-none placeholder:text-[var(--sienna-fg-muted)] max-sm:text-base"
-              style={{ color: palette.surfaces.fg }}
+              style={{ color: "var(--sienna-fg)" }}
             />
             {query && (
               <button
@@ -277,7 +277,7 @@ export function IntegrationExplorer({
                     className="relative cursor-pointer whitespace-nowrap rounded-full px-4 py-1.5 type-sm font-medium transition-colors duration-200 max-sm:min-h-11"
                     style={{
                       backgroundColor: isSelected ? pillFill : "transparent",
-                      color: isSelected ? palette.surfaces.bgElevated : palette.surfaces.fgSecondary,
+                      color: isSelected ? palette.surfaces.bgElevated : "var(--sienna-fg-secondary)",
                     }}
                   >
                     <span className="relative z-10">{cat}</span>
@@ -324,7 +324,7 @@ export function IntegrationExplorer({
                   style={{
                     borderColor: palette.surfaces.border,
                     backgroundColor: palette.surfaces.bg,
-                    color: palette.surfaces.fg,
+                    color: "var(--sienna-fg)",
                   }}
                 >
                   Reset filters
@@ -346,7 +346,7 @@ export function IntegrationExplorer({
                       className="flex w-full cursor-pointer items-center justify-between rounded-full px-3.5 py-2 text-left transition-colors duration-200"
                       style={{
                         backgroundColor: isSelected ? palette.surfaces.bg : "transparent",
-                        color: isSelected ? palette.surfaces.fg : palette.surfaces.fgSecondary,
+                        color: isSelected ? "var(--sienna-fg)" : "var(--sienna-fg-secondary)",
                         boxShadow: isSelected
                           ? `inset 0 0 0 1px ${palette.surfaces.border}`
                           : "none",
@@ -358,7 +358,7 @@ export function IntegrationExplorer({
                         style={{
                           borderColor: palette.surfaces.border,
                           backgroundColor: isSelected ? palette.surfaces.bgSubtle : "transparent",
-                          color: isSelected ? palette.surfaces.fg : "var(--sienna-fg-muted)",
+                          color: isSelected ? "var(--sienna-fg)" : "var(--sienna-fg-muted)",
                         }}
                       >
                         {item.mode}
@@ -377,14 +377,14 @@ export function IntegrationExplorer({
                 <div>
                   <h3
                     className="flex items-center gap-2.5 type-body font-bold"
-                    style={{ color: palette.surfaces.fg }}
+                    style={{ color: "var(--sienna-fg)" }}
                   >
                     {active.name}
                     <span
                       className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[12px] font-medium"
                       style={{
                         borderColor: palette.surfaces.border,
-                        color: palette.surfaces.fgSecondary,
+                        color: "var(--sienna-fg-secondary)",
                       }}
                     >
                       <Sun className="h-3 w-3" style={{ color: palette.accent.dark }} />
@@ -404,11 +404,11 @@ export function IntegrationExplorer({
                     style={{
                       borderColor: palette.surfaces.border,
                       backgroundColor: palette.surfaces.bgSubtle,
-                      color: palette.surfaces.fg,
+                      color: "var(--sienna-fg)",
                     }}
                   >
                     {copiedAction === "curl" ? (
-                      <Check className="h-4 w-4" style={{ color: palette.surfaces.fg }} />
+                      <Check className="h-4 w-4" style={{ color: "var(--sienna-fg)" }} />
                     ) : (
                       <Link2 className="h-4 w-4" style={{ color: "var(--sienna-fg-muted)" }} />
                     )}
@@ -421,11 +421,11 @@ export function IntegrationExplorer({
                     style={{
                       borderColor: palette.surfaces.border,
                       backgroundColor: palette.surfaces.bgSubtle,
-                      color: palette.surfaces.fg,
+                      color: "var(--sienna-fg)",
                     }}
                   >
                     {copiedAction === "file" ? (
-                      <Check className="h-4 w-4" style={{ color: palette.surfaces.fg }} />
+                      <Check className="h-4 w-4" style={{ color: "var(--sienna-fg)" }} />
                     ) : (
                       <Copy className="h-4 w-4" style={{ color: "var(--sienna-fg-muted)" }} />
                     )}
@@ -459,7 +459,7 @@ export function IntegrationExplorer({
                 >
                   <div className="flex min-w-0 items-center gap-2 overflow-x-auto">
                     <Terminal className="h-4 w-4 shrink-0" style={{ color: "var(--sienna-fg-muted)" }} />
-                    <code className="font-mono-code whitespace-nowrap type-sm" style={{ color: palette.surfaces.fg }}>
+                    <code className="font-mono-code whitespace-nowrap type-sm" style={{ color: "var(--sienna-fg)" }}>
                       {active.installCmd}
                     </code>
                   </div>
@@ -470,7 +470,7 @@ export function IntegrationExplorer({
                     className="shrink-0 cursor-pointer rounded-full px-3 py-1 type-sm font-medium transition-colors duration-200"
                     style={{
                       backgroundColor: palette.surfaces.selection,
-                      color: palette.surfaces.fg,
+                      color: "var(--sienna-fg)",
                     }}
                   >
                     {copiedAction === "cmd" ? "Copied" : "Copy"}
@@ -497,7 +497,7 @@ export function IntegrationExplorer({
                         className="cursor-pointer rounded-full px-3 py-1.5 text-[12px] font-semibold capitalize transition-colors"
                         style={{
                           backgroundColor: activeView ? palette.surfaces.bg : "transparent",
-                          color: activeView ? palette.surfaces.fg : "var(--sienna-fg-muted)",
+                          color: activeView ? "var(--sienna-fg)" : "var(--sienna-fg-muted)",
                           boxShadow: activeView ? `0 0 0 1px ${palette.surfaces.border}` : "none",
                         }}
                       >
@@ -579,7 +579,7 @@ export function IntegrationExplorer({
                 target="_blank"
                 rel="noreferrer"
                 className="font-mono-code underline decoration-dotted underline-offset-4"
-                style={{ color: palette.surfaces.fg }}
+                style={{ color: "var(--sienna-fg)" }}
               >
                 {edgeExportPath}
               </a>

@@ -1,35 +1,13 @@
 @import "tailwindcss";
 
-@font-face {
-  font-family: "Bricolage Grotesque";
-  src: url("/fonts/bricolage-var.woff2") format("woff2");
-  font-weight: 400 800;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("/fonts/instrument-serif-italic.woff2") format("woff2");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("/fonts/jetbrains-mono-var.woff2") format("woff2");
-  font-weight: 400 600;
-  font-style: normal;
-  font-display: swap;
-}
+@import "./sienna-suite.css";
 
 /* First ground rule: warm Sienna paper on html & body, clip sideways scroll without breaking sticky */
 html,
 body {
   margin: 0;
   background-color: var(--sienna-bg, #FAF9F5);
-  color: var(--sienna-fg, #1a1a1a);
+  color: var(--sienna-fg, var(--suite-ink));
   overflow-x: clip;
 }
 
@@ -38,12 +16,12 @@ body {
 
   /* Live Sienna grounds & accent (updated dynamically by Pigment Lab) */
   --sienna-bg: #FAF9F5;
-  --sienna-stone: #EFE9DF;
+  --sienna-stone: var(--suite-cream);
   --sienna-bg-subtle: #F3F0E8;
   --sienna-bg-elevated: #FFFFFF;
-  --sienna-fg: #1a1a1a;
-  --sienna-fg-secondary: #2c2c2c;
-  --sienna-fg-muted: #5C564F;
+  --sienna-fg: var(--suite-ink);
+  --sienna-fg-secondary: var(--suite-ink-2);
+  --sienna-fg-muted: var(--suite-ink-3);
   --sienna-selection: #E0DDD5;
   --sienna-border: #d5d0c8;
   --sienna-inactive: #b0a99e;
@@ -71,9 +49,9 @@ body {
   --sienna-sun: radial-gradient(58% 62% at 50% 4%, #FFE8CC 0%, #FFF2E0 40%, transparent 76%);
 
   /* Bricolage Grotesque (brand), Instrument Serif italic (one accent word), JetBrains Mono */
-  --font-sans: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+  --font-sans: var(--suite-font);
+  --font-serif: var(--suite-serif);
+  --font-mono: var(--suite-mono);
 
   /* Motion easing curves */
   --ease-reveal: cubic-bezier(0.16, 1, 0.3, 1);
@@ -421,5 +399,24 @@ input[type="range"].sienna-slider::-moz-range-thumb {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* Fingers need 44px. The pigment dot in the headline is a flourish with a second way in, so it keeps its size. */
+@media (pointer: coarse) {
+  button:not(h1 *),
+  input:not([type="range"]) {
+    min-height: 44px;
+  }
+
+  button.w-9 {
+    min-width: 44px;
+  }
+
+  header a:not(.skip-link),
+  footer a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
   }
 }

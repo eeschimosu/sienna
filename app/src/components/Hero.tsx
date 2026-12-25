@@ -9,7 +9,10 @@ import {
 import { Workbench } from "./Workbench";
 
 interface HeroProps {
+  /** The page around the workbench */
   palette: CanonicalPalette;
+  /** The shipped palette, as the workbench previews it */
+  workbenchPalette: CanonicalPalette;
   lightPalette: CanonicalPalette;
   controls: PigmentControls;
   mode: ThemeMode;
@@ -27,6 +30,7 @@ interface HeroProps {
 
 export function Hero({
   palette,
+  workbenchPalette,
   lightPalette,
   controls,
   mode,
@@ -173,7 +177,7 @@ export function Hero({
             className="hero-plate"
           />
           <Workbench
-            palette={palette}
+            palette={workbenchPalette}
             lightPalette={lightPalette}
             controls={controls}
             mode={mode}

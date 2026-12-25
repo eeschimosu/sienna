@@ -464,7 +464,7 @@ Names, subtitle, description, keywords, privacy answers and review notes are in 
 ### 7.1 Metadata check
 
 - [ ] Copy the fields from the App Store pack. The version there must match the build you upload. If `v1.1.1` ships first, that is `1.1.1`.
-- [ ] Register the bundle ID `com.sienna.studio`. If it is taken, choose another one and update the Xcode project and the App Store pack.
+- [ ] Register the bundle ID `io.iglustar.sienna`. If it is taken, choose another one and update the Xcode project and the App Store pack.
 - [ ] Review the keywords. The list contains `neovim` and `ghostty`, which are other projects' names. App Review guideline 2.3.7 restricts trademarked terms and other app names in metadata. A safer list (91 of 100 characters):
   ```text
   theme,palette,terminal,color,contrast,wcag,swiftui,editor,developer,css,design,tokens,light
